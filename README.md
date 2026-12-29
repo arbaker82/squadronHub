@@ -10,6 +10,10 @@ Open [the Air Force map layer](https://arbaker82.github.io/squadronHub/carriers.
 
 The list focuses on active flying bases with ICAO aerodrome codes. It excludes support-only stations without an airfield and does not include every Air National Guard or Air Force Reserve host location. Marker coordinates and ICAO codes are from the public-domain [OurAirports dataset](https://ourairports.com/data/); service locations are cross-checked against the [RAF station directory](https://www.raf.mod.uk/our-organisation/stations/), the [USAF installations list](https://en.wikipedia.org/wiki/List_of_United_States_Air_Force_installations), and the [Royal Netherlands Air Force](https://www.defensie.nl/organisatie/luchtmacht). MSFS 2024 scenery/detail can vary by location.
 
+## WAR BIRDS layer
+
+Open [the WAR BIRDS map layer](https://arbaker82.github.io/squadronHub/carriers.html?layer=warbirds) to browse 15 selected warbird and aviation-heritage sites across the UK, Europe, North America, Australia, and New Zealand. The curated list includes sites such as [IWM Duxford](https://www.iwm.org.uk/visits/iwm-duxford), Planes of Fame at Chino, the Canadian Warplane Heritage Museum, and the Temora Aviation Museum. It is not limited to former RAF airfields and excludes locations already listed in the active RAF layer. Coordinates and ICAO codes are from [OurAirports](https://ourairports.com/data/); scenery/detail in MSFS 2024 varies by location.
+
 ## Navy layers
 
 The former Carriers view is now **NAVY - Carriers**; it retains the existing carrier and amphibious-ship locations. Open [the NAVY - Shore map layer](https://arbaker82.github.io/squadronHub/carriers.html?layer=navy-shore) to view 37 US Navy, Royal Navy, and Dutch Navy airfields. Search or filter by navy in the sidebar, or select a field to zoom in.
