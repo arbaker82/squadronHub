@@ -70,7 +70,7 @@
         grid-template-columns: minmax(0, 1fr) auto;
         row-gap: 0.75rem;
       }
-      #map-view-buttons { grid-column: 2; justify-self: end; }
+      #map-view-buttons { grid-column: 2; justify-self: end; max-width: min(100%, 420px); flex-wrap: wrap; justify-content: flex-end; }
       #carrier-kpis { grid-column: 1 / -1; grid-row: 2; justify-self: end; }
       .main-grid {
         display: flex;
@@ -87,7 +87,7 @@
         justify-items: center;
       }
       #app-brand { grid-column: 1; grid-row: 1; justify-self: stretch; }
-      #map-view-buttons { grid-column: 1; grid-row: 2; justify-self: center; }
+      #map-view-buttons { grid-column: 1; grid-row: 2; justify-self: center; max-width: 100%; flex-wrap: wrap; justify-content: center; }
       #carrier-kpis { grid-column: 1; grid-row: 3; justify-self: center; }
     }
 
@@ -101,6 +101,10 @@
     }
 
     .main-grid.airports-mode .sidebar-pane { display: none; }
+    .main-grid.airforce-mode #carrier-sidebar-content,
+    .main-grid.navyshore-mode #carrier-sidebar-content { display: none; }
+    .main-grid.airforce-mode #navyshore-sidebar,
+    .main-grid.navyshore-mode #airforce-sidebar { display: none; }
 
     .map-pane {
       position: relative;
@@ -151,7 +155,27 @@
     .airport-marker:hover circle {
       filter: drop-shadow(0 0 7px rgba(192, 132, 252, 0.9));
     }
-    #carrier-legend.airports-hidden { display: none; }
+    .airforce-marker { cursor: pointer; }
+    .airforce-marker circle {
+      stroke: #06101c;
+      stroke-width: 1.5px;
+      vector-effect: non-scaling-stroke;
+    }
+    .airforce-marker:hover circle {
+      filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.8));
+    }
+    .navyshore-marker { cursor: pointer; }
+    .navyshore-marker circle {
+      stroke: #06101c;
+      stroke-width: 1.5px;
+      vector-effect: non-scaling-stroke;
+    }
+    .navyshore-marker:hover circle {
+      filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.8));
+    }
+    #carrier-legend.airports-hidden,
+    #airforce-legend.airforce-hidden,
+    #navyshore-legend.navyshore-hidden { display: none; }
 
     .carrier-marker .marker-shape {
       transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
@@ -278,13 +302,15 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-bold text-slate-100 tracking-tight truncate">squadronHub</h1>
-          <p class="text-[11px] text-slate-400 truncate">Interactive map for carriers, amphibious ships, and favorite airports</p>
+          <p class="text-[11px] text-slate-400 truncate">Interactive map for Navy, Air Force, and favorite airport locations</p>
         </div>
       </div>
 
       <div id="map-view-buttons" class="flex items-center gap-1.5" role="group" aria-label="Map views">
-        <button id="layer-carriers" type="button" aria-pressed="true" class="filter-pill active text-[11px] font-medium px-2.5 py-1.5 rounded-md">Carriers</button>
+        <button id="layer-navy-carriers" type="button" aria-pressed="true" class="filter-pill active text-[11px] font-medium px-2.5 py-1.5 rounded-md">NAVY - Carriers</button>
+        <button id="layer-navy-shore" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">NAVY - Shore</button>
         <button id="layer-airports" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Airports</button>
+        <button id="layer-airforce" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Air Force</button>
         <button type="button" disabled title="Jet Loops will be added to the map in a future update" class="filter-pill cursor-not-allowed opacity-50 text-[11px] font-medium px-2.5 py-1.5 rounded-md">Jet Loops · Soon</button>
       </div>
 
@@ -315,6 +341,7 @@
     <div class="main-grid">
       <!-- Left Sidebar -->
       <aside class="sidebar-pane">
+        <div id="carrier-sidebar-content" class="flex flex-col min-h-0 flex-1">
         <!-- Filters -->
         <div class="p-3 border-b border-[#1a334e] space-y-2.5 shrink-0">
           <!-- Search -->
@@ -372,6 +399,53 @@
         <!-- Scrollable List Container -->
         <div id="locations-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-1.5"></div>
         <div id="escorts-list" class="hidden flex-1 overflow-y-auto custom-scroll p-2.5 space-y-2"></div>
+        </div>
+
+        <div id="airforce-sidebar" class="hidden flex-1 min-h-0 flex-col">
+          <div class="p-3 border-b border-[#1a334e] space-y-2 shrink-0">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-semibold text-slate-100">Air Force bases</h2>
+              <span id="airforce-count" class="mono text-[10px] text-slate-400">92</span>
+            </div>
+            <input
+              id="airforce-search"
+              type="search"
+              placeholder="Search base, ICAO, or location..."
+              aria-label="Search Air Force bases"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400"
+            />
+            <select id="airforce-service" aria-label="Filter by air force" class="w-full bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-sky-400">
+              <option value="ALL">All Air Forces</option>
+              <option value="RAF">RAF</option>
+              <option value="USAF">USAF</option>
+              <option value="Dutch AF">Dutch AF</option>
+            </select>
+          </div>
+          <div id="airforce-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-1.5"></div>
+        </div>
+
+        <div id="navyshore-sidebar" class="hidden flex-1 min-h-0 flex-col">
+          <div class="p-3 border-b border-[#1a334e] space-y-2 shrink-0">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-semibold text-slate-100">Navy shore airfields</h2>
+              <span id="navyshore-count" class="mono text-[10px] text-slate-400">37</span>
+            </div>
+            <input
+              id="navyshore-search"
+              type="search"
+              placeholder="Search airfield, ICAO, or location..."
+              aria-label="Search Navy shore airfields"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400"
+            />
+            <select id="navyshore-service" aria-label="Filter by navy" class="w-full bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-sky-400">
+              <option value="ALL">All Navies</option>
+              <option value="US Navy">US Navy</option>
+              <option value="Royal Navy">Royal Navy</option>
+              <option value="Dutch Navy">Dutch Navy</option>
+            </select>
+          </div>
+          <div id="navyshore-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-1.5"></div>
+        </div>
       </aside>
 
       <!-- Right Map Pane -->
@@ -454,9 +528,19 @@
           <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span>Static</div>
           <div class="flex items-center gap-1.5"><span class="w-2 h-2 rotate-45 border-2 border-slate-200 inline-block"></span>Moving</div>
         </div>
+        <div id="airforce-legend" class="airforce-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-3 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span>RAF</div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>USAF</div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>Dutch AF</div>
+        </div>
+        <div id="navyshore-legend" class="navyshore-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-3 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>US Navy</div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>Royal Navy</div>
+          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>Dutch Navy</div>
+        </div>
 
         <!-- SVG Map -->
-        <svg id="world-map" role="img" aria-label="Interactive global map of carriers, amphibious ships, and favorite airports"></svg>
+        <svg id="world-map" role="img" aria-label="Interactive global map of Navy carriers, shore airfields, Air Force bases, and favorite airports"></svg>
       </main>
     </div>
   </div>
@@ -617,6 +701,159 @@
       { code: "ROAH", name: "Kadena Air Base", detail: "Okinawa, Japan", lat: 26.3556, lng: 127.7675 }
     ];
 
+    const AIR_FORCE_COLORS = {
+      RAF: "#60a5fa",
+      USAF: "#f87171",
+      "Dutch AF": "#fbbf24"
+    };
+
+    const AIR_BASES = [
+      // RAF flying stations with an ICAO aerodrome.
+      { service: "RAF", code: "EGYE", name: "RAF Barkston Heath", detail: "Lincolnshire, England", lat: 52.960616, lng: -0.559428 },
+      { service: "RAF", code: "EGUB", name: "RAF Benson", detail: "Oxfordshire, England", lat: 51.614366, lng: -1.095991 },
+      { service: "RAF", code: "EGVN", name: "RAF Brize Norton", detail: "Oxfordshire, England", lat: 51.75, lng: -1.58362 },
+      { service: "RAF", code: "EGXC", name: "RAF Coningsby", detail: "Lincolnshire, England", lat: 53.092999, lng: -0.166014 },
+      { service: "RAF", code: "EGYD", name: "RAF Cranwell", detail: "Lincolnshire, England", lat: 53.027308, lng: -0.493104 },
+      { service: "RAF", code: "EGXE", name: "RAF Leeming", detail: "North Yorkshire, England", lat: 54.297191, lng: -1.538944 },
+      { service: "RAF", code: "EGQS", name: "RAF Lossiemouth", detail: "Moray, Scotland", lat: 57.7052, lng: -3.33917 },
+      { service: "RAF", code: "EGYM", name: "RAF Marham", detail: "Norfolk, England", lat: 52.648395, lng: 0.550692 },
+      { service: "RAF", code: "EGWU", name: "RAF Northolt", detail: "London, England", lat: 51.553001, lng: -0.418167 },
+      { service: "RAF", code: "EGVO", name: "RAF Odiham", detail: "Hampshire, England", lat: 51.2341, lng: -0.942825 },
+      { service: "RAF", code: "EGOS", name: "RAF Shawbury", detail: "Shropshire, England", lat: 52.798199, lng: -2.66804 },
+      { service: "RAF", code: "EGXY", name: "RAF Syerston", detail: "Nottinghamshire, England", lat: 53.0228, lng: -0.911111 },
+      { service: "RAF", code: "EGOV", name: "RAF Valley", detail: "Anglesey, Wales", lat: 53.2481, lng: -4.53534 },
+      { service: "RAF", code: "EGXW", name: "RAF Waddington", detail: "Lincolnshire, England", lat: 53.166199, lng: -0.523811 },
+      { service: "RAF", code: "EGXT", name: "RAF Wittering", detail: "Cambridgeshire, England", lat: 52.612598, lng: -0.476453 },
+      { service: "RAF", code: "EGOW", name: "RAF Woodvale", detail: "Merseyside, England", lat: 53.5816, lng: -3.05552 },
+      { service: "RAF", code: "EGAA", name: "JHCFS Aldergrove", detail: "County Antrim, Northern Ireland", lat: 54.657501, lng: -6.21583 },
+      { service: "RAF", code: "EGYP", name: "RAF Mount Pleasant", detail: "Falkland Islands", lat: -51.822642, lng: -58.445777 },
+      { service: "RAF", code: "LCRA", name: "RAF Akrotiri", detail: "Cyprus", lat: 34.590401, lng: 32.9879 },
+      { service: "RAF", code: "FHAW", name: "RAF Ascension Island", detail: "Ascension Island", lat: -7.970179, lng: -14.392744 },
+      { service: "RAF", code: "LXGB", name: "RAF Gibraltar", detail: "Gibraltar", lat: 36.151679, lng: -5.34978 },
+
+      // USAF active flying bases and overseas operating locations.
+      { service: "USAF", code: "KLTS", name: "Altus AFB", detail: "Oklahoma, USA", lat: 34.667099, lng: -99.266701 },
+      { service: "USAF", code: "KBAD", name: "Barksdale AFB", detail: "Louisiana, USA", lat: 32.501801, lng: -93.662697 },
+      { service: "USAF", code: "KBAB", name: "Beale AFB", detail: "California, USA", lat: 39.136101, lng: -121.436996 },
+      { service: "USAF", code: "KCVS", name: "Cannon AFB", detail: "New Mexico, USA", lat: 34.382801, lng: -103.321999 },
+      { service: "USAF", code: "KCBM", name: "Columbus AFB", detail: "Mississippi, USA", lat: 33.643799, lng: -88.443802 },
+      { service: "USAF", code: "KINS", name: "Creech AFB", detail: "Nevada, USA", lat: 36.5872, lng: -115.672997 },
+      { service: "USAF", code: "KDMA", name: "Davis-Monthan AFB", detail: "Arizona, USA", lat: 32.1665, lng: -110.883003 },
+      { service: "USAF", code: "KDOV", name: "Dover AFB", detail: "Delaware, USA", lat: 39.129501, lng: -75.466003 },
+      { service: "USAF", code: "KDYS", name: "Dyess AFB", detail: "Texas, USA", lat: 32.420799, lng: -99.854599 },
+      { service: "USAF", code: "KEDW", name: "Edwards AFB", detail: "California, USA", lat: 34.910781, lng: -117.886391 },
+      { service: "USAF", code: "KVPS", name: "Eglin AFB", detail: "Florida, USA", lat: 30.481315, lng: -86.515839 },
+      { service: "USAF", code: "KRCA", name: "Ellsworth AFB", detail: "South Dakota, USA", lat: 44.145, lng: -103.103996 },
+      { service: "USAF", code: "KSKA", name: "Fairchild AFB", detail: "Washington, USA", lat: 47.615101, lng: -117.655998 },
+      { service: "USAF", code: "KRDR", name: "Grand Forks AFB", detail: "North Dakota, USA", lat: 47.961102, lng: -97.401199 },
+      { service: "USAF", code: "KHMN", name: "Holloman AFB", detail: "New Mexico, USA", lat: 32.852501, lng: -106.107002 },
+      { service: "USAF", code: "KHRT", name: "Hurlburt Field", detail: "Florida, USA", lat: 30.427799, lng: -86.689301 },
+      { service: "USAF", code: "KBIX", name: "Keesler AFB", detail: "Mississippi, USA", lat: 30.4104, lng: -88.9244 },
+      { service: "USAF", code: "KDLF", name: "Laughlin AFB", detail: "Texas, USA", lat: 29.359501, lng: -100.778002 },
+      { service: "USAF", code: "KLRF", name: "Little Rock AFB", detail: "Arkansas, USA", lat: 34.916901, lng: -92.149696 },
+      { service: "USAF", code: "KLUF", name: "Luke AFB", detail: "Arizona, USA", lat: 33.535, lng: -112.383003 },
+      { service: "USAF", code: "KMCF", name: "MacDill AFB", detail: "Florida, USA", lat: 27.8493, lng: -82.521202 },
+      { service: "USAF", code: "KMXF", name: "Maxwell AFB", detail: "Alabama, USA", lat: 32.3829, lng: -86.365799 },
+      { service: "USAF", code: "KIAB", name: "McConnell AFB", detail: "Kansas, USA", lat: 37.621899, lng: -97.268204 },
+      { service: "USAF", code: "KMIB", name: "Minot AFB", detail: "North Dakota, USA", lat: 48.4156, lng: -101.358002 },
+      { service: "USAF", code: "KVAD", name: "Moody AFB", detail: "Georgia, USA", lat: 30.9678, lng: -83.193001 },
+      { service: "USAF", code: "KMUO", name: "Mountain Home AFB", detail: "Idaho, USA", lat: 43.043598, lng: -115.872002 },
+      { service: "USAF", code: "KLSV", name: "Nellis AFB", detail: "Nevada, USA", lat: 36.236198, lng: -115.033997 },
+      { service: "USAF", code: "KOFF", name: "Offutt AFB", detail: "Nebraska, USA", lat: 41.119307, lng: -95.90851 },
+      { service: "USAF", code: "KWRB", name: "Robins AFB", detail: "Georgia, USA", lat: 32.640099, lng: -83.591904 },
+      { service: "USAF", code: "KGSB", name: "Seymour Johnson AFB", detail: "North Carolina, USA", lat: 35.339401, lng: -77.960602 },
+      { service: "USAF", code: "KSSC", name: "Shaw AFB", detail: "South Carolina, USA", lat: 33.972698, lng: -80.470596 },
+      { service: "USAF", code: "KSPS", name: "Sheppard AFB", detail: "Texas, USA", lat: 33.9888, lng: -98.491898 },
+      { service: "USAF", code: "KTIK", name: "Tinker AFB", detail: "Oklahoma, USA", lat: 35.4147, lng: -97.386597 },
+      { service: "USAF", code: "KSUU", name: "Travis AFB", detail: "California, USA", lat: 38.262699, lng: -121.927002 },
+      { service: "USAF", code: "KPAM", name: "Tyndall AFB", detail: "Florida, USA", lat: 30.069599, lng: -85.575401 },
+      { service: "USAF", code: "KEND", name: "Vance AFB", detail: "Oklahoma, USA", lat: 36.339199, lng: -97.916496 },
+      { service: "USAF", code: "KSZL", name: "Whiteman AFB", detail: "Missouri, USA", lat: 38.730301, lng: -93.547897 },
+      { service: "USAF", code: "KFFO", name: "Wright-Patterson AFB", detail: "Ohio, USA", lat: 39.8261, lng: -84.0483 },
+      { service: "USAF", code: "KADW", name: "Joint Base Andrews", detail: "Maryland, USA", lat: 38.810799, lng: -76.866997 },
+      { service: "USAF", code: "KCHS", name: "Joint Base Charleston", detail: "South Carolina, USA", lat: 32.896159, lng: -80.038151 },
+      { service: "USAF", code: "KLFI", name: "Joint Base Langley-Eustis", detail: "Virginia, USA", lat: 37.082901, lng: -76.360497 },
+      { service: "USAF", code: "KTCM", name: "Joint Base Lewis-McChord", detail: "Washington, USA", lat: 47.137699, lng: -122.475998 },
+      { service: "USAF", code: "KWRI", name: "Joint Base McGuire-Dix-Lakehurst", detail: "New Jersey, USA", lat: 40.015598, lng: -74.591698 },
+      { service: "USAF", code: "KSKF", name: "Joint Base San Antonio - Kelly Field", detail: "Texas, USA", lat: 29.384199, lng: -98.5811 },
+      { service: "USAF", code: "KRND", name: "Joint Base San Antonio - Randolph", detail: "Texas, USA", lat: 29.529699, lng: -98.2789 },
+      { service: "USAF", code: "KBLV", name: "Scott AFB", detail: "Illinois, USA", lat: 38.5452, lng: -89.835197 },
+      { service: "USAF", code: "PAEI", name: "Eielson AFB", detail: "Alaska, USA", lat: 64.665703, lng: -147.102005 },
+      { service: "USAF", code: "PAED", name: "Joint Base Elmendorf-Richardson", detail: "Alaska, USA", lat: 61.251709, lng: -149.807097 },
+      { service: "USAF", code: "PHIK", name: "Joint Base Pearl Harbor-Hickam", detail: "Hawaii, USA", lat: 21.335278, lng: -157.948333 },
+      { service: "USAF", code: "EGUL", name: "RAF Lakenheath", detail: "Suffolk, England · USAF Europe", lat: 52.40954, lng: 0.561161 },
+      { service: "USAF", code: "EGUN", name: "RAF Mildenhall", detail: "Suffolk, England · USAF Europe", lat: 52.3619, lng: 0.486406 },
+      { service: "USAF", code: "EGVA", name: "RAF Fairford", detail: "Gloucestershire, England · USAF Europe", lat: 51.683568, lng: -1.789172 },
+      { service: "USAF", code: "ETAR", name: "Ramstein Air Base", detail: "Rhineland-Palatinate, Germany", lat: 49.436901, lng: 7.60028 },
+      { service: "USAF", code: "ETAD", name: "Spangdahlem Air Base", detail: "Rhineland-Palatinate, Germany", lat: 49.976507, lng: 6.698413 },
+      { service: "USAF", code: "LIPA", name: "Aviano Air Base", detail: "Friuli-Venezia Giulia, Italy", lat: 46.031898, lng: 12.596503 },
+      { service: "USAF", code: "LTAG", name: "Incirlik Air Base", detail: "Adana, Türkiye", lat: 37.002102, lng: 35.4259 },
+      { service: "USAF", code: "RODN", name: "Kadena Air Base", detail: "Okinawa, Japan", lat: 26.351667, lng: 127.769444 },
+      { service: "USAF", code: "RJTY", name: "Yokota Air Base", detail: "Tokyo, Japan", lat: 35.748501, lng: 139.348007 },
+      { service: "USAF", code: "RJSM", name: "Misawa Air Base", detail: "Aomori, Japan", lat: 40.703201, lng: 141.367996 },
+      { service: "USAF", code: "RKSO", name: "Osan Air Base", detail: "Gyeonggi Province, South Korea", lat: 37.091457, lng: 127.029448 },
+      { service: "USAF", code: "RKJK", name: "Kunsan Air Base", detail: "North Jeolla Province, South Korea", lat: 35.903801, lng: 126.615997 },
+      { service: "USAF", code: "PGUA", name: "Andersen Air Force Base", detail: "Guam", lat: 13.584, lng: 144.929998 },
+      { service: "USAF", code: "OTBH", name: "Al Udeid Air Base", detail: "Qatar", lat: 25.1173, lng: 51.314999 },
+      { service: "USAF", code: "OMAM", name: "Al Dhafra Air Base", detail: "Abu Dhabi, UAE", lat: 24.248199, lng: 54.547699 },
+      { service: "USAF", code: "OKAS", name: "Ali Al Salem Air Base", detail: "Kuwait", lat: 29.346905, lng: 47.520118 },
+      { service: "USAF", code: "FJDG", name: "Diego Garcia", detail: "British Indian Ocean Territory", lat: -7.31327, lng: 72.411102 },
+
+      // Royal Netherlands Air Force operational airbases.
+      { service: "Dutch AF", code: "EHEH", name: "Eindhoven Air Base", detail: "North Brabant, Netherlands", lat: 51.4501, lng: 5.37453 },
+      { service: "Dutch AF", code: "EHLW", name: "Leeuwarden Air Base", detail: "Friesland, Netherlands", lat: 53.2286, lng: 5.76056 },
+      { service: "Dutch AF", code: "EHVK", name: "Volkel Air Base", detail: "North Brabant, Netherlands", lat: 51.657222, lng: 5.707778 },
+      { service: "Dutch AF", code: "EHGR", name: "Gilze-Rijen Air Base", detail: "North Brabant, Netherlands", lat: 51.567402, lng: 4.93183 },
+      { service: "Dutch AF", code: "EHWO", name: "Woensdrecht Air Base", detail: "North Brabant, Netherlands", lat: 51.4491, lng: 4.34203 }
+    ];
+
+    const NAVY_COLORS = {
+      "US Navy": "#38bdf8",
+      "Royal Navy": "#fbbf24",
+      "Dutch Navy": "#c084fc"
+    };
+
+    const NAVY_SHORE_AIRFIELDS = [
+      { service: "US Navy", code: "PHBK", name: "Pacific Missile Range Facility Barking Sands", detail: "Kauai, Hawaii, USA", lat: 22.0228, lng: -159.785004 },
+      { service: "US Navy", code: "KNGU", name: "Naval Station Norfolk - Chambers Field", detail: "Virginia, USA", lat: 36.937599, lng: -76.289299 },
+      { service: "US Navy", code: "KNID", name: "Naval Air Weapons Station China Lake", detail: "California, USA", lat: 35.685398, lng: -117.692001 },
+      { service: "US Navy", code: "KNGP", name: "NAS Corpus Christi", detail: "Texas, USA", lat: 27.6926, lng: -97.2911 },
+      { service: "US Navy", code: "KNJK", name: "NAF El Centro", detail: "California, USA", lat: 32.829201, lng: -115.671996 },
+      { service: "US Navy", code: "KNFL", name: "NAS Fallon", detail: "Nevada, USA", lat: 39.416599, lng: -118.700996 },
+      { service: "US Navy", code: "KNFW", name: "NAS JRB Fort Worth", detail: "Texas, USA", lat: 32.769199, lng: -97.441498 },
+      { service: "US Navy", code: "KNIP", name: "NAS Jacksonville", detail: "Florida, USA", lat: 30.2358, lng: -81.680603 },
+      { service: "US Navy", code: "KNQX", name: "NAS Key West - Boca Chica Field", detail: "Florida, USA", lat: 24.5758, lng: -81.688904 },
+      { service: "US Navy", code: "KNQI", name: "NAS Kingsville", detail: "Texas, USA", lat: 27.5072, lng: -97.8097 },
+      { service: "US Navy", code: "KNEL", name: "Naval Support Activity Lakehurst", detail: "New Jersey, USA", lat: 40.033298, lng: -74.353302 },
+      { service: "US Navy", code: "KNLC", name: "NAS Lemoore", detail: "California, USA", lat: 36.333, lng: -119.952004 },
+      { service: "US Navy", code: "KNRB", name: "Naval Station Mayport", detail: "Florida, USA", lat: 30.3911, lng: -81.424698 },
+      { service: "US Navy", code: "KNMM", name: "NAS Meridian", detail: "Mississippi, USA", lat: 32.5531, lng: -88.55406 },
+      { service: "US Navy", code: "KNBG", name: "NAS JRB New Orleans", detail: "Louisiana, USA", lat: 29.8253, lng: -90.035004 },
+      { service: "US Navy", code: "KNZY", name: "NAS North Island", detail: "California, USA", lat: 32.6992, lng: -117.214996 },
+      { service: "US Navy", code: "KNTU", name: "NAS Oceana", detail: "Virginia, USA", lat: 36.820702, lng: -76.033501 },
+      { service: "US Navy", code: "KNHK", name: "NAS Patuxent River", detail: "Maryland, USA", lat: 38.285999, lng: -76.411797 },
+      { service: "US Navy", code: "KNPA", name: "NAS Pensacola", detail: "Florida, USA", lat: 30.352699, lng: -87.318604 },
+      { service: "US Navy", code: "KNTD", name: "Naval Base Ventura County - Point Mugu", detail: "California, USA", lat: 34.1203, lng: -119.121002 },
+      { service: "US Navy", code: "KADW", name: "Naval Air Facility Washington", detail: "Maryland, USA · Joint Base Andrews", lat: 38.810799, lng: -76.866997 },
+      { service: "US Navy", code: "KNUW", name: "NAS Whidbey Island", detail: "Washington, USA", lat: 48.351799, lng: -122.655998 },
+      { service: "US Navy", code: "KNDZ", name: "NAS Whiting Field - South", detail: "Florida, USA", lat: 30.704399, lng: -87.023003 },
+      { service: "US Navy", code: "KNSE", name: "NAS Whiting Field - North", detail: "Florida, USA", lat: 30.724199, lng: -87.021896 },
+      { service: "US Navy", code: "RJTA", name: "Naval Air Facility Atsugi", detail: "Kanagawa, Japan", lat: 35.454601, lng: 139.449997 },
+      { service: "US Navy", code: "RJSM", name: "Naval Air Facility Misawa", detail: "Aomori, Japan", lat: 40.703201, lng: 141.367996 },
+      { service: "US Navy", code: "LICZ", name: "NAS Sigonella", detail: "Sicily, Italy", lat: 37.401699, lng: 14.9224 },
+      { service: "US Navy", code: "LERT", name: "Naval Station Rota", detail: "Andalusia, Spain", lat: 36.645199, lng: -6.34946 },
+      { service: "US Navy", code: "MUGM", name: "Naval Station Guantanamo Bay - Leeward Point", detail: "Cuba", lat: 19.9065, lng: -75.2071 },
+      { service: "US Navy", code: "FJDG", name: "Naval Support Facility Diego Garcia", detail: "British Indian Ocean Territory", lat: -7.31327, lng: 72.411102 },
+      { service: "US Navy", code: "LGSA", name: "Naval Support Activity Souda Bay", detail: "Crete, Greece", lat: 35.531207, lng: 24.150673 },
+      { service: "US Navy", code: "OBBI", name: "Naval Support Activity Bahrain", detail: "Bahrain", lat: 26.267295, lng: 50.63764 },
+      { service: "US Navy", code: "LIRN", name: "Naval Support Activity Naples", detail: "Campania, Italy", lat: 40.886002, lng: 14.2908 },
+      { service: "US Navy", code: "HDAM", name: "Camp Lemonnier", detail: "Djibouti", lat: 11.5473, lng: 43.1595 },
+      { service: "Royal Navy", code: "EGDR", name: "RNAS Culdrose", detail: "Cornwall, England", lat: 50.086102, lng: -5.25571 },
+      { service: "Royal Navy", code: "EGDY", name: "RNAS Yeovilton", detail: "Somerset, England", lat: 51.009399, lng: -2.63882 },
+      { service: "Dutch Navy", code: "EHKD", name: "Maritime Airfield De Kooy", detail: "North Holland, Netherlands", lat: 52.923401, lng: 4.78062 }
+    ];
+
+
     const SECTION_COLORS = {
       "SUPER CARRIERS": "#38bdf8",
       "UK CARRIERS": "#fbbf24",
@@ -639,22 +876,40 @@
       selectedId: null,
       activeTab: "locations",
       showCarriers: true,
-      showAirports: false
+      showAirports: false,
+      showAirForce: false,
+      showNavyShore: false,
+      airForceSearch: "",
+      airForceService: "ALL",
+      navyShoreSearch: "",
+      navyShoreService: "ALL"
     };
 
     const initialLayer = new URLSearchParams(window.location.search).get("layer");
-    if (initialLayer === "airports") {
+    if (["airports", "airforce", "navy-shore"].includes(initialLayer)) {
       state.showCarriers = false;
-      state.showAirports = true;
+      state.showAirports = initialLayer === "airports";
+      state.showAirForce = initialLayer === "airforce";
+      state.showNavyShore = initialLayer === "navy-shore";
     }
     function updateMapMode() {
-      document.getElementById("layer-carriers").setAttribute("aria-pressed", String(state.showCarriers));
-      document.getElementById("layer-carriers").classList.toggle("active", state.showCarriers);
+      document.getElementById("layer-navy-carriers").setAttribute("aria-pressed", String(state.showCarriers));
+      document.getElementById("layer-navy-carriers").classList.toggle("active", state.showCarriers);
+      document.getElementById("layer-navy-shore").setAttribute("aria-pressed", String(state.showNavyShore));
+      document.getElementById("layer-navy-shore").classList.toggle("active", state.showNavyShore);
       document.getElementById("layer-airports").setAttribute("aria-pressed", String(state.showAirports));
       document.getElementById("layer-airports").classList.toggle("active", state.showAirports);
+      document.getElementById("layer-airforce").setAttribute("aria-pressed", String(state.showAirForce));
+      document.getElementById("layer-airforce").classList.toggle("active", state.showAirForce);
       document.querySelector(".main-grid").classList.toggle("airports-mode", state.showAirports);
+      document.querySelector(".main-grid").classList.toggle("airforce-mode", state.showAirForce);
+      document.querySelector(".main-grid").classList.toggle("navyshore-mode", state.showNavyShore);
+      document.getElementById("airforce-sidebar").classList.toggle("hidden", !state.showAirForce);
+      document.getElementById("navyshore-sidebar").classList.toggle("hidden", !state.showNavyShore);
       document.getElementById("carrier-kpis").classList.toggle("hidden", !state.showCarriers);
-      document.getElementById("carrier-legend").classList.toggle("airports-hidden", state.showAirports);
+      document.getElementById("carrier-legend").classList.toggle("airports-hidden", !state.showCarriers);
+      document.getElementById("airforce-legend").classList.toggle("airforce-hidden", !state.showAirForce);
+      document.getElementById("navyshore-legend").classList.toggle("navyshore-hidden", !state.showNavyShore);
       if (!state.showCarriers) {
         state.selectedId = null;
         document.getElementById("detail-card").classList.add("hidden");
@@ -721,7 +976,7 @@
     let projection = d3.geoNaturalEarth1();
     let path = d3.geoPath(projection);
     let currentTransform = d3.zoomIdentity;
-    let mapG, markersG, airportMarkersG, countriesG, countriesData = null;
+    let mapG, markersG, airportMarkersG, airforceMarkersG, navyshoreMarkersG, countriesG, countriesData = null;
 
     const zoom = d3.zoom()
       .scaleExtent([1, 12])
@@ -760,6 +1015,18 @@
           d3.select(this).attr("transform", `translate(${p[0]}, ${p[1]}) scale(${invScale})`);
         }
       });
+      airforceMarkersG.selectAll(".airforce-marker").each(function(d) {
+        const p = projection([d.lng, d.lat]);
+        if (p) {
+          d3.select(this).attr("transform", `translate(${p[0]}, ${p[1]}) scale(${invScale})`);
+        }
+      });
+      navyshoreMarkersG.selectAll(".navyshore-marker").each(function(d) {
+        const p = projection([d.lng, d.lat]);
+        if (p) {
+          d3.select(this).attr("transform", `translate(${p[0]}, ${p[1]}) scale(${invScale})`);
+        }
+      });
     }
 
     function renderBaseMap() {
@@ -790,9 +1057,13 @@
 
       markersG = mapG.append("g").attr("class", "markers-layer");
       airportMarkersG = mapG.append("g").attr("class", "airport-markers-layer");
+      airforceMarkersG = mapG.append("g").attr("class", "airforce-markers-layer");
+      navyshoreMarkersG = mapG.append("g").attr("class", "navyshore-markers-layer");
       mapG.attr("transform", currentTransform);
       renderMarkers();
       renderAirportMarkers();
+      renderAirForceMarkers();
+      renderNavyShoreMarkers();
     }
 
     function renderMarkers() {
@@ -898,13 +1169,189 @@
       updateMarkerScales();
     }
 
+    function renderAirForceMarkers() {
+      if (!airforceMarkersG) return;
+      const visibleBases = state.showAirForce ? getFilteredAirBases() : [];
+      const markers = airforceMarkersG.selectAll(".airforce-marker")
+        .data(visibleBases, d => d.code);
+
+      markers.exit().remove();
+
+      const enter = markers.enter()
+        .append("g")
+        .attr("class", "airforce-marker")
+        .attr("role", "button")
+        .attr("tabindex", 0)
+        .on("mouseenter", function(event, d) {
+          showTooltip(event, d);
+          d3.select(this).raise();
+        })
+        .on("mousemove", moveTooltip)
+        .on("mouseleave", hideTooltip)
+        .on("click", function(event, d) {
+          event.stopPropagation();
+          zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
+          showToast(`${d.code} — ${d.name}`);
+        })
+        .on("keydown", function(event, d) {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
+            showToast(`${d.code} — ${d.name}`);
+          }
+        });
+
+      enter.append("circle").attr("r", 6).attr("fill", d => AIR_FORCE_COLORS[d.service]);
+      enter.append("title").text(d => `${d.code} — ${d.name}`);
+
+      enter.merge(markers)
+        .attr("aria-label", d => `${d.code}, ${d.name}, ${d.service}`)
+        .each(function(d) {
+          d3.select(this).select("title").text(`${d.code} — ${d.name}`);
+        });
+      updateMarkerScales();
+    }
+
+    function getFilteredAirBases() {
+      const q = state.airForceSearch.trim().toLowerCase();
+      return AIR_BASES.filter(base => {
+        if (state.airForceService !== "ALL" && base.service !== state.airForceService) return false;
+        if (!q) return true;
+        return `${base.code} ${base.name} ${base.detail} ${base.service}`.toLowerCase().includes(q);
+      });
+    }
+
+    function renderAirForceList() {
+      const bases = getFilteredAirBases();
+      const list = document.getElementById("airforce-list");
+      document.getElementById("airforce-count").textContent = `${bases.length} / ${AIR_BASES.length}`;
+      list.replaceChildren();
+
+      if (bases.length === 0) {
+        list.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">No airbases match your search.</div>`;
+        return;
+      }
+
+      bases.forEach(base => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "row-card w-full text-left rounded-lg px-2.5 py-2 block";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2 h-2 rounded-full inline-block shrink-0" style="background:${AIR_FORCE_COLORS[base.service]}"></span>
+              <span class="text-xs font-semibold text-slate-100 truncate">${base.name}</span>
+            </div>
+            <span class="mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#081523] border border-[#224163] shrink-0" style="color:${AIR_FORCE_COLORS[base.service]}">${base.code}</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 mt-1 text-[11px]">
+            <span class="text-slate-400 truncate">${base.detail}</span>
+            <span class="text-slate-500 shrink-0">${base.service}</span>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          zoomToLonLat(base.lng, base.lat, Math.max(currentTransform.k, 8));
+          showToast(`${base.code} — ${base.name}`);
+        });
+        list.appendChild(card);
+      });
+    }
+
+    function renderNavyShoreMarkers() {
+      if (!navyshoreMarkersG) return;
+      const visibleAirfields = state.showNavyShore ? getFilteredNavyShore() : [];
+      const markers = navyshoreMarkersG.selectAll(".navyshore-marker")
+        .data(visibleAirfields, d => d.code);
+
+      markers.exit().remove();
+
+      const enter = markers.enter()
+        .append("g")
+        .attr("class", "navyshore-marker")
+        .attr("role", "button")
+        .attr("tabindex", 0)
+        .on("mouseenter", function(event, d) {
+          showTooltip(event, d);
+          d3.select(this).raise();
+        })
+        .on("mousemove", moveTooltip)
+        .on("mouseleave", hideTooltip)
+        .on("click", function(event, d) {
+          event.stopPropagation();
+          zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
+          showToast(`${d.code} — ${d.name}`);
+        })
+        .on("keydown", function(event, d) {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
+            showToast(`${d.code} — ${d.name}`);
+          }
+        });
+
+      enter.append("circle").attr("r", 6).attr("fill", d => NAVY_COLORS[d.service]);
+      enter.append("title").text(d => `${d.code} — ${d.name}`);
+
+      enter.merge(markers)
+        .attr("aria-label", d => `${d.code}, ${d.name}, ${d.service}`)
+        .each(function(d) {
+          d3.select(this).select("title").text(`${d.code} — ${d.name}`);
+        });
+      updateMarkerScales();
+    }
+
+    function getFilteredNavyShore() {
+      const q = state.navyShoreSearch.trim().toLowerCase();
+      return NAVY_SHORE_AIRFIELDS.filter(airfield => {
+        if (state.navyShoreService !== "ALL" && airfield.service !== state.navyShoreService) return false;
+        if (!q) return true;
+        return `${airfield.code} ${airfield.name} ${airfield.detail} ${airfield.service}`.toLowerCase().includes(q);
+      });
+    }
+
+    function renderNavyShoreList() {
+      const airfields = getFilteredNavyShore();
+      const list = document.getElementById("navyshore-list");
+      document.getElementById("navyshore-count").textContent = `${airfields.length} / ${NAVY_SHORE_AIRFIELDS.length}`;
+      list.replaceChildren();
+
+      if (airfields.length === 0) {
+        list.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">No Navy airfields match your search.</div>`;
+        return;
+      }
+
+      airfields.forEach(airfield => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "row-card w-full text-left rounded-lg px-2.5 py-2 block";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2 h-2 rounded-full inline-block shrink-0" style="background:${NAVY_COLORS[airfield.service]}"></span>
+              <span class="text-xs font-semibold text-slate-100 truncate">${airfield.name}</span>
+            </div>
+            <span class="mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#081523] border border-[#224163] shrink-0" style="color:${NAVY_COLORS[airfield.service]}">${airfield.code}</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 mt-1 text-[11px]">
+            <span class="text-slate-400 truncate">${airfield.detail}</span>
+            <span class="text-slate-500 shrink-0">${airfield.service}</span>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          zoomToLonLat(airfield.lng, airfield.lat, Math.max(currentTransform.k, 8));
+          showToast(`${airfield.code} — ${airfield.name}`);
+        });
+        list.appendChild(card);
+      });
+    }
+
     function showTooltip(event, d) {
       if (d.code && !d.ship) {
         document.getElementById("tt-ship").textContent = d.name;
         const codeEl = document.getElementById("tt-code");
         codeEl.textContent = d.code;
-        codeEl.style.color = "#c084fc";
-        document.getElementById("tt-type").textContent = "Airport";
+        codeEl.style.color = AIR_FORCE_COLORS[d.service] || NAVY_COLORS[d.service] || "#c084fc";
+        document.getElementById("tt-type").textContent = d.service || "Airport";
         document.getElementById("tt-loc").textContent = d.detail;
         tooltip.style.opacity = "1";
         moveTooltip(event);
@@ -1112,11 +1559,26 @@
       renderList();
       renderMarkers();
       renderAirportMarkers();
+      renderAirForceMarkers();
+      renderNavyShoreMarkers();
+      renderAirForceList();
+      renderNavyShoreList();
     }
 
-    document.getElementById("layer-carriers").addEventListener("click", event => {
+    document.getElementById("layer-navy-carriers").addEventListener("click", event => {
       state.showCarriers = true;
       state.showAirports = false;
+      state.showAirForce = false;
+      state.showNavyShore = false;
+      updateMapMode();
+      refreshAll();
+    });
+
+    document.getElementById("layer-navy-shore").addEventListener("click", event => {
+      state.showCarriers = false;
+      state.showAirports = false;
+      state.showAirForce = false;
+      state.showNavyShore = true;
       updateMapMode();
       refreshAll();
     });
@@ -1124,8 +1586,40 @@
     document.getElementById("layer-airports").addEventListener("click", event => {
       state.showCarriers = false;
       state.showAirports = true;
+      state.showAirForce = false;
+      state.showNavyShore = false;
       updateMapMode();
       refreshAll();
+    });
+
+    document.getElementById("layer-airforce").addEventListener("click", event => {
+      state.showCarriers = false;
+      state.showAirports = false;
+      state.showAirForce = true;
+      state.showNavyShore = false;
+      updateMapMode();
+      refreshAll();
+    });
+
+    document.getElementById("airforce-search").addEventListener("input", event => {
+      state.airForceSearch = event.target.value;
+      renderAirForceMarkers();
+      renderAirForceList();
+    });
+    document.getElementById("airforce-service").addEventListener("change", event => {
+      state.airForceService = event.target.value;
+      renderAirForceMarkers();
+      renderAirForceList();
+    });
+    document.getElementById("navyshore-search").addEventListener("input", event => {
+      state.navyShoreSearch = event.target.value;
+      renderNavyShoreMarkers();
+      renderNavyShoreList();
+    });
+    document.getElementById("navyshore-service").addEventListener("change", event => {
+      state.navyShoreService = event.target.value;
+      renderNavyShoreMarkers();
+      renderNavyShoreList();
     });
 
     const searchInput = document.getElementById("search-input");
@@ -1237,6 +1731,8 @@
     // Render grid + all 98 markers immediately, then upgrade with Natural Earth polygons
     renderEscorts();
     renderList();
+    renderAirForceList();
+    renderNavyShoreList();
     renderBaseMap();
 
     d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json")
