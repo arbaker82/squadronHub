@@ -45,6 +45,16 @@
       min-height: 600px;
     }
 
+    .app-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      column-gap: 0.75rem;
+    }
+    #app-brand { grid-column: 1; grid-row: 1; min-width: 0; }
+    #map-view-buttons { grid-column: 2; grid-row: 1; justify-self: center; }
+    #carrier-kpis { grid-column: 3; grid-row: 1; justify-self: end; }
+
     .main-grid {
       display: grid;
       grid-template-columns: 360px 1fr;
@@ -56,6 +66,12 @@
 
     @media (max-width: 960px) {
       .app-shell { height: auto; min-height: 100vh; }
+      .app-header {
+        grid-template-columns: minmax(0, 1fr) auto;
+        row-gap: 0.75rem;
+      }
+      #map-view-buttons { grid-column: 2; justify-self: end; }
+      #carrier-kpis { grid-column: 1 / -1; grid-row: 2; justify-self: end; }
       .main-grid {
         display: flex;
         flex-direction: column-reverse;
@@ -63,6 +79,16 @@
       }
       .map-pane { height: 58vh; min-height: 400px; }
       .sidebar-pane { max-height: 65vh; }
+    }
+
+    @media (max-width: 600px) {
+      .app-header {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+      }
+      #app-brand { grid-column: 1; grid-row: 1; justify-self: stretch; }
+      #map-view-buttons { grid-column: 1; grid-row: 2; justify-self: center; }
+      #carrier-kpis { grid-column: 1; grid-row: 3; justify-self: center; }
     }
 
     .sidebar-pane {
@@ -125,6 +151,7 @@
     .airport-marker:hover circle {
       filter: drop-shadow(0 0 7px rgba(192, 132, 252, 0.9));
     }
+    #carrier-legend.airports-hidden { display: none; }
 
     .carrier-marker .marker-shape {
       transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
@@ -241,8 +268,8 @@
 <body>
   <div class="app-shell">
     <!-- Top Header -->
-    <header class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-[#091625] border-b border-[#1d3654]">
-      <div class="flex items-center gap-3 min-w-0">
+    <header class="app-header px-4 py-2.5 bg-[#091625] border-b border-[#1d3654]">
+      <div id="app-brand" class="flex items-center gap-3 min-w-0">
         <div class="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/40 flex items-center justify-center shrink-0">
           <svg class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M2 16l20-4-20-4 4 4-4 4z" />
@@ -255,7 +282,7 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5" role="group" aria-label="Map views">
+      <div id="map-view-buttons" class="flex items-center gap-1.5" role="group" aria-label="Map views">
         <button id="layer-carriers" type="button" aria-pressed="true" class="filter-pill active text-[11px] font-medium px-2.5 py-1.5 rounded-md">Carriers</button>
         <button id="layer-airports" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Airports</button>
         <button type="button" disabled title="Jet Loops will be added to the map in a future update" class="filter-pill cursor-not-allowed opacity-50 text-[11px] font-medium px-2.5 py-1.5 rounded-md">Jet Loops · Soon</button>
@@ -627,7 +654,7 @@
       document.getElementById("layer-airports").classList.toggle("active", state.showAirports);
       document.querySelector(".main-grid").classList.toggle("airports-mode", state.showAirports);
       document.getElementById("carrier-kpis").classList.toggle("hidden", !state.showCarriers);
-      document.getElementById("carrier-legend").classList.toggle("hidden", !state.showCarriers);
+      document.getElementById("carrier-legend").classList.toggle("airports-hidden", state.showAirports);
       if (!state.showCarriers) {
         state.selectedId = null;
         document.getElementById("detail-card").classList.add("hidden");
