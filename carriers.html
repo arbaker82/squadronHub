@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>squadronHub — Interactive Map</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
@@ -22,6 +23,7 @@
       --super-color: #38bdf8;
       --uk-color: #fbbf24;
       --amphib-color: #34d399;
+      --seafoam-color: #5eead4;
     }
 
     * { box-sizing: border-box; }
@@ -236,9 +238,9 @@
       color: #f1f5f9;
     }
     .filter-pill.active {
-      background: #173a5e;
-      border-color: #38bdf8;
-      color: #f8fafc;
+      background: rgba(94, 234, 212, 0.12);
+      border-color: var(--seafoam-color);
+      color: #ccfbf1;
     }
     .filter-pill.active-uk {
       background: rgba(251, 191, 36, 0.18);
@@ -259,7 +261,7 @@
       transition: all 0.14s ease;
     }
     .theater-btn:hover {
-      border-color: #38bdf8;
+      border-color: var(--seafoam-color);
       color: #ffffff;
       background: rgba(19, 44, 71, 0.94);
     }
@@ -274,9 +276,9 @@
       background: #132a44;
     }
     .row-card.selected {
-      border-color: #38bdf8;
-      background: #163352;
-      box-shadow: inset 3px 0 0 #38bdf8;
+      border-color: var(--seafoam-color);
+      background: rgba(94, 234, 212, 0.08);
+      box-shadow: inset 3px 0 0 var(--seafoam-color);
     }
 
     #tooltip {
@@ -313,8 +315,8 @@
     <!-- Top Header -->
     <header class="app-header px-4 py-2.5 bg-[#091625] border-b border-[#1d3654]">
       <div id="app-brand" class="flex items-center gap-3 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/40 flex items-center justify-center shrink-0">
-          <svg class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <div class="w-8 h-8 rounded-lg bg-teal-300/15 border border-teal-200/40 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-teal-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M2 16l20-4-20-4 4 4-4 4z" />
             <circle cx="12" cy="12" r="9" stroke-opacity="0.3" />
           </svg>
