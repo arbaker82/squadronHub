@@ -121,7 +121,8 @@
 
     .main-grid.airforce-mode #carrier-sidebar-content,
     .main-grid.navyshore-mode #carrier-sidebar-content,
-    .main-grid.warbirds-mode #carrier-sidebar-content { display: none; }
+    .main-grid.warbirds-mode #carrier-sidebar-content,
+    .main-grid.glider-mode #carrier-sidebar-content { display: none; }
     .main-grid.airforce-mode #navyshore-sidebar,
     .main-grid.navyshore-mode #airforce-sidebar,
     .main-grid.warbirds-mode #airforce-sidebar,
@@ -193,10 +194,20 @@
     .warbird-marker:hover circle {
       filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.8));
     }
+    .glider-marker { cursor: pointer; }
+    .glider-marker circle {
+      stroke: #06101c;
+      stroke-width: 1.5px;
+      vector-effect: non-scaling-stroke;
+    }
+    .glider-marker:hover circle {
+      filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.8));
+    }
     #carrier-legend.carriers-hidden,
     #airforce-legend.airforce-hidden,
     #navyshore-legend.navyshore-hidden,
-    #warbird-legend.warbird-hidden { display: none; }
+    #warbird-legend.warbird-hidden,
+    #glider-legend.glider-hidden { display: none; }
 
     .carrier-marker .marker-shape {
       transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
@@ -323,7 +334,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-bold text-slate-100 tracking-tight truncate">squadronHub</h1>
-          <p class="text-[11px] text-slate-400 truncate">Interactive Navy and Air Force MSFS Map - soon with jet loops!</p>
+          <p class="text-[11px] text-slate-400 truncate">Global Airfield Web App</p>
         </div>
       </div>
 
@@ -332,6 +343,7 @@
         <button id="layer-navy-shore" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">NAVY - Shore</button>
         <button id="layer-airforce" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">AIR FORCE</button>
         <button id="layer-warbirds" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">WAR BIRDS</button>
+        <button id="layer-glider" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">GLIDER</button>
         <button type="button" disabled title="Jet Loops will be added to the map in a future update" class="filter-pill cursor-not-allowed opacity-50 text-[11px] font-medium px-2.5 py-1.5 rounded-md">Jet Loops · Soon</button>
       </div>
 
@@ -472,7 +484,7 @@
           <div class="p-3 border-b border-[#1a334e] space-y-2 shrink-0">
             <div class="flex items-center justify-between gap-2">
               <h2 class="text-xs font-semibold text-slate-100">Warbird heritage sites</h2>
-              <span id="warbirds-count" class="mono text-[10px] text-slate-400">15</span>
+              <span id="warbirds-count" class="mono text-[10px] text-slate-400">29</span>
             </div>
             <input
               id="warbirds-search"
@@ -483,6 +495,24 @@
             />
           </div>
           <div id="warbirds-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-1.5"></div>
+        </div>
+
+        <div id="glider-sidebar" class="hidden flex flex-1 min-h-0 flex-col">
+          <div class="p-3 border-b border-[#1a334e] space-y-2 shrink-0">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-semibold text-slate-100">Glider-friendly airfields</h2>
+              <span id="glider-count" class="mono text-[10px] text-slate-400">100</span>
+            </div>
+            <p class="text-[10px] text-amber-200/80">Top 100 community picks; not an official sim ranking.</p>
+            <input
+              id="glider-search"
+              type="search"
+              placeholder="Search airfield, code, or region..."
+              aria-label="Search glider-friendly airfields"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400"
+            />
+          </div>
+          <div id="glider-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-1.5"></div>
         </div>
 
       </aside>
@@ -580,9 +610,12 @@
         <div id="warbird-legend" class="warbird-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
           <span class="w-2.5 h-2.5 rounded-full bg-orange-400"></span>Warbird heritage sites
         </div>
+        <div id="glider-legend" class="glider-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
+          <span class="w-2.5 h-2.5 rounded-full bg-lime-400"></span>Top 100 glider airfields
+        </div>
 
         <!-- SVG Map -->
-        <svg id="world-map" role="img" aria-label="Interactive global map of Navy carriers, shore airfields, Air Force bases, and warbird heritage sites"></svg>
+        <svg id="world-map" role="img" aria-label="Interactive global map of Navy carriers, shore airfields, Air Force bases, warbird heritage sites, and glider-friendly airfields"></svg>
       </main>
     </div>
   </div>
@@ -600,6 +633,7 @@
   <!-- Toast -->
   <div id="toast" class="px-3.5 py-2 rounded-lg bg-sky-500 text-slate-950 font-semibold text-xs shadow-lg">Copied!</div>
 
+  <script src="glider-airfields.js"></script>
   <script>
     // Complete 98 plottable deployment entries verbatim from Miltech Complete Carrier and Amphibious Reference Sheet.pdf
     // Coordinates verified via Google Search (Wikipedia, Marine Regions IHO, NOAA, FAA, OSM, NASA).
@@ -835,6 +869,7 @@
     ];
 
     const WAR_BIRDS_COLOR = "#fb923c";
+    const GLIDER_AIRFIELDS_COLOR = "#a3e635";
     const WAR_BIRD_AIRFIELDS = [
       { code: "EGSU", name: "Duxford Aerodrome", detail: "Former RAF Duxford · Imperial War Museums", lat: 52.090801, lng: 0.131944 },
       { code: "EGKB", name: "Biggin Hill Airport", detail: "Former RAF fighter station · Biggin Hill Heritage Hangar", lat: 51.330799, lng: 0.0325 },
@@ -843,14 +878,28 @@
       { code: "EGKH", name: "Headcorn Aerodrome", detail: "Former RAF Lashenden · warbird heritage", lat: 51.156898, lng: 0.641667 },
       { code: "EGTH", name: "Old Warden Airfield", detail: "Shuttleworth Collection · flying historic aircraft", lat: 52.084591, lng: -0.3201 },
       { code: "EGBK", name: "Sywell Aerodrome", detail: "Former RAF training station · Sywell Aviation Museum", lat: 52.305302, lng: -0.793056 },
+      { code: "EGWC", name: "RAF Cosford", detail: "RAF Museum Midlands · Shropshire, England", lat: 52.640524, lng: -2.305326 },
       { code: "KCNO", name: "Chino Airport", detail: "Planes of Fame Air Museum · California, USA", lat: 33.974701, lng: -117.637001 },
       { code: "KFRG", name: "Republic Airport", detail: "American Airpower Museum · New York, USA", lat: 40.728576, lng: -73.414267 },
       { code: "KFFZ", name: "Falcon Field", detail: "CAF Airbase Arizona Flying Museum · Arizona, USA", lat: 33.4608, lng: -111.727997 },
       { code: "KOSH", name: "Wittman Regional Airport", detail: "EAA Aviation Museum and Warbirds · Wisconsin, USA", lat: 43.984402, lng: -88.556999 },
+      { code: "KBFI", name: "King County International Airport (Boeing Field)", detail: "The Museum of Flight · Seattle, Washington, USA", lat: 47.527042, lng: -122.29995 },
+      { code: "KEFD", name: "Ellington Airport", detail: "Lone Star Flight Museum · Houston, Texas, USA", lat: 29.6073, lng: -95.158798 },
+      { code: "KPSP", name: "Palm Springs International Airport", detail: "Palm Springs Air Museum · California, USA", lat: 33.8297, lng: -116.507004 },
+      { code: "KTIX", name: "Space Coast Regional Airport", detail: "Valiant Air Command Warbird Museum · Florida, USA", lat: 28.514799, lng: -80.799202 },
+      { code: "KYIP", name: "Willow Run Airport", detail: "Michigan Flight Museum · Belleville, Michigan, USA", lat: 42.2379, lng: -83.530403 },
       { code: "CYHM", name: "John C. Munro Hamilton International Airport", detail: "Canadian Warplane Heritage Museum · Ontario, Canada", lat: 43.171308, lng: -79.929416 },
+      { code: "CYNJ", name: "Langley Airport", detail: "Canadian Museum of Flight · British Columbia, Canada", lat: 49.1008, lng: -122.630997 },
       { code: "LFPB", name: "Paris-Le Bourget International Airport", detail: "Musée de l'Air et de l'Espace · France", lat: 48.962276, lng: 2.436539 },
+      { code: "EHLE", name: "Lelystad Airport", detail: "Aviodrome National Aviation Museum · Netherlands", lat: 52.453188, lng: 5.514622 },
+      { code: "EDRY", name: "Speyer Airfield", detail: "Technik Museum Speyer aircraft collection · Germany", lat: 49.304722, lng: 8.451389 },
+      { code: "EDNX", name: "Schleissheim Airfield", detail: "Deutsches Museum Flugwerft · Germany", lat: 48.239166, lng: 11.559334 },
       { code: "YTEM", name: "Temora Airport", detail: "Temora Aviation Museum · New South Wales, Australia", lat: -34.421398, lng: 147.511993 },
-      { code: "NZWF", name: "Wanaka Airport", detail: "Warbirds Over Wanaka airshow · New Zealand", lat: -44.722091, lng: 169.246287 }
+      { code: "YSHL", name: "Shellharbour Airport", detail: "HARS Aviation Museum · New South Wales, Australia", lat: -34.5611, lng: 150.789001 },
+      { code: "YMPC", name: "RAAF Williams, Point Cook Base", detail: "RAAF Museum · Victoria, Australia", lat: -37.932201, lng: 144.753006 },
+      { code: "YWLM", name: "Newcastle Airport", detail: "Fighter World · Williamtown, New South Wales, Australia", lat: -32.796114, lng: 151.835025 },
+      { code: "NZWF", name: "Wanaka Airport", detail: "Warbirds Over Wanaka airshow · New Zealand", lat: -44.722091, lng: 169.246287 },
+      { code: "NZOM", name: "Omaka Blenheim Airport", detail: "Omaka Aviation Heritage Centre · New Zealand", lat: -41.540001, lng: 173.921997 }
     ];
 
     const NAVY_COLORS = {
@@ -925,19 +974,22 @@
       showAirForce: false,
       showNavyShore: false,
       showWarbirds: false,
+      showGliders: false,
       airForceSearch: "",
       airForceService: "ALL",
       navyShoreSearch: "",
       navyShoreService: "ALL",
-      warbirdsSearch: ""
+      warbirdsSearch: "",
+      gliderSearch: ""
     };
 
     const initialLayer = new URLSearchParams(window.location.search).get("layer");
-    if (["airforce", "navy-shore", "warbirds"].includes(initialLayer)) {
+    if (["airforce", "navy-shore", "warbirds", "glider"].includes(initialLayer)) {
       state.showCarriers = false;
       state.showAirForce = initialLayer === "airforce";
       state.showNavyShore = initialLayer === "navy-shore";
       state.showWarbirds = initialLayer === "warbirds";
+      state.showGliders = initialLayer === "glider";
     }
     function updateMapMode() {
       document.getElementById("layer-navy-carriers").setAttribute("aria-pressed", String(state.showCarriers));
@@ -948,17 +1000,22 @@
       document.getElementById("layer-airforce").classList.toggle("active", state.showAirForce);
       document.getElementById("layer-warbirds").setAttribute("aria-pressed", String(state.showWarbirds));
       document.getElementById("layer-warbirds").classList.toggle("active", state.showWarbirds);
+      document.getElementById("layer-glider").setAttribute("aria-pressed", String(state.showGliders));
+      document.getElementById("layer-glider").classList.toggle("active", state.showGliders);
       document.querySelector(".main-grid").classList.toggle("airforce-mode", state.showAirForce);
       document.querySelector(".main-grid").classList.toggle("navyshore-mode", state.showNavyShore);
       document.querySelector(".main-grid").classList.toggle("warbirds-mode", state.showWarbirds);
+      document.querySelector(".main-grid").classList.toggle("glider-mode", state.showGliders);
       document.getElementById("airforce-sidebar").classList.toggle("hidden", !state.showAirForce);
       document.getElementById("navyshore-sidebar").classList.toggle("hidden", !state.showNavyShore);
       document.getElementById("warbirds-sidebar").classList.toggle("hidden", !state.showWarbirds);
+      document.getElementById("glider-sidebar").classList.toggle("hidden", !state.showGliders);
       document.getElementById("carrier-kpis").classList.toggle("hidden", !state.showCarriers);
       document.getElementById("carrier-legend").classList.toggle("carriers-hidden", !state.showCarriers);
       document.getElementById("airforce-legend").classList.toggle("airforce-hidden", !state.showAirForce);
       document.getElementById("navyshore-legend").classList.toggle("navyshore-hidden", !state.showNavyShore);
       document.getElementById("warbird-legend").classList.toggle("warbird-hidden", !state.showWarbirds);
+      document.getElementById("glider-legend").classList.toggle("glider-hidden", !state.showGliders);
       if (!state.showCarriers) {
         state.selectedId = null;
         document.getElementById("detail-card").classList.add("hidden");
@@ -1025,7 +1082,7 @@
     let projection = d3.geoNaturalEarth1();
     let path = d3.geoPath(projection);
     let currentTransform = d3.zoomIdentity;
-    let mapG, markersG, airforceMarkersG, navyshoreMarkersG, warbirdMarkersG, countriesG, countriesData = null;
+    let mapG, markersG, airforceMarkersG, navyshoreMarkersG, warbirdMarkersG, gliderMarkersG, countriesG, countriesData = null;
 
     const zoom = d3.zoom()
       .scaleExtent([1, 12])
@@ -1076,6 +1133,12 @@
           d3.select(this).attr("transform", `translate(${p[0]}, ${p[1]}) scale(${invScale})`);
         }
       });
+      gliderMarkersG.selectAll(".glider-marker").each(function(d) {
+        const p = projection([d.lng, d.lat]);
+        if (p) {
+          d3.select(this).attr("transform", `translate(${p[0]}, ${p[1]}) scale(${invScale})`);
+        }
+      });
     }
 
     function renderBaseMap() {
@@ -1108,11 +1171,13 @@
       airforceMarkersG = mapG.append("g").attr("class", "airforce-markers-layer");
       navyshoreMarkersG = mapG.append("g").attr("class", "navyshore-markers-layer");
       warbirdMarkersG = mapG.append("g").attr("class", "warbird-markers-layer");
+      gliderMarkersG = mapG.append("g").attr("class", "glider-markers-layer");
       mapG.attr("transform", currentTransform);
       renderMarkers();
       renderAirForceMarkers();
       renderNavyShoreMarkers();
       renderWarbirdMarkers();
+      renderGliderMarkers();
     }
 
     function renderMarkers() {
@@ -1399,6 +1464,106 @@
       });
     }
 
+    function renderGliderMarkers() {
+      if (!gliderMarkersG) return;
+      const visibleAirfields = state.showGliders ? getFilteredGliders() : [];
+      const markers = gliderMarkersG.selectAll(".glider-marker")
+        .data(visibleAirfields, d => d.code);
+
+      markers.exit().remove();
+
+      const enter = markers.enter()
+        .append("g")
+        .attr("class", "glider-marker")
+        .attr("role", "button")
+        .attr("tabindex", 0)
+        .on("mouseenter", function(event, d) {
+          showTooltip(event, { ...d, service: "Glider friendly" });
+          d3.select(this).raise();
+        })
+        .on("mousemove", moveTooltip)
+        .on("mouseleave", hideTooltip)
+        .on("click", function(event, d) {
+          event.stopPropagation();
+          zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
+          showToast(`${d.code} — ${d.name}`);
+        })
+        .on("keydown", function(event, d) {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
+            showToast(`${d.code} — ${d.name}`);
+          }
+        });
+
+      enter.append("circle").attr("r", 6).attr("fill", GLIDER_AIRFIELDS_COLOR);
+      enter.append("title").text(d => `${d.code} — ${d.name}`);
+
+      enter.merge(markers)
+        .attr("aria-label", d => `${d.code}, ${d.name}, glider-friendly airfield`)
+        .each(function(d) {
+          d3.select(this).select("title").text(`${d.code} — ${d.name}`);
+        });
+      updateMarkerScales();
+    }
+
+    function getFilteredGliders() {
+      const q = state.gliderSearch.trim().toLowerCase();
+      return GLIDER_AIRFIELDS.filter(airfield => {
+        if (!q) return true;
+        return `${airfield.code} ${airfield.name} ${airfield.detail}`.toLowerCase().includes(q);
+      });
+    }
+
+    function renderGlidersList() {
+      const airfields = getFilteredGliders();
+      const list = document.getElementById("glider-list");
+      document.getElementById("glider-count").textContent = `${airfields.length} / ${GLIDER_AIRFIELDS.length}`;
+      list.replaceChildren();
+
+      if (airfields.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "text-center py-8 text-xs text-slate-400";
+        empty.textContent = "No glider-friendly airfields match your search.";
+        list.appendChild(empty);
+        return;
+      }
+
+      airfields.forEach(airfield => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "row-card w-full text-left rounded-lg px-2.5 py-2 block";
+
+        const heading = document.createElement("div");
+        heading.className = "flex items-center justify-between gap-2";
+        const nameWrap = document.createElement("div");
+        nameWrap.className = "flex items-center gap-1.5 min-w-0";
+        const dot = document.createElement("span");
+        dot.className = "w-2 h-2 rounded-full inline-block shrink-0";
+        dot.style.background = GLIDER_AIRFIELDS_COLOR;
+        const name = document.createElement("span");
+        name.className = "text-xs font-semibold text-slate-100 truncate";
+        name.textContent = airfield.name;
+        nameWrap.append(dot, name);
+
+        const code = document.createElement("span");
+        code.className = "mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#081523] border border-[#224163] shrink-0";
+        code.style.color = GLIDER_AIRFIELDS_COLOR;
+        code.textContent = airfield.code;
+        heading.append(nameWrap, code);
+
+        const detail = document.createElement("div");
+        detail.className = "mt-1 text-[11px] text-slate-400";
+        detail.textContent = airfield.detail;
+        card.append(heading, detail);
+        card.addEventListener("click", () => {
+          zoomToLonLat(airfield.lng, airfield.lat, Math.max(currentTransform.k, 8));
+          showToast(`${airfield.code} — ${airfield.name}`);
+        });
+        list.appendChild(card);
+      });
+    }
+
     function renderNavyShoreList() {
       const airfields = getFilteredNavyShore();
       const list = document.getElementById("navyshore-list");
@@ -1440,7 +1605,7 @@
         document.getElementById("tt-ship").textContent = d.name;
         const codeEl = document.getElementById("tt-code");
         codeEl.textContent = d.code;
-        codeEl.style.color = AIR_FORCE_COLORS[d.service] || NAVY_COLORS[d.service] || WAR_BIRDS_COLOR;
+        codeEl.style.color = AIR_FORCE_COLORS[d.service] || NAVY_COLORS[d.service] || (d.service === "Glider friendly" ? GLIDER_AIRFIELDS_COLOR : WAR_BIRDS_COLOR);
         document.getElementById("tt-type").textContent = d.service || "Warbird heritage";
         document.getElementById("tt-loc").textContent = d.detail;
         tooltip.style.opacity = "1";
@@ -1651,9 +1816,11 @@
       renderAirForceMarkers();
       renderNavyShoreMarkers();
       renderWarbirdMarkers();
+      renderGliderMarkers();
       renderAirForceList();
       renderNavyShoreList();
       renderWarbirdsList();
+      if (state.showGliders) renderGlidersList();
     }
 
     document.getElementById("layer-navy-carriers").addEventListener("click", event => {
@@ -1661,6 +1828,7 @@
       state.showAirForce = false;
       state.showNavyShore = false;
       state.showWarbirds = false;
+      state.showGliders = false;
       updateMapMode();
       refreshAll();
     });
@@ -1670,6 +1838,7 @@
       state.showAirForce = false;
       state.showNavyShore = true;
       state.showWarbirds = false;
+      state.showGliders = false;
       updateMapMode();
       refreshAll();
     });
@@ -1679,6 +1848,7 @@
       state.showAirForce = true;
       state.showNavyShore = false;
       state.showWarbirds = false;
+      state.showGliders = false;
       updateMapMode();
       refreshAll();
     });
@@ -1688,6 +1858,17 @@
       state.showAirForce = false;
       state.showNavyShore = false;
       state.showWarbirds = true;
+      state.showGliders = false;
+      updateMapMode();
+      refreshAll();
+    });
+
+    document.getElementById("layer-glider").addEventListener("click", () => {
+      state.showCarriers = false;
+      state.showAirForce = false;
+      state.showNavyShore = false;
+      state.showWarbirds = false;
+      state.showGliders = true;
       updateMapMode();
       refreshAll();
     });
@@ -1716,6 +1897,11 @@
       state.warbirdsSearch = event.target.value;
       renderWarbirdMarkers();
       renderWarbirdsList();
+    });
+    document.getElementById("glider-search").addEventListener("input", event => {
+      state.gliderSearch = event.target.value;
+      renderGliderMarkers();
+      renderGlidersList();
     });
 
     const searchInput = document.getElementById("search-input");
@@ -1830,6 +2016,7 @@
     renderAirForceList();
     renderNavyShoreList();
     renderWarbirdsList();
+    if (state.showGliders) renderGlidersList();
     renderBaseMap();
 
     d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json")
