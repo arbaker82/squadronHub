@@ -1,6 +1,6 @@
 # squadronHub
 
-Interactive Navy and Air Force MSFS Flight Planning Map - soon with jet loops!
+Interactive Navy and Air Force MSFS Map - soon with jet loops!
 
 **Live Map:** https://arbaker82.github.io/squadronHub/
 
