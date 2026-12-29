@@ -3,59 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>squadronHub — Favorite Airports</title>
-  <style>
-    :root {
-      --bg-ocean: #06101c;
-      --bg-card: #10243b;
-      --border-subtle: #1d3654;
-      --accent: #38bdf8;
-      --text: #e2e8f0;
-    }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg-ocean);
-      color: var(--text);
-      padding: 2rem;
-    }
-    nav {
-      display: flex;
-      gap: 1rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid var(--border-subtle);
-      margin-bottom: 2rem;
-    }
-    nav a { color: var(--accent); text-decoration: none; font-weight: 600; }
-    .list { display: grid; gap: 0.75rem; max-width: 720px; }
-    .item {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      padding: 1rem;
-    }
-    .icao { color: var(--accent); font-weight: 700; margin-right: 0.5rem; }
-  </style>
+  <meta http-equiv="refresh" content="0; url=carriers.html?layer=airports" />
+  <title>squadronHub — Airports Map Layer</title>
 </head>
 <body>
-  <nav>
-    <a href="index.html">Hub</a>
-    <a href="carriers.html">Carriers</a>
-    <a href="airports.html">Airports</a>
-    <a href="jet-loops.html">Jet Loops</a>
-  </nav>
-  <main>
-    <h1>Favorite Airports</h1>
-    <div class="list">
-      <div class="item"><span class="icao">KSME</span>Lake Cumberland Regional — Home base &amp; helo/bush ops</div>
-      <div class="item"><span class="icao">I50</span>Stanton — Red River Gorge area</div>
-      <div class="item"><span class="icao">EGOV</span>RAF Valley — Mach Loop staging</div>
-      <div class="item"><span class="icao">KLSV</span>Nellis AFB</div>
-      <div class="item"><span class="icao">KXTA</span>Groom Lake</div>
-      <div class="item"><span class="icao">KNFL</span>NAS Fallon</div>
-      <div class="item"><span class="icao">KNID</span>NAWS China Lake</div>
-      <div class="item"><span class="icao">KEDW</span>Edwards AFB</div>
-    </div>
-  </main>
+  <p>Airport locations are now part of the <a href="carriers.html?layer=airports">squadronHub interactive map</a>.</p>
 </body>
 </html>
