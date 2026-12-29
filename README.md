@@ -1,14 +1,14 @@
 # squadronHub
 
-Interactive global map for Microsoft Flight Simulator 2024 Navy carriers and shore airfields, Air Force bases, and favorite airport locations. Jet Loops are planned for a future update.
+Interactive Navy and Air Force MSFS Flight Planning Map - soon with jet loops!
 
 **Live Map:** https://arbaker82.github.io/squadronHub/
 
-## Air Force layer
+## AIR FORCE layer
 
 Open [the Air Force map layer](https://arbaker82.github.io/squadronHub/carriers.html?layer=airforce) to view 92 RAF, USAF, and Royal Netherlands Air Force airfields. Markers are color-coded by service; hover for the ICAO code and location, or select one to zoom in.
 
-The list focuses on active flying bases with ICAO aerodrome codes. It excludes support-only stations without an airfield and does not include every Air National Guard or Air Force Reserve host location. Marker coordinates and ICAO codes are from the public-domain [OurAirports dataset](https://ourairports.com/data/); service locations are cross-checked against the [RAF station directory](https://www.raf.mod.uk/our-organisation/stations/), the [USAF installations list](https://en.wikipedia.org/wiki/List_of_United_States_Air_Force_installations), and the [Royal Netherlands Air Force](https://www.defensie.nl/organisatie/luchtmacht). MSFS 2024 scenery/detail can vary by airport.
+The list focuses on active flying bases with ICAO aerodrome codes. It excludes support-only stations without an airfield and does not include every Air National Guard or Air Force Reserve host location. Marker coordinates and ICAO codes are from the public-domain [OurAirports dataset](https://ourairports.com/data/); service locations are cross-checked against the [RAF station directory](https://www.raf.mod.uk/our-organisation/stations/), the [USAF installations list](https://en.wikipedia.org/wiki/List_of_United_States_Air_Force_installations), and the [Royal Netherlands Air Force](https://www.defensie.nl/organisatie/luchtmacht). MSFS 2024 scenery/detail can vary by location.
 
 ## Navy layers
 

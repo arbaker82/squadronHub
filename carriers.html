@@ -62,8 +62,6 @@
       min-height: 0;
       overflow: hidden;
     }
-    .main-grid.airports-mode { grid-template-columns: 1fr; }
-
     @media (max-width: 960px) {
       .app-shell { height: auto; min-height: 100vh; }
       .app-header {
@@ -100,7 +98,6 @@
       overflow: hidden;
     }
 
-    .main-grid.airports-mode .sidebar-pane { display: none; }
     .main-grid.airforce-mode #carrier-sidebar-content,
     .main-grid.navyshore-mode #carrier-sidebar-content { display: none; }
     .main-grid.airforce-mode #navyshore-sidebar,
@@ -145,16 +142,6 @@
     }
 
     .carrier-marker { cursor: pointer; }
-    .airport-marker { cursor: pointer; }
-    .airport-marker circle {
-      fill: #c084fc;
-      stroke: #f3e8ff;
-      stroke-width: 1.5px;
-      vector-effect: non-scaling-stroke;
-    }
-    .airport-marker:hover circle {
-      filter: drop-shadow(0 0 7px rgba(192, 132, 252, 0.9));
-    }
     .airforce-marker { cursor: pointer; }
     .airforce-marker circle {
       stroke: #06101c;
@@ -173,7 +160,7 @@
     .navyshore-marker:hover circle {
       filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.8));
     }
-    #carrier-legend.airports-hidden,
+    #carrier-legend.carriers-hidden,
     #airforce-legend.airforce-hidden,
     #navyshore-legend.navyshore-hidden { display: none; }
 
@@ -302,15 +289,14 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-bold text-slate-100 tracking-tight truncate">squadronHub</h1>
-          <p class="text-[11px] text-slate-400 truncate">Interactive map for Navy, Air Force, and favorite airport locations</p>
+          <p class="text-[11px] text-slate-400 truncate">Interactive Navy and Air Force MSFS Flight Planning Map - soon with jet loops!</p>
         </div>
       </div>
 
       <div id="map-view-buttons" class="flex items-center gap-1.5" role="group" aria-label="Map views">
         <button id="layer-navy-carriers" type="button" aria-pressed="true" class="filter-pill active text-[11px] font-medium px-2.5 py-1.5 rounded-md">NAVY - Carriers</button>
         <button id="layer-navy-shore" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">NAVY - Shore</button>
-        <button id="layer-airports" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Airports</button>
-        <button id="layer-airforce" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Air Force</button>
+        <button id="layer-airforce" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">AIR FORCE</button>
         <button type="button" disabled title="Jet Loops will be added to the map in a future update" class="filter-pill cursor-not-allowed opacity-50 text-[11px] font-medium px-2.5 py-1.5 rounded-md">Jet Loops · Soon</button>
       </div>
 
@@ -540,7 +526,7 @@
         </div>
 
         <!-- SVG Map -->
-        <svg id="world-map" role="img" aria-label="Interactive global map of Navy carriers, shore airfields, Air Force bases, and favorite airports"></svg>
+        <svg id="world-map" role="img" aria-label="Interactive global map of Navy carriers, shore airfields, and Air Force bases"></svg>
       </main>
     </div>
   </div>
@@ -684,21 +670,6 @@
       { section: "AMPHIBIOUS", ship: "ARG Escort: USNS Mercy (T-AH-19)", type: "Escort / Hard Deck", code: "N/A", role: "Hospital Ship Support", region: "Global" },
       { section: "AMPHIBIOUS", ship: "ARG Escort: USS Lewis B. Puller (ESB-3)", type: "Escort / Hard Deck", code: "N/A", role: "Expeditionary Sea Base", region: "Global" },
       { section: "AMPHIBIOUS", ship: "USS Virginia (SSN-774)", type: "Escort / Hard Deck", code: "N/A", role: "Nuclear Attack Submarine Escort", region: "Global" }
-    ];
-
-    const AIRPORTS = [
-      { code: "KSME", name: "Lake Cumberland Regional", detail: "Home base & helo/bush ops", lat: 37.0578, lng: -84.6039 },
-      { code: "I50", name: "Stanton", detail: "Red River Gorge area", lat: 37.8490, lng: -83.8450 },
-      { code: "EGOV", name: "RAF Valley", detail: "Mach Loop staging", lat: 53.2481, lng: -4.5353 },
-      { code: "KLSV", name: "Nellis AFB", detail: "Las Vegas, Nevada", lat: 36.2362, lng: -115.0343 },
-      { code: "KXTA", name: "Groom Lake", detail: "Nevada", lat: 37.2350, lng: -115.8111 },
-      { code: "KNFL", name: "NAS Fallon", detail: "Fallon, Nevada", lat: 39.4166, lng: -118.7000 },
-      { code: "KNID", name: "NAWS China Lake", detail: "Ridgecrest, California", lat: 35.6850, lng: -117.6920 },
-      { code: "KEDW", name: "Edwards AFB", detail: "California", lat: 34.9054, lng: -117.8838 },
-      { code: "NZMF", name: "Milford Sound Airport", detail: "Milford Sound, New Zealand", lat: -44.6733, lng: 167.9234 },
-      { code: "EGSU", name: "Duxford Aerodrome", detail: "Duxford, England", lat: 52.0908, lng: 0.1319 },
-      { code: "KNPA", name: "NAS Pensacola", detail: "Pensacola, Florida", lat: 30.3527, lng: -87.3186 },
-      { code: "ROAH", name: "Kadena Air Base", detail: "Okinawa, Japan", lat: 26.3556, lng: 127.7675 }
     ];
 
     const AIR_FORCE_COLORS = {
@@ -876,7 +847,6 @@
       selectedId: null,
       activeTab: "locations",
       showCarriers: true,
-      showAirports: false,
       showAirForce: false,
       showNavyShore: false,
       airForceSearch: "",
@@ -886,9 +856,8 @@
     };
 
     const initialLayer = new URLSearchParams(window.location.search).get("layer");
-    if (["airports", "airforce", "navy-shore"].includes(initialLayer)) {
+    if (["airforce", "navy-shore"].includes(initialLayer)) {
       state.showCarriers = false;
-      state.showAirports = initialLayer === "airports";
       state.showAirForce = initialLayer === "airforce";
       state.showNavyShore = initialLayer === "navy-shore";
     }
@@ -897,17 +866,14 @@
       document.getElementById("layer-navy-carriers").classList.toggle("active", state.showCarriers);
       document.getElementById("layer-navy-shore").setAttribute("aria-pressed", String(state.showNavyShore));
       document.getElementById("layer-navy-shore").classList.toggle("active", state.showNavyShore);
-      document.getElementById("layer-airports").setAttribute("aria-pressed", String(state.showAirports));
-      document.getElementById("layer-airports").classList.toggle("active", state.showAirports);
       document.getElementById("layer-airforce").setAttribute("aria-pressed", String(state.showAirForce));
       document.getElementById("layer-airforce").classList.toggle("active", state.showAirForce);
-      document.querySelector(".main-grid").classList.toggle("airports-mode", state.showAirports);
       document.querySelector(".main-grid").classList.toggle("airforce-mode", state.showAirForce);
       document.querySelector(".main-grid").classList.toggle("navyshore-mode", state.showNavyShore);
       document.getElementById("airforce-sidebar").classList.toggle("hidden", !state.showAirForce);
       document.getElementById("navyshore-sidebar").classList.toggle("hidden", !state.showNavyShore);
       document.getElementById("carrier-kpis").classList.toggle("hidden", !state.showCarriers);
-      document.getElementById("carrier-legend").classList.toggle("airports-hidden", !state.showCarriers);
+      document.getElementById("carrier-legend").classList.toggle("carriers-hidden", !state.showCarriers);
       document.getElementById("airforce-legend").classList.toggle("airforce-hidden", !state.showAirForce);
       document.getElementById("navyshore-legend").classList.toggle("navyshore-hidden", !state.showNavyShore);
       if (!state.showCarriers) {
@@ -976,7 +942,7 @@
     let projection = d3.geoNaturalEarth1();
     let path = d3.geoPath(projection);
     let currentTransform = d3.zoomIdentity;
-    let mapG, markersG, airportMarkersG, airforceMarkersG, navyshoreMarkersG, countriesG, countriesData = null;
+    let mapG, markersG, airforceMarkersG, navyshoreMarkersG, countriesG, countriesData = null;
 
     const zoom = d3.zoom()
       .scaleExtent([1, 12])
@@ -1005,12 +971,6 @@
       markersG.selectAll(".carrier-marker").each(function(d) {
         const useOffset = k < 4.5 ? 1 : 0.25;
         const p = projection([d.lng + d.offsetLng * useOffset, d.lat + d.offsetLat * useOffset]);
-        if (p) {
-          d3.select(this).attr("transform", `translate(${p[0]}, ${p[1]}) scale(${invScale})`);
-        }
-      });
-      airportMarkersG.selectAll(".airport-marker").each(function(d) {
-        const p = projection([d.lng, d.lat]);
         if (p) {
           d3.select(this).attr("transform", `translate(${p[0]}, ${p[1]}) scale(${invScale})`);
         }
@@ -1056,12 +1016,10 @@
       }
 
       markersG = mapG.append("g").attr("class", "markers-layer");
-      airportMarkersG = mapG.append("g").attr("class", "airport-markers-layer");
       airforceMarkersG = mapG.append("g").attr("class", "airforce-markers-layer");
       navyshoreMarkersG = mapG.append("g").attr("class", "navyshore-markers-layer");
       mapG.attr("transform", currentTransform);
       renderMarkers();
-      renderAirportMarkers();
       renderAirForceMarkers();
       renderNavyShoreMarkers();
     }
@@ -1123,49 +1081,6 @@
 
       const merged = enter.merge(sel);
       merged.classed("selected", d => d.id === state.selectedId);
-      updateMarkerScales();
-    }
-
-    function renderAirportMarkers() {
-      if (!airportMarkersG) return;
-      const visibleAirports = state.showAirports ? AIRPORTS : [];
-      const markers = airportMarkersG.selectAll(".airport-marker")
-        .data(visibleAirports, d => d.code);
-
-      markers.exit().remove();
-
-      const enter = markers.enter()
-        .append("g")
-        .attr("class", "airport-marker")
-        .attr("role", "button")
-        .attr("tabindex", 0)
-        .on("mouseenter", function(event, d) {
-          showTooltip(event, d);
-          d3.select(this).raise();
-        })
-        .on("mousemove", moveTooltip)
-        .on("mouseleave", hideTooltip)
-        .on("click", function(event, d) {
-          event.stopPropagation();
-          zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
-          showToast(`${d.code} — ${d.name}`);
-        })
-        .on("keydown", function(event, d) {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
-            showToast(`${d.code} — ${d.name}`);
-          }
-        });
-
-      enter.append("circle").attr("r", 5.5);
-      enter.append("title").text(d => `${d.code} — ${d.name}`);
-
-      enter.merge(markers)
-        .attr("aria-label", d => `${d.code}, ${d.name}`)
-        .each(function(d) {
-          d3.select(this).select("title").text(`${d.code} — ${d.name}`);
-        });
       updateMarkerScales();
     }
 
@@ -1351,7 +1266,7 @@
         const codeEl = document.getElementById("tt-code");
         codeEl.textContent = d.code;
         codeEl.style.color = AIR_FORCE_COLORS[d.service] || NAVY_COLORS[d.service] || "#c084fc";
-        document.getElementById("tt-type").textContent = d.service || "Airport";
+        document.getElementById("tt-type").textContent = d.service;
         document.getElementById("tt-loc").textContent = d.detail;
         tooltip.style.opacity = "1";
         moveTooltip(event);
@@ -1558,7 +1473,6 @@
     function refreshAll() {
       renderList();
       renderMarkers();
-      renderAirportMarkers();
       renderAirForceMarkers();
       renderNavyShoreMarkers();
       renderAirForceList();
@@ -1567,7 +1481,6 @@
 
     document.getElementById("layer-navy-carriers").addEventListener("click", event => {
       state.showCarriers = true;
-      state.showAirports = false;
       state.showAirForce = false;
       state.showNavyShore = false;
       updateMapMode();
@@ -1576,25 +1489,14 @@
 
     document.getElementById("layer-navy-shore").addEventListener("click", event => {
       state.showCarriers = false;
-      state.showAirports = false;
       state.showAirForce = false;
       state.showNavyShore = true;
       updateMapMode();
       refreshAll();
     });
 
-    document.getElementById("layer-airports").addEventListener("click", event => {
-      state.showCarriers = false;
-      state.showAirports = true;
-      state.showAirForce = false;
-      state.showNavyShore = false;
-      updateMapMode();
-      refreshAll();
-    });
-
     document.getElementById("layer-airforce").addEventListener("click", event => {
       state.showCarriers = false;
-      state.showAirports = false;
       state.showAirForce = true;
       state.showNavyShore = false;
       updateMapMode();
