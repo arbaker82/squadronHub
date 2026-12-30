@@ -650,12 +650,12 @@
         <div id="airforce-legend" class="airforce-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-3 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
           <button id="airforce-legend-raf" type="button" data-legend-filter="airforce" data-filter-value="RAF" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span>RAF</button>
           <button id="airforce-legend-usaf" type="button" data-legend-filter="airforce" data-filter-value="USAF" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>USAF</button>
-          <button id="airforce-legend-rnlaf" type="button" data-legend-filter="airforce" data-filter-value="RNLAF" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Dutch Air Force</button>
+          <button id="airforce-legend-rnlaf" type="button" data-legend-filter="airforce" data-filter-value="RNLAF" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Koninklijke Luchtmacht</button>
         </div>
         <div id="navyshore-legend" class="navyshore-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-3 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
           <button id="navyshore-legend-usn" type="button" data-legend-filter="navyshore" data-filter-value="US Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>US Navy</button>
           <button id="navyshore-legend-royal" type="button" data-legend-filter="navyshore" data-filter-value="Royal Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>Royal Navy / Royal Marines</button>
-          <button id="navyshore-legend-dutch" type="button" data-legend-filter="navyshore" data-filter-value="Dutch Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>Dutch Navy</button>
+          <button id="navyshore-legend-dutch" type="button" data-legend-filter="navyshore" data-filter-value="Koninklijke Marine" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>Koninklijke Marine</button>
           <button id="navyshore-legend-usmc" type="button" data-legend-filter="navyshore" data-filter-value="US Marine Corps" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>US Marines</button>
         </div>
         <div id="warbird-legend" class="warbird-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
@@ -959,7 +959,7 @@
     const NAVY_COLORS = {
       "US Navy": "#38bdf8",
       "Royal Navy": "#fbbf24",
-      "Dutch Navy": "#c084fc",
+      "Koninklijke Marine": "#c084fc",
       "US Marine Corps": "#ef4444",
       "Royal Navy / Royal Marines": "#fbbf24"
     };
@@ -1001,7 +1001,7 @@
       { service: "US Navy", code: "HDAM", name: "Camp Lemonnier", detail: "Djibouti", lat: 11.5473, lng: 43.1595 },
       { service: "Royal Navy", code: "EGDR", name: "RNAS Culdrose", detail: "Cornwall, England", lat: 50.086102, lng: -5.25571 },
       { service: "Royal Navy / Royal Marines", code: "EGDY", name: "RNAS Yeovilton — Commando Helicopter Force", detail: "Somerset, England · shared naval and Royal Marines aviation", lat: 51.009399, lng: -2.63882 },
-      { service: "Dutch Navy", code: "EHKD", name: "Maritime Airfield De Kooy", detail: "North Holland, Netherlands", lat: 52.923401, lng: 4.78062 }
+      { service: "Koninklijke Marine", code: "EHKD", name: "Maritime Airfield De Kooy", detail: "North Holland, Netherlands", lat: 52.923401, lng: 4.78062 }
     ];
 
     NAVY_SHORE_AIRFIELDS.push(...CURATED_AIRFIELD_LAYERS["marine-corps"].airfields.map(airfield => ({
@@ -1215,7 +1215,7 @@
     let mapG, markersG, airforceMarkersG, navyshoreMarkersG, warbirdMarkersG, gliderMarkersG, curatedMarkersG, countriesG, countriesData = null;
 
     const zoom = d3.zoom()
-      .scaleExtent([1, 12])
+      .scaleExtent([1, 24])
       .on("zoom", (event) => {
         currentTransform = event.transform;
         if (mapG) {
@@ -1225,6 +1225,15 @@
       });
 
     svg.call(zoom);
+    svg.on("contextmenu.copy-code", (event) => {
+      const marker = event.target.closest(".airforce-marker, .navyshore-marker, .warbird-marker, .glider-marker, .curated-marker");
+      if (!marker) return;
+      const d = d3.select(marker).datum();
+      if (!d?.code) return;
+      event.preventDefault();
+      event.stopPropagation();
+      copyText(d.code);
+    });
 
     function fitProjection() {
       width = mapPane.clientWidth || 900;
@@ -1416,7 +1425,7 @@
       enter.append("title").text(d => `${d.code} — ${d.name}`);
 
       enter.merge(markers)
-        .attr("aria-label", d => `${d.code}, ${d.name}, ${d.service}`)
+        .attr("aria-label", d => `${d.code}, ${d.name}, ${getAirForceServiceLabel(d.service)}`)
         .each(function(d) {
           d3.select(this).select("title").text(`${d.code} — ${d.name}`);
         });
@@ -1428,8 +1437,12 @@
       return AIR_BASES.filter(base => {
         if (state.airForceService !== "ALL" && base.service !== state.airForceService) return false;
         if (!q) return true;
-        return `${base.code} ${base.name} ${base.detail} ${base.service}`.toLowerCase().includes(q);
+        return `${base.code} ${base.name} ${base.detail} ${base.service} ${getAirForceServiceLabel(base.service)}`.toLowerCase().includes(q);
       });
+    }
+
+    function getAirForceServiceLabel(service) {
+      return service === "RNLAF" ? "Koninklijke Luchtmacht" : service;
     }
 
     function renderAirForceList() {
@@ -1460,7 +1473,7 @@
           </div>
           <div class="flex items-center justify-between gap-2 mt-1 text-[11px]">
             <span class="text-slate-400 truncate">${base.detail}</span>
-            <span class="text-slate-500 shrink-0">${base.service}</span>
+            <span class="text-slate-500 shrink-0">${getAirForceServiceLabel(base.service)}</span>
           </div>
         `;
         card.addEventListener("click", () => {
@@ -1880,7 +1893,9 @@
         const codeEl = document.getElementById("tt-code");
         codeEl.textContent = d.code;
         codeEl.style.color = d.color || AIR_FORCE_COLORS[d.service] || NAVY_COLORS[d.service] || (d.service === "Glider friendly" ? GLIDER_AIRFIELDS_COLOR : WAR_BIRDS_COLOR);
-        document.getElementById("tt-type").textContent = d.service || "Warbird heritage";
+        document.getElementById("tt-type").textContent = d.service === "RNLAF"
+          ? getAirForceServiceLabel(d.service)
+          : d.service || "Warbird heritage";
         document.getElementById("tt-loc").textContent = d.detail;
         tooltip.style.opacity = "1";
         moveTooltip(event);

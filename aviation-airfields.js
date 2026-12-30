@@ -92,9 +92,9 @@ window.CURATED_AIRFIELD_LAYERS = {
     ]
   },
   "dutch-airforce": {
-    "title": "Royal Netherlands Air Force bases",
+    "title": "Koninklijke Luchtmacht bases",
     "color": "#fbbf24",
-    "note": "The five RNLAF bases formerly included in the combined Air Force layer.",
+    "note": "The five bases formerly included in the combined Air Force layer.",
     "airfields": [
       {
         "code": "EHEH",
