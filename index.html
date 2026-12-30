@@ -482,7 +482,7 @@
           <div class="p-3 border-b border-[#1a334e] space-y-2 shrink-0">
             <div class="flex items-center justify-between gap-2">
               <h2 id="airforce-title" class="text-xs font-semibold text-slate-100">Air Force bases</h2>
-              <span id="airforce-count" class="mono text-[10px] text-slate-400">92</span>
+              <span id="airforce-count" class="mono text-[10px] text-slate-400">EU / worldwide</span>
             </div>
             <input
               id="airforce-search"
@@ -499,7 +499,7 @@
           <div class="p-3 border-b border-[#1a334e] space-y-2 shrink-0">
             <div class="flex items-center justify-between gap-2">
               <h2 id="navyshore-title" class="text-xs font-semibold text-slate-100">Navy shore airfields</h2>
-              <span id="navyshore-count" class="mono text-[10px] text-slate-400">47</span>
+              <span id="navyshore-count" class="mono text-[10px] text-slate-400">EU / worldwide</span>
             </div>
             <input
               id="navyshore-search"
@@ -651,11 +651,17 @@
           <button id="airforce-legend-raf" type="button" data-legend-filter="airforce" data-filter-value="RAF" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span>RAF</button>
           <button id="airforce-legend-usaf" type="button" data-legend-filter="airforce" data-filter-value="USAF" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>USAF</button>
           <button id="airforce-legend-rnlaf" type="button" data-legend-filter="airforce" data-filter-value="RNLAF" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Koninklijke Luchtmacht</button>
+          <button id="airforce-legend-luftwaffe" type="button" data-legend-filter="airforce" data-filter-value="Luftwaffe" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:#a78bfa"></span>Luftwaffe</button>
+          <button id="airforce-legend-france" type="button" data-legend-filter="airforce" data-filter-value="French Air and Space Force" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:#818cf8"></span>French Air and Space Force</button>
+          <button id="airforce-legend-italy" type="button" data-legend-filter="airforce" data-filter-value="Italian Air Force" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:#22d3ee"></span>Italian Air Force</button>
         </div>
         <div id="navyshore-legend" class="navyshore-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-3 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
           <button id="navyshore-legend-us" type="button" data-legend-filter="navyshore" data-filter-value="US Navy / US Marines" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:linear-gradient(90deg,#38bdf8 50%,#ef4444 50%)"></span>US Navy / US Marines</button>
           <button id="navyshore-legend-royal" type="button" data-legend-filter="navyshore" data-filter-value="Royal Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>Royal Navy / Royal Marines</button>
           <button id="navyshore-legend-dutch" type="button" data-legend-filter="navyshore" data-filter-value="Koninklijke Marine" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>Koninklijke Marine</button>
+          <button id="navyshore-legend-france" type="button" data-legend-filter="navyshore" data-filter-value="French Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:#818cf8"></span>French Navy</button>
+          <button id="navyshore-legend-italy" type="button" data-legend-filter="navyshore" data-filter-value="Italian Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:#22d3ee"></span>Italian Navy</button>
+          <button id="navyshore-legend-germany" type="button" data-legend-filter="navyshore" data-filter-value="German Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:#a78bfa"></span>German Navy</button>
         </div>
         <div id="warbird-legend" class="warbird-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
           <span class="w-2.5 h-2.5 rounded-full bg-orange-400"></span>Warbird heritage sites
@@ -819,7 +825,34 @@
     const AIR_FORCE_COLORS = {
       RAF: "#60a5fa",
       USAF: "#f87171",
-      RNLAF: "#fbbf24"
+      RNLAF: "#fbbf24",
+      Luftwaffe: "#a78bfa",
+      "French Air and Space Force": "#818cf8",
+      "Italian Air Force": "#22d3ee",
+      "Spanish Air and Space Force": "#fb7185",
+      "Polish Air Force": "#f97316",
+      "Belgian Air Component": "#84cc16",
+      "Royal Danish Air Force": "#c084fc",
+      "Finnish Air Force": "#38bdf8",
+      "Swedish Air Force": "#eab308",
+      "Norwegian Air Force": "#14b8a6",
+      "Irish Air Corps": "#4ade80",
+      "Czech Air Force": "#ef4444",
+      "Hungarian Air Force": "#f43f5e",
+      "Portuguese Air Force": "#10b981",
+      "Romanian Air Force": "#60a5fa",
+      "Greek Hellenic Air Force": "#2dd4bf",
+      "Croatian Air Force": "#fb923c",
+      "Slovak Air Force": "#d946ef",
+      "Slovenian Air Force": "#a3e635",
+      "Bulgarian Air Force": "#dc2626",
+      "Austrian Air Force": "#e11d48",
+      "Estonian Air Force": "#0ea5e9",
+      "Latvian Air Force": "#8b5cf6",
+      "Lithuanian Air Force": "#f59e0b",
+      "Luxembourg Armed Forces": "#67e8f9",
+      "Malta Air Wing": "#be123c",
+      "Cypriot National Guard": "#2dd4bf"
     };
 
     const AIR_BASES = [
@@ -921,6 +954,152 @@
       service: "RNLAF"
     })));
 
+    AIR_BASES.push(
+      // Luftwaffe
+      { service: "Luftwaffe", code: "ETNW", name: "Wunstorf Air Base", detail: "Lower Saxony, Germany", lat: 52.457001, lng: 9.42717 },
+      { service: "Luftwaffe", code: "ETNG", name: "Büchel Air Base", detail: "Rhineland-Palatinate, Germany", lat: 50.173801, lng: 7.06333 },
+      { service: "Luftwaffe", code: "ETNS", name: "Schleswig Air Base", detail: "Schleswig-Holstein, Germany", lat: 54.45935, lng: 9.51633 },
+      { service: "Luftwaffe", code: "ETNL", name: "Laage Air Base", detail: "Mecklenburg-Vorpommern, Germany", lat: 53.918201, lng: 12.2783 },
+      { service: "Luftwaffe", code: "ETOU", name: "Wittmundhafen Air Base", detail: "Lower Saxony, Germany", lat: 53.547798, lng: 7.66733 },
+      { service: "Luftwaffe", code: "ETNH", name: "Hohn Air Base", detail: "Schleswig-Holstein, Germany", lat: 54.312199, lng: 9.53817 },
+      { service: "Luftwaffe", code: "ETSH", name: "Holzdorf Air Base", detail: "Saxony-Anhalt, Germany", lat: 51.768299, lng: 13.1677 },
+      { service: "Luftwaffe", code: "ETSA", name: "Landsberg Air Base", detail: "Bavaria, Germany", lat: 48.070999, lng: 10.9061 },
+      { service: "Luftwaffe", code: "ETSE", name: "Erding Air Base", detail: "Bavaria, Germany", lat: 48.3223, lng: 11.9487 },
+      { service: "Luftwaffe", code: "ETSI", name: "Ingolstadt Manching Airport", detail: "Bavaria, Germany", lat: 48.715698, lng: 11.534 },
+      { service: "Luftwaffe", code: "ETSF", name: "Fürstenfeldbruck Air Base", detail: "Bavaria, Germany", lat: 48.2057, lng: 11.2669 },
+      { service: "Luftwaffe", code: "ETAD", name: "Spangdahlem Air Base", detail: "Rhineland-Palatinate, Germany · NATO", lat: 49.976507, lng: 6.698413 },
+
+      // French Air and Space Force
+      { service: "French Air and Space Force", code: "LFXB", name: "Saint-Dizier–Robinson Air Base", detail: "Grand Est, France", lat: 48.636, lng: 4.89947 },
+      { service: "French Air and Space Force", code: "LFSB", name: "BA 116 Luxeuil-Saint-Sauveur", detail: "Franche-Comté, France", lat: 47.7832, lng: 6.36406 },
+      { service: "French Air and Space Force", code: "LFMO", name: "Orange-Caritat Air Base", detail: "Vaucluse, France", lat: 44.140499, lng: 4.86672 },
+      { service: "French Air and Space Force", code: "LFMI", name: "Istres–Le Tubé Air Base", detail: "Provence-Alpes-Côte d'Azur, France", lat: 43.522701, lng: 4.92383 },
+      { service: "French Air and Space Force", code: "LFMN", name: "Nice-Côte d'Azur Air Base", detail: "Provence-Alpes-Côte d'Azur, France", lat: 43.658401, lng: 7.21587 },
+      { service: "French Air and Space Force", code: "LFMY", name: "Salon-de-Provence Air Base", detail: "Provence-Alpes-Côte d'Azur, France", lat: 43.604099, lng: 5.10925 },
+      { service: "French Air and Space Force", code: "LFBH", name: "La Rochelle-Ile de Ré Air Base", detail: "Nouvelle-Aquitaine, France", lat: 46.179199, lng: -1.19528 },
+      { service: "French Air and Space Force", code: "LFBM", name: "Mont-de-Marsan Air Base", detail: "Nouvelle-Aquitaine, France", lat: 43.911701, lng: -0.5075 },
+      { service: "French Air and Space Force", code: "LFMP", name: "Perpignan-Rivesaltes Air Base", detail: "Occitanie, France", lat: 42.740399, lng: 2.87067 },
+      { service: "French Air and Space Force", code: "LFBI", name: "Poitiers-Biard Air Base", detail: "Nouvelle-Aquitaine, France", lat: 46.5877, lng: 0.306666 },
+      { service: "French Air and Space Force", code: "LFBR", name: "BA 106 Bordeaux-Mérignac", detail: "Nouvelle-Aquitaine, France", lat: 44.8283, lng: -0.715556 },
+      { service: "French Air and Space Force", code: "LFBE", name: "BA 120 Cazaux", detail: "Nouvelle-Aquitaine, France", lat: 44.533298, lng: -1.125 },
+      { service: "French Air and Space Force", code: "LFSX", name: "Luxeuil Air Base 116", detail: "Bourgogne-Franche-Comté, France", lat: 47.7832, lng: 6.36406 },
+      { service: "French Air and Space Force", code: "LFOK", name: "Châlons Vatry Air Base", detail: "Grand Est, France", lat: 48.7761, lng: 4.18449 },
+      { service: "French Air and Space Force", code: "LFQQ", name: "Lille-Lesquin Air Base", detail: "Hauts-de-France, France", lat: 50.561901, lng: 3.08944 },
+      { service: "French Air and Space Force", code: "LFST", name: "Entzheim Strasbourg Air Base", detail: "Grand Est, France", lat: 48.5383, lng: 7.62823 },
+      { service: "French Air and Space Force", code: "LFBA", name: "BA 118 Mont-de-Marsan", detail: "Nouvelle-Aquitaine, France", lat: 43.911701, lng: -0.5075 },
+      { service: "French Air and Space Force", code: "LFTW", name: "Nîmes-Garons Air Base", detail: "Occitanie, France", lat: 43.757401, lng: 4.41635 },
+      { service: "French Air and Space Force", code: "LFHP", name: "Le Puy-Loudes Air Base", detail: "Auvergne-Rhône-Alpes, France", lat: 45.0807, lng: 3.76289 },
+      { service: "French Air and Space Force", code: "LFLO", name: "Saint-Yan Air Base", detail: "Bourgogne-Franche-Comté, France", lat: 46.4126, lng: 4.01326 },
+
+      // Italian, Spanish, Polish and Benelux Air Forces
+      { service: "Italian Air Force", code: "LIPI", name: "Rivolto Air Base", detail: "Friuli-Venezia Giulia, Italy", lat: 45.978901, lng: 13.0493 },
+      { service: "Italian Air Force", code: "LIBV", name: "Brindisi Air Base", detail: "Apulia, Italy", lat: 40.6576, lng: 17.9471 },
+      { service: "Italian Air Force", code: "LIBD", name: "Bari Air Base", detail: "Apulia, Italy", lat: 41.138901, lng: 16.760601 },
+      { service: "Italian Air Force", code: "LIBG", name: "Taranto-Grottaglie", detail: "Apulia, Italy", lat: 40.517502, lng: 17.4032 },
+      { service: "Italian Air Force", code: "LICJ", name: "Palermo-Punta Raisi", detail: "Sicily, Italy", lat: 38.175999, lng: 13.091 },
+      { service: "Italian Air Force", code: "LICZ", name: "Sigonella Naval Air Station", detail: "Sicily, Italy", lat: 37.401699, lng: 14.9224 },
+      { service: "Italian Air Force", code: "LIRA", name: "Rome-Ciampino Air Base", detail: "Lazio, Italy", lat: 41.7994, lng: 12.5949 },
+      { service: "Italian Air Force", code: "LIRE", name: "Pratica di Mare Air Base", detail: "Lazio, Italy", lat: 41.654499, lng: 12.4452 },
+      { service: "Italian Air Force", code: "LIRN", name: "Naples-Capodichino", detail: "Campania, Italy", lat: 40.886002, lng: 14.2908 },
+      { service: "Italian Air Force", code: "LIRU", name: "Rome-Urbe", detail: "Lazio, Italy", lat: 41.9519, lng: 12.5023 },
+      { service: "Italian Air Force", code: "LIMF", name: "Turin-Caselle", detail: "Piedmont, Italy", lat: 45.200802, lng: 7.64963 },
+      { service: "Italian Air Force", code: "LIMJ", name: "Genoa-Sestri", detail: "Liguria, Italy", lat: 44.4133, lng: 8.8375 },
+      { service: "Italian Air Force", code: "LIME", name: "Bergamo-Orio al Serio", detail: "Lombardy, Italy", lat: 45.668899, lng: 9.70028 },
+      { service: "Italian Air Force", code: "LIPZ", name: "Venice-Tessera", detail: "Veneto, Italy", lat: 45.5051, lng: 12.3519 },
+      { service: "Italian Air Force", code: "LIPX", name: "Vicenza Air Base", detail: "Veneto, Italy", lat: 45.566, lng: 11.5297 },
+      { service: "Italian Air Force", code: "LIQB", name: "Lucca-Tassignano", detail: "Tuscany, Italy", lat: 43.8281, lng: 10.5774 },
+      { service: "Italian Air Force", code: "LIRP", name: "Pisa Air Base", detail: "Tuscany, Italy", lat: 43.683899, lng: 10.3927 },
+      { service: "Italian Air Force", code: "LICC", name: "Catania-Fontanarossa", detail: "Sicily, Italy", lat: 37.466801, lng: 15.0664 },
+      { service: "Italian Air Force", code: "LIED", name: "Decimomannu Air Base", detail: "Sardinia, Italy", lat: 39.354198, lng: 8.97249 },
+      { service: "Italian Air Force", code: "LIEO", name: "Olbia-Costa Smeralda", detail: "Sardinia, Italy", lat: 40.898701, lng: 9.51763 },
+
+      { service: "Spanish Air and Space Force", code: "LEVS", name: "Cuatro Vientos Air Base", detail: "Madrid, Spain", lat: 40.370498, lng: -3.78565 },
+      { service: "Spanish Air and Space Force", code: "LEAB", name: "Albacete Air Base", detail: "Castilla-La Mancha, Spain", lat: 38.948501, lng: -1.86352 },
+      { service: "Spanish Air and Space Force", code: "LEZG", name: "Zaragoza Air Base", detail: "Aragon, Spain", lat: 41.666199, lng: -1.04155 },
+      { service: "Spanish Air and Space Force", code: "LETL", name: "Talavera la Real Air Base", detail: "Extremadura, Spain", lat: 38.877899, lng: -6.77017 },
+      { service: "Spanish Air and Space Force", code: "LELN", name: "Leon Air Base", detail: "Castile and Leon, Spain", lat: 42.589, lng: -5.65556 },
+      { service: "Spanish Air and Space Force", code: "LECU", name: "Cuatro Vientos–Getafe", detail: "Madrid, Spain", lat: 40.2941, lng: -3.72383 },
+      { service: "Spanish Air and Space Force", code: "LEAX", name: "Albacete Los Llanos", detail: "Castilla-La Mancha, Spain", lat: 38.948501, lng: -1.86352 },
+      { service: "Spanish Air and Space Force", code: "LEBL", name: "Barcelona Air Base", detail: "Catalonia, Spain", lat: 41.2971, lng: 2.07846 },
+      { service: "Spanish Air and Space Force", code: "LEGR", name: "Granada Armilla Airport", detail: "Andalusia, Spain", lat: 37.1338, lng: -3.63569 },
+      { service: "Spanish Air and Space Force", code: "LEJU", name: "La Parra Air Base", detail: "Jerez de la Frontera, Spain", lat: 36.744621, lng: -6.06011 },
+      { service: "Spanish Air and Space Force", code: "LERT", name: "Morón Air Base", detail: "Andalusia, Spain", lat: 37.1749, lng: -5.61594 },
+      { service: "Spanish Air and Space Force", code: "LEZL", name: "Seville-San Pablo", detail: "Andalusia, Spain", lat: 37.418, lng: -5.89311 },
+
+      { service: "Polish Air Force", code: "EPMB", name: "Malbork Air Base", detail: "Pomerania, Poland", lat: 54.026901, lng: 19.145599 },
+      { service: "Polish Air Force", code: "EPBC", name: "Biała Podlaska Air Base", detail: "Lublin, Poland", lat: 52.0005, lng: 23.1436 },
+      { service: "Polish Air Force", code: "EPZG", name: "Zielona Góra–Przylep", detail: "Lubusz, Poland", lat: 52.006, lng: 15.4278 },
+      { service: "Polish Air Force", code: "EPRB", name: "Bemowo Airfield", detail: "Warsaw, Poland", lat: 52.268101, lng: 20.9111 },
+      { service: "Polish Air Force", code: "EPRA", name: "Radom-Sadków Air Base", detail: "Masovia, Poland", lat: 51.389198, lng: 21.2133 },
+      { service: "Polish Air Force", code: "EPKS", name: "Krzesiny Air Base", detail: "Greater Poland, Poland", lat: 52.331501, lng: 16.9666 },
+      { service: "Polish Air Force", code: "EPMM", name: "Mińsk Mazowiecki Air Base", detail: "Masovia, Poland", lat: 52.1954, lng: 21.6558 },
+      { service: "Polish Air Force", code: "EPDE", name: "Dęblin Air Base", detail: "Lublin, Poland", lat: 51.5513, lng: 21.8933 },
+      { service: "Polish Air Force", code: "EPML", name: "Mielec Airport", detail: "Subcarpathia, Poland", lat: 50.3223, lng: 21.4621 },
+      { service: "Polish Air Force", code: "EPBY", name: "Bydgoszcz-Szwederowo", detail: "Kuyavian-Pomeranian, Poland", lat: 53.096798, lng: 17.9777 },
+
+      { service: "Belgian Air Component", code: "EBBE", name: "Beauvechain Air Base", detail: "Walloon Brabant, Belgium", lat: 50.7584, lng: 4.76833 },
+      { service: "Belgian Air Component", code: "EBFS", name: "Florennes Air Base", detail: "Namur, Belgium", lat: 50.243333, lng: 4.645833 },
+      { service: "Belgian Air Component", code: "EBKW", name: "Koksijde Air Base", detail: "West Flanders, Belgium", lat: 51.0903, lng: 2.65222 },
+      { service: "Belgian Air Component", code: "EBBL", name: "Kleine Brogel Air Base", detail: "Limburg, Belgium", lat: 51.168301, lng: 5.46972 },
+      { service: "Belgian Air Component", code: "EBBR", name: "Brussels Air Base", detail: "Brussels, Belgium", lat: 50.901402, lng: 4.48444 },
+      { service: "Belgian Air Component", code: "EBZR", name: "Oostmalle-Zoersel", detail: "Antwerp, Belgium", lat: 51.2647, lng: 4.75333 },
+
+      { service: "Austrian Air Force", code: "LOWL", name: "Linz-Hörsching Air Base", detail: "Upper Austria, Austria", lat: 48.2332, lng: 14.1875 },
+      { service: "Austrian Air Force", code: "LOXT", name: "Langenlebarn Air Base", detail: "Lower Austria, Austria", lat: 48.3227, lng: 16.1129 },
+      { service: "Austrian Air Force", code: "LOWG", name: "Graz Thalerhof", detail: "Styria, Austria", lat: 46.9911, lng: 15.4396 },
+      { service: "Austrian Air Force", code: "LOXZ", name: "Zeltweg Air Base", detail: "Styria, Austria", lat: 47.2027, lng: 14.7442 },
+      { service: "Czech Air Force", code: "LKCV", name: "Čáslav Air Base", detail: "Central Bohemian Region, Czechia", lat: 49.9397, lng: 15.3819 },
+      { service: "Czech Air Force", code: "LKNA", name: "Náměšť nad Oslavou Air Base", detail: "Vysočina, Czechia", lat: 49.1669, lng: 16.1269 },
+      { service: "Czech Air Force", code: "LKKB", name: "Kbely Air Base", detail: "Prague, Czechia", lat: 50.1214, lng: 14.5436 },
+      { service: "Czech Air Force", code: "LKPR", name: "Prague-Václav Havel Airport", detail: "Prague, Czechia", lat: 50.1008, lng: 14.2632 },
+      { service: "Hungarian Air Force", code: "LHPA", name: "Pápa Air Base", detail: "Veszprém, Hungary", lat: 47.3636, lng: 17.5008 },
+      { service: "Hungarian Air Force", code: "LHKE", name: "Kecskemét Air Base", detail: "Bács-Kiskun, Hungary", lat: 46.9175, lng: 19.7492 },
+      { service: "Hungarian Air Force", code: "LHSN", name: "Szolnok Air Base", detail: "Jász-Nagykun-Szolnok, Hungary", lat: 47.1229, lng: 20.2355 },
+      { service: "Slovak Air Force", code: "LZIB", name: "Bratislava-South Air Base", detail: "Bratislava Region, Slovakia", lat: 48.1702, lng: 17.2127 },
+      { service: "Slovak Air Force", code: "LZKZ", name: "Košice Air Base", detail: "Košice Region, Slovakia", lat: 48.6631, lng: 21.2411 },
+      { service: "Slovak Air Force", code: "LZSL", name: "Sliač Air Base", detail: "Banská Bystrica Region, Slovakia", lat: 48.6381, lng: 19.1341 },
+      { service: "Slovenian Air Force", code: "LJLJ", name: "Cerklje ob Krki Air Base", detail: "Lower Carniola, Slovenia", lat: 45.8997, lng: 15.5304 },
+      { service: "Croatian Air Force", code: "LDZD", name: "Zadar Zemunik Air Base", detail: "Zadar County, Croatia", lat: 44.1083, lng: 15.3467 },
+      { service: "Croatian Air Force", code: "LDZA", name: "Zagreb Franjo Tuđman Air Base", detail: "Zagreb County, Croatia", lat: 45.7429, lng: 16.0688 },
+      { service: "Croatian Air Force", code: "LDSP", name: "Split-Divulje Air Base", detail: "Split-Dalmatia, Croatia", lat: 43.5397, lng: 16.2987 },
+      { service: "Bulgarian Air Force", code: "LBGO", name: "Graf Ignatievo Air Base", detail: "Plovdiv Province, Bulgaria", lat: 42.2902, lng: 24.714 },
+      { service: "Bulgarian Air Force", code: "LBWN", name: "Bezmer Air Base", detail: "Yambol Province, Bulgaria", lat: 42.4549, lng: 26.3522 },
+      { service: "Bulgarian Air Force", code: "LBSF", name: "Sofia Vrazhdebna Air Base", detail: "Sofia, Bulgaria", lat: 42.695, lng: 23.4062 },
+      { service: "Romanian Air Force", code: "LRCK", name: "Câmpia Turzii Air Base", detail: "Cluj County, Romania", lat: 46.5023, lng: 23.8859 },
+      { service: "Romanian Air Force", code: "LRBS", name: "Bucharest Băneasa Air Base", detail: "Bucharest, Romania", lat: 44.5032, lng: 26.1022 },
+      { service: "Romanian Air Force", code: "LRTR", name: "Timișoara Traian Vuia", detail: "Timiș County, Romania", lat: 45.8099, lng: 21.3379 },
+      { service: "Romanian Air Force", code: "LRBC", name: "Bacău Air Base", detail: "Bacău County, Romania", lat: 46.5219, lng: 26.9103 },
+      { service: "Greek Hellenic Air Force", code: "LGTG", name: "Tanagra Air Base", detail: "Boeotia, Greece", lat: 38.3398, lng: 23.565 },
+      { service: "Greek Hellenic Air Force", code: "LGTS", name: "Thessaloniki Air Base", detail: "Central Macedonia, Greece", lat: 40.5197, lng: 22.9709 },
+      { service: "Greek Hellenic Air Force", code: "LGSR", name: "Andravida Air Base", detail: "Western Greece", lat: 37.9207, lng: 21.2926 },
+      { service: "Greek Hellenic Air Force", code: "LGMT", name: "Mytilene Air Base", detail: "North Aegean, Greece", lat: 39.0567, lng: 26.5983 },
+      { service: "Greek Hellenic Air Force", code: "LGIR", name: "Souda Bay Air Base", detail: "Crete, Greece", lat: 35.5317, lng: 24.1497 },
+      { service: "Portuguese Air Force", code: "LPPT", name: "Lisbon Air Base", detail: "Lisbon, Portugal", lat: 38.7813, lng: -9.13592 },
+      { service: "Portuguese Air Force", code: "LPMT", name: "Montijo Air Base", detail: "Setúbal, Portugal", lat: 38.7039, lng: -9.03592 },
+      { service: "Portuguese Air Force", code: "LPLA", name: "Lajes Air Base", detail: "Azores, Portugal", lat: 38.7618, lng: -27.0908 },
+      { service: "Portuguese Air Force", code: "LPOT", name: "Ota Air Base", detail: "Lisbon Region, Portugal", lat: 39.0942, lng: -8.96583 },
+      { service: "Irish Air Corps", code: "EICM", name: "Casement Aerodrome", detail: "County Dublin, Ireland", lat: 53.3017, lng: -6.45133 },
+      { service: "Cypriot National Guard", code: "LCPH", name: "Paphos National Guard Base", detail: "Paphos, Cyprus", lat: 34.718, lng: 32.4857 },
+      { service: "Cypriot National Guard", code: "LCEN", name: "Ercan Air Base", detail: "Northern Cyprus", lat: 35.1547, lng: 33.4961 },
+      { service: "Malta Air Wing", code: "LMML", name: "Malta International Airport Air Wing", detail: "Luqa, Malta", lat: 35.8575, lng: 14.4775 },
+      { service: "Luxembourg Armed Forces", code: "ELLX", name: "Luxembourg Army Air Wing", detail: "Findel, Luxembourg", lat: 49.6233, lng: 6.20444 },
+      { service: "Estonian Air Force", code: "EETN", name: "Ämari Air Base", detail: "Harju County, Estonia", lat: 59.2603, lng: 24.2085 },
+      { service: "Latvian Air Force", code: "EVLA", name: "Lielvārde Air Base", detail: "Ogre Municipality, Latvia", lat: 56.7783, lng: 24.8533 },
+      { service: "Lithuanian Air Force", code: "EYSA", name: "Šiauliai Air Base", detail: "Šiauliai County, Lithuania", lat: 55.8939, lng: 23.395 },
+      { service: "Royal Danish Air Force", code: "EKSP", name: "Skrydstrup Air Base", detail: "Southern Denmark", lat: 55.2256, lng: 9.26393 },
+      { service: "Royal Danish Air Force", code: "EKKA", name: "Karup Air Base", detail: "Central Denmark Region", lat: 56.2975, lng: 9.12462 },
+      { service: "Royal Danish Air Force", code: "EKAH", name: "Aalborg Air Base", detail: "North Denmark Region", lat: 57.0928, lng: 9.84924 },
+      { service: "Finnish Air Force", code: "EFRH", name: "Rissala Air Base", detail: "North Savo, Finland", lat: 63.0071, lng: 27.7978 },
+      { service: "Finnish Air Force", code: "EFKA", name: "Kauhava Air Base", detail: "South Ostrobothnia, Finland", lat: 63.1271, lng: 23.0514 },
+      { service: "Finnish Air Force", code: "EFHN", name: "Hämeenlinna Utti Air Base", detail: "Kymenlaakso, Finland", lat: 60.8971, lng: 26.9385 },
+      { service: "Finnish Air Force", code: "EFSA", name: "Savonlinna Air Base", detail: "South Savo, Finland", lat: 61.9431, lng: 28.9451 },
+      { service: "Swedish Air Force", code: "ESGT", name: "Såtenäs Air Base", detail: "Västra Götaland, Sweden", lat: 58.4264, lng: 12.7137 },
+      { service: "Swedish Air Force", code: "ESKN", name: "Stockholm Skavsta", detail: "Södermanland, Sweden", lat: 58.7886, lng: 16.9122 },
+      { service: "Swedish Air Force", code: "ESMS", name: "Malmen Air Base", detail: "Östergötland, Sweden", lat: 58.4065, lng: 15.5255 },
+      { service: "Swedish Air Force", code: "ESNG", name: "Gällivare Air Base", detail: "Norrbotten, Sweden", lat: 67.1324, lng: 20.8146 },
+      { service: "Swedish Air Force", code: "ESUP", name: "Pajala Air Base", detail: "Norrbotten, Sweden", lat: 67.2456, lng: 23.0689 }
+    );
+
     const WAR_BIRDS_COLOR = "#fb923c";
     const GLIDER_AIRFIELDS_COLOR = "#a3e635";
     const WAR_BIRD_AIRFIELDS = [
@@ -960,7 +1139,19 @@
       "Royal Navy": "#fbbf24",
       "Koninklijke Marine": "#c084fc",
       "US Marine Corps": "#ef4444",
-      "Royal Navy / Royal Marines": "#fbbf24"
+      "Royal Navy / Royal Marines": "#fbbf24",
+      "French Navy": "#818cf8",
+      "Italian Navy": "#22d3ee",
+      "Spanish Navy": "#fb7185",
+      "German Navy": "#a78bfa",
+      "Hellenic Navy": "#2dd4bf",
+      "Polish Navy": "#f97316",
+      "Portuguese Navy": "#10b981",
+      "Belgian Naval Component": "#84cc16",
+      "Royal Danish Navy": "#c084fc",
+      "Swedish Navy": "#eab308",
+      "Finnish Navy": "#38bdf8",
+      "Croatian Navy": "#fb923c"
     };
 
     const NAVY_SHORE_AIRFIELDS = [
@@ -1007,6 +1198,31 @@
       ...airfield,
       service: "US Marine Corps"
     })));
+
+    NAVY_SHORE_AIRFIELDS.push(
+      { service: "French Navy", code: "LFRG", name: "BAN Lann-Bihoué", detail: "Morbihan, France", lat: 47.7617, lng: -3.44083 },
+      { service: "French Navy", code: "LFRO", name: "BAN Lanvéoc-Poulmic", detail: "Finistère, France", lat: 48.2817, lng: -4.445 },
+      { service: "French Navy", code: "LFMC", name: "BAN Le Cannet-des-Maures", detail: "Var, France", lat: 43.395, lng: 6.38722 },
+      { service: "French Navy", code: "LFAQ", name: "BAN Hyères Naval Air Base", detail: "Var, France", lat: 43.097301, lng: 6.14603 },
+      { service: "French Navy", code: "LFNH", name: "BAN Saint-Mandrier-sur-Mer", detail: "Var, France", lat: 43.0803, lng: 5.92778 },
+      { service: "Italian Navy", code: "LICT", name: "Catania-Sigonella Naval Air Station", detail: "Sicily, Italy", lat: 37.401699, lng: 14.9224 },
+      { service: "Italian Navy", code: "LIRZ", name: "Grottaglie Naval Air Base", detail: "Apulia, Italy", lat: 40.517502, lng: 17.4032 },
+      { service: "Italian Navy", code: "LIML", name: "Sarzana-Luni Airfield", detail: "Liguria, Italy", lat: 44.0863, lng: 9.98917 },
+      { service: "Spanish Navy", code: "LEVS", name: "Rota Naval Station", detail: "Andalusia, Spain", lat: 36.645199, lng: -6.34946 },
+      { service: "Spanish Navy", code: "LEMG", name: "San Javier Naval Air Station", detail: "Murcia, Spain", lat: 37.775, lng: -0.812556 },
+      { service: "German Navy", code: "ETNH", name: "Nordholz Naval Air Base", detail: "Lower Saxony, Germany", lat: 53.7677, lng: 8.6585 },
+      { service: "German Navy", code: "ETNW", name: "Marinefliegerhorst Wunstorf", detail: "Lower Saxony, Germany", lat: 52.457001, lng: 9.42717 },
+      { service: "Hellenic Navy", code: "LGAT", name: "Kotroni Naval Air Base", detail: "Attica, Greece", lat: 38.1092, lng: 23.9955 },
+      { service: "Hellenic Navy", code: "LGTT", name: "Tatoi Naval Base", detail: "Attica, Greece", lat: 38.1089, lng: 23.7838 },
+      { service: "Polish Navy", code: "EPDG", name: "Gdańsk Navy Aviation Base", detail: "Pomerania, Poland", lat: 54.3776, lng: 18.4662 },
+      { service: "Polish Navy", code: "EPMB", name: "Gdynia-Babie Doły", detail: "Pomerania, Poland", lat: 54.5797, lng: 18.5172 },
+      { service: "Portuguese Navy", code: "LPNT", name: "Navy Station N.º 1—Montijo", detail: "Setúbal, Portugal", lat: 38.7039, lng: -9.03592 },
+      { service: "Croatian Navy", code: "LDSP", name: "Divulje Naval Airfield", detail: "Split-Dalmatia, Croatia", lat: 43.5397, lng: 16.2987 },
+      { service: "Royal Danish Navy", code: "EKKA", name: "Karup Naval Air Station", detail: "Central Denmark Region", lat: 56.2975, lng: 9.12462 },
+      { service: "Swedish Navy", code: "ESKN", name: "Berga Naval Air Base", detail: "Stockholm County, Sweden", lat: 59.0758, lng: 18.1444 },
+      { service: "Finnish Navy", code: "EFUT", name: "Utin Finland Navy Helicopter Base", detail: "South Karelia, Finland", lat: 60.896, lng: 26.9385 },
+      { service: "Belgian Naval Component", code: "EBWE", name: "Weelde Naval Helicopter Station", detail: "Antwerp, Belgium", lat: 51.3947, lng: 4.96028 }
+    );
 
 
     const SECTION_COLORS = {
@@ -1430,7 +1646,8 @@
     }
 
     function getAirForceServiceLabel(service) {
-      return service === "RNLAF" ? "Koninklijke Luchtmacht" : service;
+      if (service === "RNLAF") return "Koninklijke Luchtmacht";
+      return service;
     }
 
     function renderAirForceList() {
