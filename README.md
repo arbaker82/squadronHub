@@ -32,4 +32,4 @@ Older country-specific layer URLs (for example `?layer=raf` and `?layer=us-navy`
 
 ## Flight planning
 
-Use the map zoom controls or mouse wheel to zoom in up to 24× for more space between nearby airfields. Right-click an airfield marker to copy its identifier for pasting into a flight planner. Some curated and glider layers use local identifiers rather than ICAO codes.
+Open **Flight Plan** to choose a departure and arrival, add ordered airport stops, or click the map to place custom waypoints. The route is drawn on the map and can be exported as an MSFS `.pln` file. Carrier locations and heliports are excluded; some curated airfields use local identifiers that may not match the IDs in your MSFS installation. Right-click an airfield marker to copy its identifier.
