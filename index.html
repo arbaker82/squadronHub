@@ -230,10 +230,6 @@
     #warbird-legend.warbird-hidden,
     #glider-legend.glider-hidden,
     #curated-legend.curated-hidden { display: none; }
-    #carrier-legend .legend-hidden,
-    #airforce-legend .legend-hidden,
-    #navyshore-legend .legend-hidden { display: none; }
-
     .carrier-marker .marker-shape {
       transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
     }
@@ -286,6 +282,21 @@
     .filter-pill.active-amphib {
       background: rgba(52, 211, 153, 0.18);
       border-color: #34d399;
+      color: #a7f3d0;
+    }
+    .filter-pill.legend-filter-active {
+      background: rgba(148, 163, 184, 0.08);
+      border-color: rgba(148, 163, 184, 0.55);
+      color: #e2e8f0;
+    }
+    .filter-pill.legend-filter-active-uk {
+      background: rgba(251, 191, 36, 0.08);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+    .filter-pill.legend-filter-active-amphib {
+      background: rgba(52, 211, 153, 0.08);
+      border-color: rgba(52, 211, 153, 0.55);
       color: #a7f3d0;
     }
 
@@ -359,7 +370,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-bold text-slate-100 tracking-tight truncate">squadronHub</h1>
-          <p class="text-[11px] text-slate-400 truncate">Global Map Airfield Overlays</p>
+          <p class="text-[11px] text-slate-400 truncate">Global Aviation &amp; Carrier Atlas</p>
         </div>
       </div>
 
@@ -367,7 +378,7 @@
         <details id="military-menu" class="layer-menu">
           <summary id="military-menu-summary" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Military <span aria-hidden="true">▾</span></summary>
           <div class="layer-menu-panel">
-            <button id="layer-navy-carriers" data-layer="navy-carriers" type="button" aria-pressed="true" class="filter-pill active text-[11px] font-medium px-2.5 py-1.5 rounded-md">Navy - Ship</button>
+            <button id="layer-navy-carriers" data-layer="navy-carriers" type="button" aria-pressed="true" class="filter-pill active text-[11px] font-medium px-2.5 py-1.5 rounded-md">Navy - Carriers</button>
             <button id="layer-navy-shore" data-layer="navy-shore" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Navy - Shore</button>
             <button id="layer-airforce" data-layer="airforce" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Air Force</button>
           </div>
@@ -643,10 +654,9 @@
         </div>
         <div id="navyshore-legend" class="navyshore-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-3 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
           <button id="navyshore-legend-usn" type="button" data-legend-filter="navyshore" data-filter-value="US Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>US Navy</button>
-          <button id="navyshore-legend-royal" type="button" data-legend-filter="navyshore" data-filter-value="Royal Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>Royal Navy</button>
+          <button id="navyshore-legend-royal" type="button" data-legend-filter="navyshore" data-filter-value="Royal Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>Royal Navy / Royal Marines</button>
           <button id="navyshore-legend-dutch" type="button" data-legend-filter="navyshore" data-filter-value="Dutch Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>Dutch Navy</button>
           <button id="navyshore-legend-usmc" type="button" data-legend-filter="navyshore" data-filter-value="US Marine Corps" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>US Marines</button>
-          <button id="navyshore-legend-royal-marines" type="button" data-legend-filter="navyshore" data-filter-value="Royal Navy / Royal Marines" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>Royal Marines / RN</button>
         </div>
         <div id="warbird-legend" class="warbird-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
           <span class="w-2.5 h-2.5 rounded-full bg-orange-400"></span>Warbird heritage sites
@@ -951,7 +961,7 @@
       "Royal Navy": "#fbbf24",
       "Dutch Navy": "#c084fc",
       "US Marine Corps": "#ef4444",
-      "Royal Navy / Royal Marines": "#c084fc"
+      "Royal Navy / Royal Marines": "#fbbf24"
     };
 
     const NAVY_SHORE_AIRFIELDS = [
@@ -1098,13 +1108,6 @@
       }
     }
 
-    function updateLegendEntries(entries, visibleValues) {
-      const visible = new Set(visibleValues);
-      entries.forEach(([value, id]) => {
-        document.getElementById(id).classList.toggle("legend-hidden", !visible.has(value));
-      });
-    }
-
     function updateLegendFilterButtons() {
       const selectedValues = {
         "carrier-section": state.section,
@@ -1115,10 +1118,14 @@
       document.querySelectorAll("[data-legend-filter]").forEach(button => {
         const active = selectedValues[button.dataset.legendFilter] === button.dataset.filterValue;
         button.setAttribute("aria-pressed", String(active));
-        button.classList.remove("active", "active-uk", "active-amphib");
+        button.classList.remove("legend-filter-active", "legend-filter-active-uk", "legend-filter-active-amphib");
         if (!active) return;
         const filterValue = button.dataset.filterValue;
-        button.classList.add(filterValue === "UK CARRIERS" ? "active-uk" : filterValue === "AMPHIBIOUS" ? "active-amphib" : "active");
+        button.classList.add(filterValue === "UK CARRIERS"
+          ? "legend-filter-active-uk"
+          : filterValue === "AMPHIBIOUS"
+            ? "legend-filter-active-amphib"
+            : "legend-filter-active");
       });
     }
 
@@ -1314,16 +1321,6 @@
     function renderMarkers() {
       if (!markersG) return;
       const filtered = state.showCarriers ? getFiltered() : [];
-      const sections = new Set(filtered.map(d => d.section));
-      const types = new Set(filtered.map(d => d.type));
-      updateLegendEntries([
-        ["SUPER CARRIERS", "carrier-legend-super"],
-        ["UK CARRIERS", "carrier-legend-uk"],
-        ["AMPHIBIOUS", "carrier-legend-amphib"],
-        ["Static", "carrier-legend-static"],
-        ["Moving", "carrier-legend-moving"]
-      ], [...sections, ...types]);
-      document.getElementById("carrier-legend-divider").classList.toggle("legend-hidden", !sections.size || !types.size);
       document.getElementById("carrier-legend").classList.toggle("carriers-hidden", !state.showCarriers || !filtered.length);
 
       const sel = markersG.selectAll(".carrier-marker")
@@ -1385,12 +1382,6 @@
     function renderAirForceMarkers() {
       if (!airforceMarkersG) return;
       const visibleBases = state.showAirForce ? getFilteredAirBases() : [];
-      const services = new Set(visibleBases.map(base => base.service));
-      updateLegendEntries([
-        ["RAF", "airforce-legend-raf"],
-        ["USAF", "airforce-legend-usaf"],
-        ["RNLAF", "airforce-legend-rnlaf"]
-      ], services);
       document.getElementById("airforce-legend").classList.toggle("airforce-hidden", !state.showAirForce || !visibleBases.length);
       const markers = airforceMarkersG.selectAll(".airforce-marker")
         .data(visibleBases, d => d.code);
@@ -1483,14 +1474,6 @@
     function renderNavyShoreMarkers() {
       if (!navyshoreMarkersG) return;
       const visibleAirfields = state.showNavyShore ? getFilteredNavyShore() : [];
-      const services = new Set(visibleAirfields.map(airfield => airfield.service));
-      updateLegendEntries([
-        ["US Navy", "navyshore-legend-usn"],
-        ["Royal Navy", "navyshore-legend-royal"],
-        ["Dutch Navy", "navyshore-legend-dutch"],
-        ["US Marine Corps", "navyshore-legend-usmc"],
-        ["Royal Navy / Royal Marines", "navyshore-legend-royal-marines"]
-      ], services);
       document.getElementById("navyshore-legend").classList.toggle("navyshore-hidden", !state.showNavyShore || !visibleAirfields.length);
       const markers = navyshoreMarkersG.selectAll(".navyshore-marker")
         .data(visibleAirfields, d => d.code);
@@ -1535,10 +1518,18 @@
     function getFilteredNavyShore() {
       const q = state.navyShoreSearch.trim().toLowerCase();
       return NAVY_SHORE_AIRFIELDS.filter(airfield => {
-        if (state.navyShoreService !== "ALL" && airfield.service !== state.navyShoreService) return false;
+        if (!matchesNavyShoreService(airfield, state.navyShoreService)) return false;
         if (!q) return true;
         return `${airfield.code} ${airfield.name} ${airfield.detail} ${airfield.service}`.toLowerCase().includes(q);
       });
+    }
+
+    function matchesNavyShoreService(airfield, service) {
+      if (service === "ALL") return true;
+      if (service === "Royal Navy") {
+        return airfield.service === "Royal Navy" || airfield.service === "Royal Navy / Royal Marines";
+      }
+      return airfield.service === service;
     }
 
     function renderWarbirdMarkers() {
@@ -1849,7 +1840,7 @@
       const list = document.getElementById("navyshore-list");
       const total = state.navyShoreService === "ALL"
         ? NAVY_SHORE_AIRFIELDS.length
-        : NAVY_SHORE_AIRFIELDS.filter(airfield => airfield.service === state.navyShoreService).length;
+        : NAVY_SHORE_AIRFIELDS.filter(airfield => matchesNavyShoreService(airfield, state.navyShoreService)).length;
       document.getElementById("navyshore-count").textContent = `${airfields.length} / ${total}`;
       list.replaceChildren();
 
