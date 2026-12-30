@@ -370,7 +370,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-bold text-slate-100 tracking-tight truncate">squadronHub</h1>
-          <p class="text-[11px] text-slate-400 truncate">Global Aviation &amp; Carrier Atlas</p>
+          <p class="text-[11px] text-slate-400 truncate">Global MSFS Flight Atlas</p>
         </div>
       </div>
 
@@ -653,10 +653,9 @@
           <button id="airforce-legend-rnlaf" type="button" data-legend-filter="airforce" data-filter-value="RNLAF" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Koninklijke Luchtmacht</button>
         </div>
         <div id="navyshore-legend" class="navyshore-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-3 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
-          <button id="navyshore-legend-usn" type="button" data-legend-filter="navyshore" data-filter-value="US Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>US Navy</button>
+          <button id="navyshore-legend-us" type="button" data-legend-filter="navyshore" data-filter-value="US Navy / US Marines" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:linear-gradient(90deg,#38bdf8 50%,#ef4444 50%)"></span>US Navy / US Marines</button>
           <button id="navyshore-legend-royal" type="button" data-legend-filter="navyshore" data-filter-value="Royal Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>Royal Navy / Royal Marines</button>
           <button id="navyshore-legend-dutch" type="button" data-legend-filter="navyshore" data-filter-value="Koninklijke Marine" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>Koninklijke Marine</button>
-          <button id="navyshore-legend-usmc" type="button" data-legend-filter="navyshore" data-filter-value="US Marine Corps" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>US Marines</button>
         </div>
         <div id="warbird-legend" class="warbird-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
           <span class="w-2.5 h-2.5 rounded-full bg-orange-400"></span>Warbird heritage sites
@@ -1213,6 +1212,7 @@
     let path = d3.geoPath(projection);
     let currentTransform = d3.zoomIdentity;
     let mapG, markersG, airforceMarkersG, navyshoreMarkersG, warbirdMarkersG, gliderMarkersG, curatedMarkersG, countriesG, countriesData = null;
+    let markerScaleFrame = null;
 
     const zoom = d3.zoom()
       .scaleExtent([1, 24])
@@ -1244,45 +1244,33 @@
     }
 
     function updateMarkerScales() {
-      if (!markersG) return;
-      const k = currentTransform.k;
-      const invScale = 1 / Math.pow(k, 0.72);
-      markersG.selectAll(".carrier-marker").each(function(d) {
-        const useOffset = k < 4.5 ? 1 : 0.25;
-        const p = projection([d.lng + d.offsetLng * useOffset, d.lat + d.offsetLat * useOffset]);
-        if (p) {
-          d3.select(this).attr("transform", `translate(${p[0]}, ${p[1]}) scale(${invScale})`);
+      if (markerScaleFrame !== null) return;
+      markerScaleFrame = requestAnimationFrame(() => {
+        markerScaleFrame = null;
+        if (!markersG) return;
+
+        const k = currentTransform.k;
+        const invScale = 1 / Math.pow(k, 0.72);
+
+        const positionMarkers = (selection, className, getPosition) => {
+          selection.selectAll(className).each(function(d) {
+            const position = getPosition(d);
+            const p = projection(position);
+            if (p) this.setAttribute("transform", `translate(${p[0]}, ${p[1]}) scale(${invScale})`);
+          });
+        };
+
+        if (state.showCarriers) {
+          positionMarkers(markersG, ".carrier-marker", d => {
+            const useOffset = k < 4.5 ? 1 : 0.25;
+            return [d.lng + d.offsetLng * useOffset, d.lat + d.offsetLat * useOffset];
+          });
         }
-      });
-      airforceMarkersG.selectAll(".airforce-marker").each(function(d) {
-        const p = projection([d.lng, d.lat]);
-        if (p) {
-          d3.select(this).attr("transform", `translate(${p[0]}, ${p[1]}) scale(${invScale})`);
-        }
-      });
-      navyshoreMarkersG.selectAll(".navyshore-marker").each(function(d) {
-        const p = projection([d.lng, d.lat]);
-        if (p) {
-          d3.select(this).attr("transform", `translate(${p[0]}, ${p[1]}) scale(${invScale})`);
-        }
-      });
-      warbirdMarkersG.selectAll(".warbird-marker").each(function(d) {
-        const p = projection([d.lng, d.lat]);
-        if (p) {
-          d3.select(this).attr("transform", `translate(${p[0]}, ${p[1]}) scale(${invScale})`);
-        }
-      });
-      gliderMarkersG.selectAll(".glider-marker").each(function(d) {
-        const p = projection([d.lng, d.lat]);
-        if (p) {
-          d3.select(this).attr("transform", `translate(${p[0]}, ${p[1]}) scale(${invScale})`);
-        }
-      });
-      curatedMarkersG.selectAll(".curated-marker").each(function(d) {
-        const p = projection([d.lng, d.lat]);
-        if (p) {
-          d3.select(this).attr("transform", `translate(${p[0]}, ${p[1]}) scale(${invScale})`);
-        }
+        if (state.showAirForce) positionMarkers(airforceMarkersG, ".airforce-marker", d => [d.lng, d.lat]);
+        if (state.showNavyShore) positionMarkers(navyshoreMarkersG, ".navyshore-marker", d => [d.lng, d.lat]);
+        if (state.showWarbirds) positionMarkers(warbirdMarkersG, ".warbird-marker", d => [d.lng, d.lat]);
+        if (state.showGliders) positionMarkers(gliderMarkersG, ".glider-marker", d => [d.lng, d.lat]);
+        if (state.curatedLayer) positionMarkers(curatedMarkersG, ".curated-marker", d => [d.lng, d.lat]);
       });
     }
 
@@ -1541,6 +1529,9 @@
       if (service === "ALL") return true;
       if (service === "Royal Navy") {
         return airfield.service === "Royal Navy" || airfield.service === "Royal Navy / Royal Marines";
+      }
+      if (service === "US Navy / US Marines") {
+        return airfield.service === "US Navy" || airfield.service === "US Marine Corps";
       }
       return airfield.service === service;
     }
@@ -2294,7 +2285,14 @@
       renderList();
     });
 
-    window.addEventListener("resize", renderBaseMap);
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      if (resizeTimer !== null) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        resizeTimer = null;
+        renderBaseMap();
+      }, 120);
+    });
 
     // Render the active layer, then upgrade with Natural Earth polygons.
     renderEscorts();

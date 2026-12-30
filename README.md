@@ -1,6 +1,6 @@
 # squadronHub
 
-Global Aviation & Carrier Atlas.
+Global MSFS Flight Atlas.
 
 **Live Map:** https://arbaker82.github.io/squadronHub/
 
