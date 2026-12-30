@@ -1765,6 +1765,7 @@
 
     function selectFlightPlanPointFromMap(airfield) {
       if (!state.showFlightPlan) return false;
+      if (airfield.ship) return false;
       const point = getFlightPlanPointFromMap(airfield);
       if (point) selectFlightPlanMapPoint(point);
       return true;
@@ -1808,14 +1809,15 @@
       return menu;
     }
 
-    function createFlightPlanListCard(entry, onSelect, selected = false) {
+    function createFlightPlanListCard(entry, onSelect, selected = false, allowFlightPlan = true) {
       const card = document.createElement("div");
       card.className = `row-card w-full rounded-lg px-2.5 py-2 ${selected ? "selected" : ""}`;
       const selectButton = document.createElement("button");
       selectButton.type = "button";
       selectButton.className = "w-full text-left";
       selectButton.addEventListener("click", onSelect);
-      card.append(selectButton, createFlightPlanCardActions(entry));
+      card.append(selectButton);
+      if (allowFlightPlan) card.append(createFlightPlanCardActions(entry));
       return { card, selectButton };
     }
 
@@ -3179,7 +3181,7 @@ ${waypoints}
       }
 
       filtered.forEach(d => {
-        const { card, selectButton } = createFlightPlanListCard(d, () => selectDeployment(d.id, true), state.selectedId === d.id);
+        const { card, selectButton } = createFlightPlanListCard(d, () => selectDeployment(d.id, true), state.selectedId === d.id, false);
         card.dataset.id = d.id;
         const color = SECTION_COLORS[d.section];
         const shape = d.type === "Static"
