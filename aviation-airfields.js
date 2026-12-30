@@ -843,7 +843,49 @@ window.CURATED_AIRFIELD_LAYERS = {
   "helicopters": {
     "title": "Heliports and helicopter sites",
     "color": "#34d399",
-    "note": "A global editorial Top 100 of city, medical, and landmark heliports from OurAirports. Many are restricted-use or emergency-only; not all are publicly accessible.",
+    "note": "A global editorial Top 100 of city, medical, sightseeing, and aviation-heritage heliports from OurAirports, with about half serving medical sites. Many are restricted-use or emergency-only; not all are publicly accessible.",
+    "categories": [
+      {
+        "id": "medical",
+        "label": "Medical",
+        "color": "#f87171",
+        "codes": [
+          "US-12824", "NV53", "HI40", "8TS4", "AZ95", "WA53", "5DC3", "0MA4", "TS06",
+          "3FD5", "61FL", "69CO", "US-0292", "2OK", "40IS", "CVS3", "CPK7", "CTM4",
+          "CBK4", "GB-1092", "GB-0343", "FR-0084", "IE-0075", "NL-0012", "DE-0922",
+          "AE-0169", "AE-0032", "ZA-0206", "ZA-0202", "SDQD", "SIGJ", "BR-1711",
+          "AR-0197", "JP-2409", "JP-1506", "KR-0117", "TW-0081", "TW-0024", "YXHK",
+          "YAFD", "YXFH", "AU-0035", "YRHO", "YPRC", "YXQE", "AU-0034", "NZKH",
+          "NZWH", "JP-1507", "CL97"
+        ]
+      },
+      {
+        "id": "city",
+        "label": "City & commercial",
+        "color": "#38bdf8",
+        "codes": [
+          "JRB", "7N0", "1PA1", "61J", "6N5", "CA-1371", "CEL2", "CA-1370",
+          "EGLW", "IE-0058", "EHHA", "LIAD", "LIRC", "MX-0136", "JP-3412", "KR-0862",
+          "KR-0929", "TW-0023", "PH-0052", "PH-0249", "TH-0047", "NZPK", "NZAL"
+        ]
+      },
+      {
+        "id": "sightseeing",
+        "label": "Sightseeing",
+        "color": "#fbbf24",
+        "codes": [
+          "7GA6", "6CA0", "US-2319", "US-2687", "AE-0019", "AE-0002", "AE-0280",
+          "FADW", "AR-0051", "JP-3413", "IN-0046", "IN-0047", "XA19", "AZ35", "AZ36",
+          "CPQ3", "AE-0165", "ZM-0040", "CA-0626", "JP-0804", "77MD", "XZM", "US-7400"
+        ]
+      },
+      {
+        "id": "heritage",
+        "label": "Heritage",
+        "color": "#c084fc",
+        "codes": ["ZA-0193", "GB-1170", "2IG5", "ENPY"]
+      }
+    ],
     "airfields": [
       {
         "code": "JRB",
@@ -851,13 +893,6 @@ window.CURATED_AIRFIELD_LAYERS = {
         "detail": "New York, USA",
         "lat": 40.700711,
         "lng": -74.008573
-      },
-      {
-        "code": "US-3913",
-        "name": "Ann & Robert H Lurie Children's Hospital Heliport",
-        "detail": "Chicago, USA",
-        "lat": 41.89654,
-        "lng": -87.62168
       },
       {
         "code": "7GA6",
@@ -1021,13 +1056,6 @@ window.CURATED_AIRFIELD_LAYERS = {
         "lng": -87.64640045166016
       },
       {
-        "code": "CPK6",
-        "name": "Toronto (Mississauga Credit Valley Hospital) Heliport",
-        "detail": "Toronto, Canada",
-        "lat": 43.5614123982,
-        "lng": -79.70273673530001
-      },
-      {
         "code": "CVS3",
         "name": "Surrey Memorial Hospital Helipad",
         "detail": "Vancouver, Canada",
@@ -1077,20 +1105,6 @@ window.CURATED_AIRFIELD_LAYERS = {
         "lng": -73.960891
       },
       {
-        "code": "CAC6",
-        "name": "Calgary (Alberta Children's Hospital) Heliport",
-        "detail": "Calgary, Canada",
-        "lat": 51.075826,
-        "lng": -114.147708
-      },
-      {
-        "code": "CPP7",
-        "name": "Ottawa (Civic Hospital) Heliport",
-        "detail": "Ottawa, Canada",
-        "lat": 45.391468,
-        "lng": -75.720598
-      },
-      {
         "code": "GB-1092",
         "name": "King's College Hospital Helipad",
         "detail": "London, United Kingdom",
@@ -1117,13 +1131,6 @@ window.CURATED_AIRFIELD_LAYERS = {
         "detail": "Paris, France",
         "lat": 48.837142,
         "lng": 2.361358
-      },
-      {
-        "code": "FR-0085",
-        "name": "Lariboisière Hospital Heliport",
-        "detail": "Paris, France",
-        "lat": 48.88262,
-        "lng": 2.354472
       },
       {
         "code": "IE-0058",
@@ -1224,13 +1231,6 @@ window.CURATED_AIRFIELD_LAYERS = {
         "lng": 28.0441
       },
       {
-        "code": "ZA-0356",
-        "name": "False Bay Hospital Heliport",
-        "detail": "Cape Town, South Africa",
-        "lat": -34.13032,
-        "lng": 18.41469
-      },
-      {
         "code": "ZA-0202",
         "name": "Edenvale Hospital Helipad",
         "detail": "Johannesburg, South Africa",
@@ -1245,25 +1245,11 @@ window.CURATED_AIRFIELD_LAYERS = {
         "lng": 18.366981
       },
       {
-        "code": "SIJW",
-        "name": "Hospital e Maternidade Santa Marina Heliport",
-        "detail": "São Paulo, Brazil",
-        "lat": -23.657411,
-        "lng": -46.653291
-      },
-      {
         "code": "SDQD",
         "name": "Copa d'Or Hospital Helipad",
         "detail": "Rio de Janeiro, Brazil",
         "lat": -22.965445,
         "lng": -43.1904
-      },
-      {
-        "code": "BR-3010",
-        "name": "Alvorada Moema Hospital Helipad",
-        "detail": "São Paulo, Brazil",
-        "lat": -23.601342,
-        "lng": -46.661366
       },
       {
         "code": "SIGJ",
@@ -1420,25 +1406,11 @@ window.CURATED_AIRFIELD_LAYERS = {
         "lng": 144.9813
       },
       {
-        "code": "YMAT",
-        "name": "Mater Hospital Helipad",
-        "detail": "Brisbane, Australia",
-        "lat": -27.485554,
-        "lng": 153.028339
-      },
-      {
         "code": "YXFH",
         "name": "Fiona Stanley Hospital Helipad",
         "detail": "Perth, Australia",
         "lat": -32.070656,
         "lng": 115.846732
-      },
-      {
-        "code": "AU-0186",
-        "name": "Royal Adelaide Hospital Helipad",
-        "detail": "Adelaide, Australia",
-        "lat": -34.920671,
-        "lng": 138.586129
       },
       {
         "code": "AU-0035",
@@ -1476,13 +1448,6 @@ window.CURATED_AIRFIELD_LAYERS = {
         "lng": 151.183685
       },
       {
-        "code": "YRMH",
-        "name": "Royal Melbourne Hospital Helipad",
-        "detail": "Melbourne, Australia",
-        "lat": -37.799243,
-        "lng": 144.95593
-      },
-      {
         "code": "NZPK",
         "name": "Pikes Point Heliport",
         "detail": "Auckland, New Zealand",
@@ -1511,20 +1476,6 @@ window.CURATED_AIRFIELD_LAYERS = {
         "lng": 174.943982
       },
       {
-        "code": "US-7559",
-        "name": "Medical City Dallas East Heliport",
-        "detail": "Dallas, USA",
-        "lat": 32.912225,
-        "lng": -96.767511
-      },
-      {
-        "code": "US-3178",
-        "name": "Medical City Dallas Rooftop Heliport",
-        "detail": "Dallas, USA",
-        "lat": 32.913082,
-        "lng": -96.773579
-      },
-      {
         "code": "JP-1507",
         "name": "Osaka City University Medical Faculty Helipad",
         "detail": "Osaka, Japan",
@@ -1544,6 +1495,97 @@ window.CURATED_AIRFIELD_LAYERS = {
         "detail": "San Diego, USA",
         "lat": 32.751285,
         "lng": -117.160628
+      },
+      {
+        "code": "AZ35",
+        "name": "Grand Canyon West 2 Heliport",
+        "detail": "Grand Canyon West, Arizona, USA",
+        "lat": 35.99594,
+        "lng": -113.78233
+      },
+      {
+        "code": "AZ36",
+        "name": "Grand Canyon West 1 Heliport",
+        "detail": "Grand Canyon West, Arizona, USA",
+        "lat": 36.029905,
+        "lng": -113.827408
+      },
+      {
+        "code": "CPQ3",
+        "name": "Niagara Falls Heliport",
+        "detail": "Niagara Falls, Canada",
+        "lat": 43.1190603068,
+        "lng": -79.0753144026
+      },
+      {
+        "code": "AE-0165",
+        "name": "Abu Dhabi Helicopter Tour Heliport",
+        "detail": "Abu Dhabi, United Arab Emirates",
+        "lat": 24.47796,
+        "lng": 54.32805
+      },
+      {
+        "code": "GB-1170",
+        "name": "Yorkshire Air Museum Heliport",
+        "detail": "York, England",
+        "lat": 53.926229,
+        "lng": -0.966841
+      },
+      {
+        "code": "2IG5",
+        "name": "Heli-Bell Museum Heliport",
+        "detail": "Mentone, Indiana, USA",
+        "lat": 41.171556,
+        "lng": -86.042816
+      },
+      {
+        "code": "ENPY",
+        "name": "Pyramiden Heliport",
+        "detail": "Pyramiden, Svalbard, Norway",
+        "lat": 78.652322,
+        "lng": 16.337208
+      },
+      {
+        "code": "ZM-0040",
+        "name": "Royal Livingstone Victoria Falls Zambia Hotel by Anantara Heliport",
+        "detail": "Livingstone, Zambia",
+        "lat": -17.92142,
+        "lng": 25.8662
+      },
+      {
+        "code": "CA-0626",
+        "name": "Thousand Islands Helicopter Tours Helipad",
+        "detail": "Gananoque, Canada",
+        "lat": 44.347171,
+        "lng": -76.175423
+      },
+      {
+        "code": "JP-0804",
+        "name": "Kanmon Straits Helicopter Sightseeing Airfield",
+        "detail": "Shimonoseki, Japan",
+        "lat": 33.95216,
+        "lng": 130.94024
+      },
+      {
+        "code": "77MD",
+        "name": "National Harbor Heliport",
+        "detail": "Oxon Hill, Maryland, USA",
+        "lat": 38.793703,
+        "lng": -77.012143
+      },
+      {
+        "code": "XZM",
+        "name": "Macau Heliport at Outer Harbour Ferry Terminal",
+        "detail": "Sé, Macau",
+        "lat": 22.196242,
+        "lng": 113.55936
+      },
+      {
+        "code": "US-7400",
+        "name": "Organ Pipe Cactus National Monument Heliport",
+        "detail": "Why, Arizona, USA",
+        "lat": 31.96375,
+        "lng": -112.80427
       }
     ]
   },
