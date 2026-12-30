@@ -76,6 +76,12 @@
     }
     .layer-menu[open] .layer-menu-panel { display: grid; gap: 0.25rem; }
     .layer-menu-panel button { text-align: left; }
+    .legend-menu .layer-menu-panel {
+      top: auto;
+      right: 0;
+      bottom: calc(100% + 0.35rem);
+      left: auto;
+    }
     .layer-menu-label {
       padding: 0.35rem 0.55rem 0.1rem;
       color: #64748b;
@@ -651,17 +657,38 @@
           <button id="airforce-legend-raf" type="button" data-legend-filter="airforce" data-filter-value="RAF" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span>RAF</button>
           <button id="airforce-legend-usaf" type="button" data-legend-filter="airforce" data-filter-value="USAF" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>USAF</button>
           <button id="airforce-legend-rnlaf" type="button" data-legend-filter="airforce" data-filter-value="RNLAF" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Koninklijke Luchtmacht</button>
-          <button id="airforce-legend-luftwaffe" type="button" data-legend-filter="airforce" data-filter-value="Luftwaffe" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:#a78bfa"></span>Luftwaffe</button>
-          <button id="airforce-legend-france" type="button" data-legend-filter="airforce" data-filter-value="French Air and Space Force" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:#818cf8"></span>French Air and Space Force</button>
-          <button id="airforce-legend-italy" type="button" data-legend-filter="airforce" data-filter-value="Italian Air Force" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:#22d3ee"></span>Italian Air Force</button>
+          <div class="flex items-center gap-1">
+            <button id="eu-airforces-toggle" type="button" data-legend-filter="airforce" data-filter-value="EU Air Forces" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:linear-gradient(135deg,#a78bfa 20%,#818cf8 20% 40%,#22d3ee 40% 60%,#fb7185 60% 80%,#f97316 80%)"></span>EU Air Forces</button>
+            <details id="eu-airforces-menu" class="layer-menu legend-menu">
+              <summary id="eu-airforces-menu-summary" aria-label="Choose individual EU air forces" title="Choose individual EU air forces" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">▾</summary>
+              <div id="eu-airforces-menu-items" class="layer-menu-panel"></div>
+            </details>
+          </div>
         </div>
         <div id="navyshore-legend" class="navyshore-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-3 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
           <button id="navyshore-legend-us" type="button" data-legend-filter="navyshore" data-filter-value="US Navy / US Marines" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:linear-gradient(90deg,#38bdf8 50%,#ef4444 50%)"></span>US Navy / US Marines</button>
           <button id="navyshore-legend-royal" type="button" data-legend-filter="navyshore" data-filter-value="Royal Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>Royal Navy / Royal Marines</button>
-          <button id="navyshore-legend-dutch" type="button" data-legend-filter="navyshore" data-filter-value="Koninklijke Marine" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>Koninklijke Marine</button>
-          <button id="navyshore-legend-france" type="button" data-legend-filter="navyshore" data-filter-value="French Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:#818cf8"></span>French Navy</button>
-          <button id="navyshore-legend-italy" type="button" data-legend-filter="navyshore" data-filter-value="Italian Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:#22d3ee"></span>Italian Navy</button>
-          <button id="navyshore-legend-germany" type="button" data-legend-filter="navyshore" data-filter-value="German Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:#a78bfa"></span>German Navy</button>
+          <button id="navyshore-legend-dutch" type="button" data-legend-filter="navyshore" data-filter-value="Koninklijke Marine" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>Koninklijke Marine</button>
+          <div class="flex items-center gap-1">
+            <button id="eu-navies-toggle" type="button" data-legend-filter="navyshore" data-filter-value="EU Navies" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:linear-gradient(135deg,#818cf8 20%,#22d3ee 20% 40%,#fb7185 40% 60%,#f97316 60% 80%,#84cc16 80%)"></span>EU Navies</button>
+            <details id="eu-navies-menu" class="layer-menu legend-menu">
+              <summary id="eu-navies-menu-summary" aria-label="Choose individual EU navies" title="Choose individual EU navies" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">▾</summary>
+              <div class="layer-menu-panel">
+                <button id="navyshore-legend-france" type="button" data-legend-filter="navyshore" data-filter-value="French Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#818cf8"></span>French Navy</button>
+                <button id="navyshore-legend-italy" type="button" data-legend-filter="navyshore" data-filter-value="Italian Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#22d3ee"></span>Italian Navy</button>
+                <button id="navyshore-legend-germany" type="button" data-legend-filter="navyshore" data-filter-value="German Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#a78bfa"></span>German Navy</button>
+                <button id="navyshore-legend-spain" type="button" data-legend-filter="navyshore" data-filter-value="Spanish Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#fb7185"></span>Spanish Navy</button>
+                <button id="navyshore-legend-greece" type="button" data-legend-filter="navyshore" data-filter-value="Hellenic Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#2dd4bf"></span>Hellenic Navy</button>
+                <button id="navyshore-legend-poland" type="button" data-legend-filter="navyshore" data-filter-value="Polish Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#f97316"></span>Polish Navy</button>
+                <button id="navyshore-legend-portugal" type="button" data-legend-filter="navyshore" data-filter-value="Portuguese Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#10b981"></span>Portuguese Navy</button>
+                <button id="navyshore-legend-belgium" type="button" data-legend-filter="navyshore" data-filter-value="Belgian Naval Component" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#84cc16"></span>Belgian Naval Component</button>
+                <button id="navyshore-legend-denmark" type="button" data-legend-filter="navyshore" data-filter-value="Royal Danish Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#c084fc"></span>Royal Danish Navy</button>
+                <button id="navyshore-legend-sweden" type="button" data-legend-filter="navyshore" data-filter-value="Swedish Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#eab308"></span>Swedish Navy</button>
+                <button id="navyshore-legend-finland" type="button" data-legend-filter="navyshore" data-filter-value="Finnish Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#38bdf8"></span>Finnish Navy</button>
+                <button id="navyshore-legend-croatia" type="button" data-legend-filter="navyshore" data-filter-value="Croatian Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#fb923c"></span>Croatian Navy</button>
+              </div>
+            </details>
+          </div>
         </div>
         <div id="warbird-legend" class="warbird-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
           <span class="w-2.5 h-2.5 rounded-full bg-orange-400"></span>Warbird heritage sites
@@ -1154,6 +1181,50 @@
       "Croatian Navy": "#fb923c"
     };
 
+    const EU_NAVY_SERVICES = [
+      "French Navy",
+      "Italian Navy",
+      "German Navy",
+      "Spanish Navy",
+      "Hellenic Navy",
+      "Polish Navy",
+      "Portuguese Navy",
+      "Belgian Naval Component",
+      "Royal Danish Navy",
+      "Swedish Navy",
+      "Finnish Navy",
+      "Croatian Navy"
+    ];
+
+    const EU_AIR_FORCE_SERVICES = [
+      "Luftwaffe",
+      "French Air and Space Force",
+      "Italian Air Force",
+      "Spanish Air and Space Force",
+      "Polish Air Force",
+      "Belgian Air Component",
+      "Austrian Air Force",
+      "Czech Air Force",
+      "Hungarian Air Force",
+      "Slovak Air Force",
+      "Slovenian Air Force",
+      "Croatian Air Force",
+      "Bulgarian Air Force",
+      "Romanian Air Force",
+      "Greek Hellenic Air Force",
+      "Portuguese Air Force",
+      "Irish Air Corps",
+      "Cypriot National Guard",
+      "Malta Air Wing",
+      "Luxembourg Armed Forces",
+      "Estonian Air Force",
+      "Latvian Air Force",
+      "Lithuanian Air Force",
+      "Royal Danish Air Force",
+      "Finnish Air Force",
+      "Swedish Air Force"
+    ];
+
     const NAVY_SHORE_AIRFIELDS = [
       { service: "US Navy", code: "PHBK", name: "Pacific Missile Range Facility Barking Sands", detail: "Kauai, Hawaii, USA", lat: 22.0228, lng: -159.785004 },
       { service: "US Navy", code: "KNGU", name: "Naval Station Norfolk - Chambers Field", detail: "Virginia, USA", lat: 36.937599, lng: -76.289299 },
@@ -1255,9 +1326,9 @@
       curatedLayer: null,
       curatedSearch: "",
       airForceSearch: "",
-      airForceService: "ALL",
+      airForceHiddenServices: new Set(),
       navyShoreSearch: "",
-      navyShoreService: "ALL",
+      navyShoreHiddenServices: new Set(),
       warbirdsSearch: "",
       gliderSearch: ""
     };
@@ -1326,16 +1397,35 @@
     function updateLegendFilterButtons() {
       const selectedValues = {
         "carrier-section": state.section,
-        "carrier-type": state.type,
-        airforce: state.airForceService,
-        navyshore: state.navyShoreService
+        "carrier-type": state.type
       };
+      const euNaviesVisible = EU_NAVY_SERVICES.filter(service => !state.navyShoreHiddenServices.has(service)).length;
+      const euAirForcesVisible = EU_AIR_FORCE_SERVICES.filter(service => !state.airForceHiddenServices.has(service)).length;
       document.querySelectorAll("[data-legend-filter]").forEach(button => {
-        const active = selectedValues[button.dataset.legendFilter] === button.dataset.filterValue;
-        button.setAttribute("aria-pressed", String(active));
-        button.classList.remove("legend-filter-active", "legend-filter-active-uk", "legend-filter-active-amphib");
-        if (!active) return;
+        const group = button.dataset.legendFilter;
+        const isNavyshoreFilter = group === "navyshore";
+        const isAirForceFilter = group === "airforce";
         const filterValue = button.dataset.filterValue;
+        const isBulkFilter = (isNavyshoreFilter && filterValue === "EU Navies")
+          || (isAirForceFilter && filterValue === "EU Air Forces");
+        const hiddenServices = isNavyshoreFilter
+          ? state.navyShoreHiddenServices
+          : state.airForceHiddenServices;
+        const visibleCount = isBulkFilter
+          ? isNavyshoreFilter ? euNaviesVisible : euAirForcesVisible
+          : 0;
+        const serviceCount = isNavyshoreFilter ? EU_NAVY_SERVICES.length : EU_AIR_FORCE_SERVICES.length;
+        const active = isBulkFilter
+          ? visibleCount === serviceCount
+          : isNavyshoreFilter || isAirForceFilter
+            ? !hiddenServices.has(filterValue)
+            : selectedValues[group] === filterValue;
+        const mixed = isBulkFilter && visibleCount > 0 && visibleCount < serviceCount;
+        button.setAttribute("aria-pressed", mixed ? "mixed" : String(active));
+        button.classList.remove("legend-filter-active", "legend-filter-active-uk", "legend-filter-active-amphib");
+        if (isNavyshoreFilter || isAirForceFilter) button.classList.toggle("active", active);
+        if (!active) return;
+        if (isNavyshoreFilter || isAirForceFilter) return;
         button.classList.add(filterValue === "UK CARRIERS"
           ? "legend-filter-active-uk"
           : filterValue === "AMPHIBIOUS"
@@ -1366,6 +1456,22 @@
       updateMapMode();
       refreshAll();
     }
+
+    const euAirForceMenuItems = document.getElementById("eu-airforces-menu-items");
+    EU_AIR_FORCE_SERVICES.forEach(service => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.legendFilter = "airforce";
+      button.dataset.filterValue = service;
+      button.setAttribute("aria-pressed", "true");
+      button.className = "filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md";
+
+      const color = document.createElement("span");
+      color.className = "w-2.5 h-2.5 rounded-full";
+      color.style.backgroundColor = AIR_FORCE_COLORS[service];
+      button.append(color, document.createTextNode(service));
+      euAirForceMenuItems.append(button);
+    });
 
     updateMapMode();
 
@@ -1595,7 +1701,7 @@
     function renderAirForceMarkers() {
       if (!airforceMarkersG) return;
       const visibleBases = state.showAirForce ? getFilteredAirBases() : [];
-      document.getElementById("airforce-legend").classList.toggle("airforce-hidden", !state.showAirForce || !visibleBases.length);
+      document.getElementById("airforce-legend").classList.toggle("airforce-hidden", !state.showAirForce);
       const markers = airforceMarkersG.selectAll(".airforce-marker")
         .data(visibleBases, d => d.code);
 
@@ -1639,7 +1745,7 @@
     function getFilteredAirBases() {
       const q = state.airForceSearch.trim().toLowerCase();
       return AIR_BASES.filter(base => {
-        if (state.airForceService !== "ALL" && base.service !== state.airForceService) return false;
+        if (state.airForceHiddenServices.has(base.service)) return false;
         if (!q) return true;
         return `${base.code} ${base.name} ${base.detail} ${base.service} ${getAirForceServiceLabel(base.service)}`.toLowerCase().includes(q);
       });
@@ -1653,9 +1759,7 @@
     function renderAirForceList() {
       const bases = getFilteredAirBases();
       const list = document.getElementById("airforce-list");
-      const total = state.airForceService === "ALL"
-        ? AIR_BASES.length
-        : AIR_BASES.filter(base => base.service === state.airForceService).length;
+      const total = AIR_BASES.filter(base => !state.airForceHiddenServices.has(base.service)).length;
       document.getElementById("airforce-count").textContent = `${bases.length} / ${total}`;
       list.replaceChildren();
 
@@ -1692,7 +1796,7 @@
     function renderNavyShoreMarkers() {
       if (!navyshoreMarkersG) return;
       const visibleAirfields = state.showNavyShore ? getFilteredNavyShore() : [];
-      document.getElementById("navyshore-legend").classList.toggle("navyshore-hidden", !state.showNavyShore || !visibleAirfields.length);
+      document.getElementById("navyshore-legend").classList.toggle("navyshore-hidden", !state.showNavyShore);
       const markers = navyshoreMarkersG.selectAll(".navyshore-marker")
         .data(visibleAirfields, d => d.code);
 
@@ -1736,14 +1840,17 @@
     function getFilteredNavyShore() {
       const q = state.navyShoreSearch.trim().toLowerCase();
       return NAVY_SHORE_AIRFIELDS.filter(airfield => {
-        if (!matchesNavyShoreService(airfield, state.navyShoreService)) return false;
+        if (isNavyShoreServiceHidden(airfield)) return false;
         if (!q) return true;
         return `${airfield.code} ${airfield.name} ${airfield.detail} ${airfield.service}`.toLowerCase().includes(q);
       });
     }
 
+    function isNavyShoreServiceHidden(airfield) {
+      return [...state.navyShoreHiddenServices].some(service => matchesNavyShoreService(airfield, service));
+    }
+
     function matchesNavyShoreService(airfield, service) {
-      if (service === "ALL") return true;
       if (service === "Royal Navy") {
         return airfield.service === "Royal Navy" || airfield.service === "Royal Navy / Royal Marines";
       }
@@ -2059,9 +2166,7 @@
     function renderNavyShoreList() {
       const airfields = getFilteredNavyShore();
       const list = document.getElementById("navyshore-list");
-      const total = state.navyShoreService === "ALL"
-        ? NAVY_SHORE_AIRFIELDS.length
-        : NAVY_SHORE_AIRFIELDS.filter(airfield => matchesNavyShoreService(airfield, state.navyShoreService)).length;
+      const total = NAVY_SHORE_AIRFIELDS.filter(airfield => !isNavyShoreServiceHidden(airfield)).length;
       document.getElementById("navyshore-count").textContent = `${airfields.length} / ${total}`;
       list.replaceChildren();
 
@@ -2366,9 +2471,35 @@
           shipSelect.value = state.ship;
           clearCarrierSearch();
         } else if (group === "airforce") {
-          state.airForceService = state.airForceService === value ? "ALL" : value;
+          if (value === "EU Air Forces") {
+            const hideAll = EU_AIR_FORCE_SERVICES.some(service => !state.airForceHiddenServices.has(service));
+            EU_AIR_FORCE_SERVICES.forEach(service => {
+              if (hideAll) {
+                state.airForceHiddenServices.add(service);
+              } else {
+                state.airForceHiddenServices.delete(service);
+              }
+            });
+          } else if (state.airForceHiddenServices.has(value)) {
+            state.airForceHiddenServices.delete(value);
+          } else {
+            state.airForceHiddenServices.add(value);
+          }
         } else if (group === "navyshore") {
-          state.navyShoreService = state.navyShoreService === value ? "ALL" : value;
+          if (value === "EU Navies") {
+            const hideAll = EU_NAVY_SERVICES.some(service => !state.navyShoreHiddenServices.has(service));
+            EU_NAVY_SERVICES.forEach(service => {
+              if (hideAll) {
+                state.navyShoreHiddenServices.add(service);
+              } else {
+                state.navyShoreHiddenServices.delete(service);
+              }
+            });
+          } else if (state.navyShoreHiddenServices.has(value)) {
+            state.navyShoreHiddenServices.delete(value);
+          } else {
+            state.navyShoreHiddenServices.add(value);
+          }
         }
         updateSectionFilterButtons();
         updateMapMode();
