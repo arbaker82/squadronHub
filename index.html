@@ -2,146 +2,179 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>squadronHub — Interactive Map</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#091115" />
+  <title>squadronHub — Interactive Flight Atlas</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-ocean: #06101c;
-      --bg-panel: #0b1929;
-      --bg-card: #10243b;
-      --border-subtle: #1d3654;
-      --land-fill: #15283d;
-      --land-stroke: #2c4c70;
-      --graticule: #13283f;
+      color-scheme: dark;
+      --bg-ocean: #060b0e;
+      --bg-header: #091115;
+      --bg-panel: #0c1418;
+      --bg-surface: #101b20;
+      --bg-elevated: #15242b;
+      --bg-card: #101a1f;
+      --bg-card-hover: #152329;
+      --border-subtle: #1b2c33;
+      --border-strong: #29444e;
+      --land-fill: #121f25;
+      --land-stroke: #243942;
+      --graticule: #0e1a1f;
+      --text-primary: #edf4f6;
+      --text-secondary: #93acb5;
+      --text-muted: #5e7781;
+      --seafoam: #5eead4;
+      --seafoam-bright: #99f6e4;
+      --seafoam-deep: #2dd4bf;
+      --seafoam-soft: rgba(94, 234, 212, 0.11);
+      --seafoam-border: rgba(94, 234, 212, 0.45);
       --super-color: #38bdf8;
       --uk-color: #fbbf24;
       --amphib-color: #34d399;
-      --seafoam-color: #5eead4;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     html, body {
       margin: 0;
       padding: 0;
       height: 100%;
       background-color: var(--bg-ocean);
-      color: #e2e8f0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      overflow-x: hidden;
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    button, summary, select, input {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    summary:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--seafoam);
+      outline-offset: 2px;
     }
 
     .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
 
+    .no-scrollbar {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* App Shell */
     .app-shell {
       display: flex;
       flex-direction: column;
       height: 100vh;
-      min-height: 600px;
-    }
-
-    .app-header {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-      align-items: center;
-      column-gap: 0.75rem;
-    }
-    #app-brand { grid-column: 1; grid-row: 1; min-width: 0; }
-    #map-view-buttons { grid-column: 2; grid-row: 1; justify-self: center; flex-wrap: wrap; }
-    #carrier-kpis { grid-column: 3; grid-row: 1; justify-self: end; }
-
-    .layer-menu { position: relative; }
-    .layer-menu summary { list-style: none; cursor: pointer; }
-    .layer-menu summary::-webkit-details-marker { display: none; }
-    .layer-menu-panel {
-      position: absolute;
-      top: calc(100% + 0.35rem);
-      left: 0;
-      z-index: 30;
-      min-width: 13rem;
-      max-height: min(70vh, 24rem);
-      padding: 0.35rem;
-      overflow-y: auto;
-      border: 1px solid var(--border-subtle);
-      border-radius: 0.65rem;
-      background: rgba(9, 22, 37, 0.98);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-    }
-    .layer-menu[open] .layer-menu-panel { display: grid; gap: 0.25rem; }
-    .layer-menu-panel button { text-align: left; }
-    .legend-menu .layer-menu-panel {
-      top: auto;
-      right: 0;
-      bottom: calc(100% + 0.35rem);
-      left: auto;
-    }
-    .layer-menu-label {
-      padding: 0.35rem 0.55rem 0.1rem;
-      color: #64748b;
-      font-size: 0.6rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-    }
-
-    @media (min-width: 961px) and (max-width: 1300px) {
-      .app-header {
-        grid-template-columns: minmax(0, 1fr) auto;
-        row-gap: 0.75rem;
-      }
-      #map-view-buttons {
-        grid-column: 2;
-        justify-self: end;
-        max-width: min(100%, 520px);
-        flex-wrap: wrap;
-        justify-content: flex-end;
-      }
-      #carrier-kpis {
-        grid-column: 1 / -1;
-        grid-row: 2;
-        justify-self: end;
-      }
-    }
-
-    .main-grid {
-      display: grid;
-      grid-template-columns: 360px 1fr;
-      flex: 1;
+      height: 100dvh;
       min-height: 0;
       overflow: hidden;
     }
-    @media (max-width: 960px) {
-      .app-shell { height: auto; min-height: 100vh; }
-      .app-header {
-        grid-template-columns: minmax(0, 1fr) auto;
-        row-gap: 0.75rem;
-      }
-      #map-view-buttons { grid-column: 2; justify-self: end; max-width: min(100%, 520px); flex-wrap: wrap; justify-content: flex-end; }
-      #carrier-kpis { grid-column: 1 / -1; grid-row: 2; justify-self: end; }
-      .main-grid {
-        display: flex;
-        flex-direction: column-reverse;
-        overflow: visible;
-      }
-      .map-pane { height: 58vh; min-height: 400px; }
-      .sidebar-pane { max-height: 65vh; }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.55rem 1rem;
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+      z-index: 35;
     }
 
-    @media (max-width: 600px) {
-      .app-header {
-        grid-template-columns: minmax(0, 1fr);
-        justify-items: center;
-      }
-      #app-brand { grid-column: 1; grid-row: 1; justify-self: stretch; }
-      #map-view-buttons { grid-column: 1; grid-row: 2; justify-self: center; max-width: 100%; flex-wrap: wrap; justify-content: center; }
-      .layer-menu-panel { left: 0; right: auto; }
-      #carrier-kpis { grid-column: 1; grid-row: 3; justify-self: center; }
+    #app-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.55rem;
+      background: var(--seafoam-soft);
+      border: 1px solid rgba(94, 234, 212, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--seafoam);
+      flex-shrink: 0;
+    }
+
+    #map-view-buttons {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      min-width: 0;
+      overflow: visible;
+    }
+
+    .nav-divider {
+      width: 1px;
+      height: 1.25rem;
+      background: var(--border-subtle);
+      margin: 0 0.25rem;
+      flex-shrink: 0;
+    }
+
+    /* Dropdown menus */
+    .layer-menu { position: relative; flex-shrink: 0; }
+    .layer-menu summary { list-style: none; cursor: pointer; user-select: none; }
+    .layer-menu summary::-webkit-details-marker { display: none; }
+    .layer-menu-panel {
+      position: absolute;
+      top: calc(100% + 0.4rem);
+      left: 0;
+      z-index: 45;
+      min-width: 12.5rem;
+      max-height: min(65vh, 22rem);
+      padding: 0.35rem;
+      overflow-y: auto;
+      border: 1px solid var(--border-strong);
+      border-radius: 0.65rem;
+      background: rgba(11, 20, 24, 0.98);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      display: none;
+    }
+    .layer-menu[open] .layer-menu-panel {
+      display: grid;
+      gap: 0.2rem;
+    }
+    .layer-menu-panel button { text-align: left; width: 100%; }
+    .legend-menu .layer-menu-panel {
+      top: auto;
+      right: 0;
+      bottom: calc(100% + 0.4rem);
+      left: auto;
+    }
+
+    /* Main Workspace Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 348px minmax(0, 1fr);
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
     }
 
     .sidebar-pane {
@@ -151,27 +184,22 @@
       flex-direction: column;
       min-height: 0;
       overflow: hidden;
+      z-index: 20;
+    }
+
+    .mobile-sheet-bar {
+      display: none;
     }
 
     .main-grid:not(.carriers-mode) #carrier-sidebar-content { display: none; }
 
+    /* Map Pane */
     .map-pane {
       position: relative;
-      background: radial-gradient(circle at 50% 42%, #0c2238 0%, #06101c 75%);
+      background: radial-gradient(circle at 50% 44%, #0d1b20 0%, #060b0e 78%);
       overflow: hidden;
       min-height: 0;
     }
-
-    .flight-plan-route {
-      fill: none;
-      stroke: #2dd4bf;
-      stroke-dasharray: 7 5;
-      stroke-linecap: round;
-      stroke-width: 2.5;
-      vector-effect: non-scaling-stroke;
-    }
-
-    #world-map.waypoint-placement { cursor: crosshair; }
 
     #world-map {
       width: 100%;
@@ -179,15 +207,19 @@
       display: block;
       cursor: grab;
       touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
     #world-map:active { cursor: grabbing; }
+    #world-map.waypoint-placement { cursor: crosshair; }
+
+    .map-layer { will-change: transform; }
 
     .country {
       fill: var(--land-fill);
       stroke: var(--land-stroke);
-      stroke-width: 0.55px;
+      stroke-width: 0.6px;
       vector-effect: non-scaling-stroke;
-      transition: fill 0.15s ease;
     }
 
     .graticule {
@@ -199,74 +231,67 @@
 
     .sphere-outline {
       fill: transparent;
-      stroke: #1f3c5d;
+      stroke: #1c3138;
       stroke-width: 1px;
       vector-effect: non-scaling-stroke;
     }
 
-    .carrier-marker { cursor: pointer; }
-    .airforce-marker { cursor: pointer; }
-    .airforce-marker circle {
-      stroke: #06101c;
-      stroke-width: 1.5px;
+    /* Flight Plan Route */
+    .flight-plan-route-glow {
+      fill: none;
+      stroke: rgba(94, 234, 212, 0.22);
+      stroke-linecap: round;
+      stroke-width: 6;
       vector-effect: non-scaling-stroke;
     }
-    .airforce-marker:hover circle {
-      filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.8));
-    }
-    .navyshore-marker { cursor: pointer; }
-    .navyshore-marker circle {
-      stroke: #06101c;
-      stroke-width: 1.5px;
+
+    .flight-plan-route {
+      fill: none;
+      stroke: var(--seafoam);
+      stroke-dasharray: 6 5;
+      stroke-linecap: round;
+      stroke-width: 2.25;
       vector-effect: non-scaling-stroke;
     }
-    .navyshore-marker:hover circle {
-      filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.8));
+
+    /* Markers */
+    .carrier-marker,
+    .airforce-marker,
+    .navyshore-marker,
+    .warbird-marker,
+    .glider-marker,
+    .curated-marker {
+      cursor: pointer;
     }
-    .warbird-marker { cursor: pointer; }
-    .warbird-marker circle {
-      stroke: #06101c;
-      stroke-width: 1.5px;
-      vector-effect: non-scaling-stroke;
-    }
-    .warbird-marker:hover circle {
-      filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.8));
-    }
-    .glider-marker { cursor: pointer; }
-    .glider-marker circle {
-      stroke: #06101c;
-      stroke-width: 1.5px;
-      vector-effect: non-scaling-stroke;
-    }
-    .glider-marker:hover circle {
-      filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.8));
-    }
-    .curated-marker { cursor: pointer; }
+
+    .airforce-marker circle,
+    .navyshore-marker circle,
+    .warbird-marker circle,
+    .glider-marker circle,
     .curated-marker circle {
-      stroke: #06101c;
+      stroke: var(--bg-ocean);
       stroke-width: 1.5px;
       vector-effect: non-scaling-stroke;
+      transition: r 0.1s ease;
     }
+
+    .airforce-marker:hover circle,
+    .navyshore-marker:hover circle,
+    .warbird-marker:hover circle,
+    .glider-marker:hover circle,
     .curated-marker:hover circle {
-      filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.8));
+      stroke: #edf4f6;
+      stroke-width: 2px;
     }
-    #carrier-legend.carriers-hidden,
-    #airforce-legend.airforce-hidden,
-    #navyshore-legend.navyshore-hidden,
-    #warbird-legend.warbird-hidden,
-    #glider-legend.glider-hidden,
-    #curated-legend.curated-hidden,
-    #helicopter-legend.helicopter-hidden,
-    #bush-legend.bush-hidden,
-    #ga-legend.ga-hidden,
-    #airliners-legend.airliners-hidden { display: none; }
+
     .carrier-marker .marker-shape {
-      transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
+      transition: opacity 0.12s ease, stroke-width 0.12s ease;
     }
 
     .carrier-marker:hover .marker-shape,
     .carrier-marker.selected .marker-shape {
-      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.75));
+      stroke: #ffffff;
+      stroke-width: 2px;
     }
 
     .carrier-marker.selected .pulse-ring {
@@ -284,142 +309,535 @@
       100% { transform: scale(3.1); opacity: 0; }
     }
 
-    .custom-scroll::-webkit-scrollbar { width: 6px; }
-    .custom-scroll::-webkit-scrollbar-track { background: #081523; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: #214062; border-radius: 3px; }
-    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #315b89; }
-
-    .filter-pill {
-      transition: all 0.14s ease;
-      border: 1px solid #1e3a59;
-      background: #0d1f33;
-      color: #94a3b8;
+    /* Legends */
+    #legend-dock {
+      position: absolute;
+      bottom: 0.75rem;
+      right: 0.75rem;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.45rem;
+      max-width: calc(100% - 1.5rem);
+      pointer-events: none;
     }
-    .filter-pill .rounded-full,
-    .row-card .rounded-full,
-    #warbird-legend .rounded-full,
-    #glider-legend .rounded-full,
-    #curated-legend .rounded-full {
-      border: 1px solid #06101c;
-      box-sizing: border-box;
+    #legend-dock > * { pointer-events: auto; }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.35rem;
+      padding: 0.375rem 0.5rem;
+      border-radius: 0.65rem;
+      background: rgba(9, 17, 21, 0.9);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 0.6875rem;
+      color: var(--text-secondary);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+    }
+
+    #carrier-legend.carriers-hidden,
+    #airforce-legend.airforce-hidden,
+    #navyshore-legend.navyshore-hidden,
+    #warbird-legend.warbird-hidden,
+    #glider-legend.glider-hidden,
+    #curated-legend.curated-hidden,
+    #helicopter-legend.helicopter-hidden,
+    #bush-legend.bush-hidden,
+    #ga-legend.ga-hidden,
+    #airliners-legend.airliners-hidden {
+      display: none !important;
+    }
+
+    #mobile-legend-toggle {
+      display: none;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.7rem;
+      border-radius: 0.6rem;
+      background: rgba(9, 17, 21, 0.94);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.7rem;
+      font-weight: 500;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+    }
+
+    /* Controls & Pills */
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.12s ease, background-color 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
     }
     .filter-pill:hover {
-      border-color: #3a6491;
-      color: #f1f5f9;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
     }
     .filter-pill.active {
-      background: rgba(94, 234, 212, 0.12);
-      border-color: var(--seafoam-color);
-      color: #ccfbf1;
+      background: var(--seafoam-soft);
+      border-color: var(--seafoam-border);
+      color: var(--seafoam-bright);
+    }
+    .filter-pill.pill-surface {
+      border-color: var(--border-subtle);
+      background: var(--bg-surface);
+    }
+    .filter-pill.pill-surface:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+    .filter-pill.pill-surface.active {
+      background: var(--seafoam-soft);
+      border-color: var(--seafoam-border);
+      color: var(--seafoam-bright);
     }
     .filter-pill.active-uk {
-      background: rgba(251, 191, 36, 0.18);
-      border-color: #fbbf24;
-      color: #fde68a;
-    }
-    .filter-pill.active-amphib {
-      background: rgba(52, 211, 153, 0.18);
-      border-color: #34d399;
-      color: #a7f3d0;
-    }
-    .filter-pill.legend-filter-active {
-      background: rgba(148, 163, 184, 0.08);
-      border-color: rgba(148, 163, 184, 0.55);
-      color: #e2e8f0;
-    }
-    .filter-pill.legend-filter-active-uk {
-      background: rgba(251, 191, 36, 0.08);
+      background: rgba(251, 191, 36, 0.14);
       border-color: rgba(251, 191, 36, 0.55);
       color: #fde68a;
     }
-    .filter-pill.legend-filter-active-amphib {
-      background: rgba(52, 211, 153, 0.08);
+    .filter-pill.active-amphib {
+      background: rgba(52, 211, 153, 0.14);
       border-color: rgba(52, 211, 153, 0.55);
       color: #a7f3d0;
     }
 
+    /* Legend chip on/off clarity */
+    .legend-bar .filter-pill {
+      border: 1px solid var(--border-subtle);
+      background: rgba(16, 27, 32, 0.85);
+      color: var(--text-primary);
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.45rem;
+    }
+    .legend-bar .filter-pill[aria-pressed="false"] {
+      opacity: 0.48;
+      color: var(--text-muted);
+      background: transparent;
+      border-color: transparent;
+    }
+    .legend-bar .filter-pill[aria-pressed="false"]:hover {
+      opacity: 0.9;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+    .legend-bar .filter-pill.active {
+      background: var(--seafoam-soft);
+      border-color: rgba(94, 234, 212, 0.35);
+      color: var(--text-primary);
+    }
+    .legend-bar .filter-pill.legend-filter-active {
+      opacity: 1;
+      background: rgba(148, 163, 184, 0.12);
+      border-color: rgba(148, 163, 184, 0.55);
+      color: var(--text-primary);
+    }
+    .legend-bar .filter-pill.legend-filter-active-uk {
+      opacity: 1;
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+    .legend-bar .filter-pill.legend-filter-active-amphib {
+      opacity: 1;
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #a7f3d0;
+    }
+    #carrier-legend .filter-pill[aria-pressed="false"] {
+      opacity: 0.82;
+      color: var(--text-secondary);
+    }
+    .legend-bar .filter-pill[aria-pressed="mixed"] {
+      opacity: 0.88;
+      border-color: rgba(94, 234, 212, 0.3);
+      background: rgba(94, 234, 212, 0.06);
+      color: var(--text-primary);
+    }
+
+    .dot-swatch {
+      border: 1px solid rgba(6, 11, 14, 0.9);
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+
+    /* Flight Plan top button */
+    #flight-plan-toggle {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+    #flight-plan-toggle:hover {
+      border-color: var(--seafoam-border);
+      color: var(--seafoam-bright);
+    }
+    #flight-plan-toggle.active {
+      background: var(--seafoam);
+      border-color: var(--seafoam);
+      color: #06211e;
+      font-weight: 600;
+    }
+
+    /* Map overlay buttons */
     .theater-btn {
-      background: rgba(11, 25, 41, 0.86);
-      border: 1px solid #213e5e;
-      color: #cbd5e1;
+      background: rgba(9, 17, 21, 0.88);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
       backdrop-filter: blur(8px);
-      transition: all 0.14s ease;
+      -webkit-backdrop-filter: blur(8px);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
     }
     .theater-btn:hover {
-      border-color: var(--seafoam-color);
-      color: #ffffff;
-      background: rgba(19, 44, 71, 0.94);
+      border-color: var(--seafoam-border);
+      color: var(--text-primary);
+      background: rgba(18, 33, 39, 0.96);
     }
 
+    /* Form Controls */
+    .ui-input, .ui-select {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 0.55rem;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+    .ui-input::placeholder { color: var(--text-muted); }
+    .ui-input:focus, .ui-select:focus {
+      outline: none;
+      border-color: var(--seafoam);
+      box-shadow: 0 0 0 2px rgba(94, 234, 212, 0.14);
+    }
+
+    /* Buttons */
+    .btn-subtle {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+    }
+    .btn-subtle:hover:not(:disabled) {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+    }
+    .btn-subtle:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-seafoam {
+      background: var(--seafoam-soft);
+      border: 1px solid var(--seafoam-border);
+      color: var(--seafoam-bright);
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .btn-seafoam:hover:not(:disabled) {
+      background: rgba(94, 234, 212, 0.2);
+      border-color: var(--seafoam);
+    }
+    .btn-seafoam:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-seafoam-solid {
+      background: var(--seafoam);
+      border: 1px solid var(--seafoam);
+      color: #05201d;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.12s ease, opacity 0.12s ease;
+    }
+    .btn-seafoam-solid:hover:not(:disabled) { background: var(--seafoam-bright); }
+    .btn-seafoam-solid:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* List Cards */
     .row-card {
-      background: #0e2035;
-      border: 1px solid #1a334e;
-      transition: all 0.12s ease;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      transition: background-color 0.12s ease, border-color 0.12s ease;
     }
     .row-card:hover {
-      border-color: #345f8c;
-      background: #132a44;
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
     }
     .row-card.selected {
-      border-color: var(--seafoam-color);
+      border-color: var(--seafoam-border);
       background: rgba(94, 234, 212, 0.08);
-      box-shadow: inset 3px 0 0 var(--seafoam-color);
+      box-shadow: inset 2px 0 0 var(--seafoam);
     }
 
+    .code-badge {
+      background: rgba(6, 11, 14, 0.72);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+    .code-badge:hover {
+      border-color: var(--seafoam-border);
+      background: rgba(94, 234, 212, 0.08);
+    }
+
+    /* Flight plan timeline dot */
+    .route-slot {
+      position: relative;
+      padding-left: 1.25rem;
+    }
+    .route-slot::before {
+      content: "";
+      position: absolute;
+      left: 0.25rem;
+      top: 0.55rem;
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 9999px;
+      background: var(--slot-color, var(--seafoam));
+      box-shadow: 0 0 0 3px rgba(6, 11, 14, 0.85);
+    }
+    .route-timeline {
+      position: relative;
+    }
+    .route-timeline::before {
+      content: "";
+      position: absolute;
+      left: 0.47rem;
+      top: 1.1rem;
+      bottom: 1.1rem;
+      width: 1px;
+      background: var(--border-strong);
+    }
+
+    /* Search field */
+    .search-wrap { position: relative; }
+    .search-wrap svg.search-icon {
+      position: absolute;
+      left: 0.6rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0.9rem;
+      height: 0.9rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-clear {
+      position: absolute;
+      right: 0.35rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1.4rem;
+      height: 1.4rem;
+      border-radius: 0.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .search-clear:hover { color: var(--text-primary); background: var(--bg-elevated); }
+    .search-clear.hidden { display: none; }
+
+    /* Custom Scrollbars */
+    .custom-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: #21373f transparent;
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #21373f; border-radius: 3px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #31515d; }
+
+    /* Detail Card */
+    #detail-card {
+      background: rgba(11, 20, 24, 0.96);
+      border: 1px solid var(--border-strong);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.58);
+    }
+
+    /* Tooltip */
     #tooltip {
       position: fixed;
       pointer-events: none;
       z-index: 50;
       opacity: 0;
       transform: translate(-50%, -115%);
-      transition: opacity 0.12s ease;
-      background: rgba(9, 20, 34, 0.96);
-      border: 1px solid #2c527a;
-      backdrop-filter: blur(8px);
+      transition: opacity 0.1s ease;
+      background: rgba(9, 17, 21, 0.96);
+      border: 1px solid var(--border-strong);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
     }
 
+    /* Toast */
     #toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 1.25rem;
       left: 50%;
-      transform: translateX(-50%) translateY(20px);
+      transform: translateX(-50%) translateY(16px);
       opacity: 0;
       pointer-events: none;
-      transition: all 0.2s ease;
+      transition: opacity 0.16s ease, transform 0.16s ease;
       z-index: 60;
+      background: var(--seafoam);
+      color: #05201d;
     }
     #toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+    }
+
+    /* Map placement banner */
+    #map-placement-banner {
+      background: rgba(9, 17, 21, 0.94);
+      border: 1px solid var(--seafoam-border);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Tablet & Mobile Responsive Shell */
+    @media (max-width: 960px) {
+      .app-header {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+      }
+      #map-view-buttons {
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 0.15rem;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      #map-view-buttons::-webkit-scrollbar { display: none; }
+      #map-view-buttons .layer-menu-panel {
+        position: fixed;
+        top: 5.5rem;
+        left: 0.75rem;
+        right: auto;
+      }
+
+      .main-grid {
+        display: flex;
+        flex-direction: column-reverse;
+      }
+      .map-pane {
+        flex: 1 1 auto;
+        min-height: 220px;
+      }
+      .sidebar-pane {
+        flex: 0 0 44%;
+        max-height: 52%;
+        border-right: none;
+        border-top: 1px solid var(--border-strong);
+        transition: flex-basis 0.2s ease, max-height 0.2s ease;
+      }
+      .sidebar-pane.sheet-collapsed {
+        flex: 0 0 auto;
+        max-height: none;
+      }
+      .sidebar-pane.sheet-collapsed > :not(.mobile-sheet-bar) {
+        display: none !important;
+      }
+      .mobile-sheet-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.45rem 0.75rem;
+        background: var(--bg-header);
+        border-bottom: 1px solid var(--border-subtle);
+        flex-shrink: 0;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .brand-subtitle { display: none; }
+      #mobile-legend-toggle { display: inline-flex; }
+      #legend-dock .legend-bar {
+        display: none;
+        max-height: 44vh;
+        overflow-y: auto;
+        justify-content: flex-start;
+        width: min(calc(100vw - 1.5rem), 320px);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: rgba(9, 17, 21, 0.97);
+      }
+      #legend-dock.mobile-open .legend-bar {
+        display: flex;
+      }
+      .legend-menu .layer-menu-panel {
+        position: static;
+        box-shadow: none;
+        min-width: 0;
+        width: 100%;
+        margin-top: 0.35rem;
+        max-height: 12rem;
+      }
+      .theater-btn, #detail-card {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+      .theater-bar-wrap {
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        max-width: 100%;
+        scrollbar-width: none;
+      }
+      .theater-bar-wrap::-webkit-scrollbar { display: none; }
+      #toast { bottom: 0.75rem; }
+    }
+
+    /* Clean subtle kpi strip inside Carriers sidebar */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.35rem;
+    }
+    .kpi-cell {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.5rem;
+      padding: 0.35rem 0.45rem;
+      text-align: center;
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
     <!-- Top Header -->
-    <header class="app-header px-4 py-2.5 bg-[#091625] border-b border-[#1d3654]">
-      <div id="app-brand" class="flex items-center gap-3 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-teal-300/15 border border-teal-200/40 flex items-center justify-center shrink-0">
-          <svg class="w-4 h-4 text-teal-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <header class="app-header">
+      <div id="app-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
             <path d="M2 16l20-4-20-4 4 4-4 4z" />
-            <circle cx="12" cy="12" r="9" stroke-opacity="0.3" />
+            <circle cx="12" cy="12" r="9" stroke-opacity="0.28" />
           </svg>
         </div>
-        <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold text-slate-100 tracking-tight truncate">squadronHub</h1>
-          <p class="text-[11px] text-slate-400 truncate">Global MSFS Flight Atlas</p>
+        <div class="min-w-0 leading-tight">
+          <h1 class="text-sm font-semibold text-[#edf4f6] tracking-tight truncate">squadronHub</h1>
+          <p class="brand-subtitle text-[10px] text-[#5e7781] truncate">Global MSFS Flight Atlas</p>
         </div>
       </div>
 
-      <div id="map-view-buttons" class="flex items-center gap-1.5" role="group" aria-label="Map controls">
+      <nav id="map-view-buttons" aria-label="Map layers and tools">
         <details id="military-menu" class="layer-menu">
-          <summary id="military-menu-summary" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Military <span aria-hidden="true">▾</span></summary>
+          <summary id="military-menu-summary" class="filter-pill pill-surface text-[11px] font-medium px-2.5 py-1.5 rounded-md">
+            Military <span class="text-[9px] opacity-75" aria-hidden="true">▾</span>
+          </summary>
           <div class="layer-menu-panel">
-            <button id="layer-navy-carriers" data-layer="navy-carriers" type="button" aria-pressed="true" class="filter-pill active text-[11px] font-medium px-2.5 py-1.5 rounded-md">Navy - Carriers</button>
-            <button id="layer-navy-shore" data-layer="navy-shore" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Navy - Shore</button>
-            <button id="layer-airforce" data-layer="airforce" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Air Force</button>
-            <button id="layer-warbirds" data-layer="warbirds" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Warbirds</button>
+            <button id="layer-navy-carriers" data-layer="navy-carriers" type="button" aria-pressed="true" class="filter-pill active text-[11px] font-medium px-2.5 py-1.5 rounded-md justify-start">Navy - Carriers</button>
+            <button id="layer-navy-shore" data-layer="navy-shore" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md justify-start">Navy - Shore</button>
+            <button id="layer-airforce" data-layer="airforce" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md justify-start">Air Force</button>
+            <button id="layer-warbirds" data-layer="warbirds" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md justify-start">Warbirds</button>
           </div>
         </details>
         <button id="layer-helicopters" data-layer="helicopters" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Helicopters</button>
@@ -427,412 +845,472 @@
         <button id="layer-glider" data-layer="glider" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Gliders</button>
         <button id="layer-ga" data-layer="ga" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">GA</button>
         <button id="layer-airliners" data-layer="airliners" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Airliners</button>
-        <button id="flight-plan-toggle" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Flight Plan</button>
-      </div>
-
-      <!-- KPI Counters -->
-      <div id="carrier-kpis" class="flex items-center gap-2 sm:gap-3 text-xs">
-        <div class="px-2.5 py-1 rounded-md bg-[#0f2238] border border-[#1d3a59] flex items-center gap-1.5">
-          <span class="text-slate-400">Visible</span>
-          <span id="kpi-visible" class="mono font-semibold text-white">98</span>
-        </div>
-        <div class="px-2.5 py-1 rounded-md bg-[#0f2238] border border-[#1d3a59] flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-          <span class="text-slate-400 hidden sm:inline">Static</span>
-          <span id="kpi-static" class="mono font-semibold text-sky-300">56</span>
-        </div>
-        <div class="px-2.5 py-1 rounded-md bg-[#0f2238] border border-[#1d3a59] flex items-center gap-1.5">
-          <span class="w-2 h-2 rotate-45 border border-amber-300 inline-block"></span>
-          <span class="text-slate-400 hidden sm:inline">Moving</span>
-          <span id="kpi-moving" class="mono font-semibold text-amber-200">42</span>
-        </div>
-        <div class="px-2.5 py-1 rounded-md bg-[#0f2238] border border-[#1d3a59] flex items-center gap-1.5">
-          <span class="text-slate-400 hidden sm:inline">Escorts</span>
-          <span id="kpi-escorts" class="mono font-semibold text-emerald-300">6</span>
-        </div>
-      </div>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <button id="flight-plan-toggle" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="5" cy="18" r="2.5"></circle>
+            <circle cx="19" cy="6" r="2.5"></circle>
+            <path d="M7.2 16.4l9.6-8.8"></path>
+          </svg>
+          Flight Plan
+        </button>
+      </nav>
     </header>
 
     <!-- Main Layout -->
-    <div class="main-grid">
-      <!-- Left Sidebar -->
-      <aside class="sidebar-pane">
+    <div class="main-grid carriers-mode">
+      <!-- Left Sidebar (Bottom Sheet on Mobile) -->
+      <aside id="sidebar-pane" class="sidebar-pane">
+        <!-- Mobile Sheet Toggle Header -->
+        <div class="mobile-sheet-bar">
+          <button id="mobile-sheet-toggle" type="button" aria-expanded="true" class="flex items-center gap-2 text-xs font-medium text-[#edf4f6] min-w-0 flex-1 text-left">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#5eead4] shrink-0"></span>
+            <span id="mobile-sheet-label" class="truncate">Navy - Carriers</span>
+          </button>
+          <button id="mobile-sheet-action" type="button" class="text-[11px] font-medium text-[#5eead4] px-2 py-0.5 rounded bg-[#5eead4]/10 border border-[#5eead4]/30 shrink-0">
+            Hide
+          </button>
+        </div>
+
+        <!-- Carriers Sidebar -->
         <div id="carrier-sidebar-content" class="flex flex-col min-h-0 flex-1">
-        <!-- Filters -->
-        <div class="p-3 border-b border-[#1a334e] space-y-2.5 shrink-0">
-          <!-- Search -->
-          <div class="relative">
-            <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="11" cy="11" r="7"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input
-              id="search-input"
-              type="text"
-              placeholder="Search ICAO, ship, location, region..."
-              class="w-full pl-8 pr-8 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400"
-            />
-            <button id="clear-search" type="button" title="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs px-1">&times;</button>
-          </div>
-
-          <!-- Section Pills -->
-          <div class="flex flex-wrap gap-1.5" id="section-filters">
-            <button type="button" data-section="ALL" class="filter-pill active text-[11px] font-medium px-2.5 py-1 rounded-md">All</button>
-            <button type="button" data-section="SUPER CARRIERS" class="filter-pill text-[11px] font-medium px-2.5 py-1 rounded-md flex items-center gap-1">
-              <span class="w-2 h-2 rounded-full bg-[#38bdf8]"></span>Super
-            </button>
-            <button type="button" data-section="UK CARRIERS" class="filter-pill text-[11px] font-medium px-2.5 py-1 rounded-md flex items-center gap-1">
-              <span class="w-2 h-2 rounded-full bg-[#fbbf24]"></span>UK
-            </button>
-            <button type="button" data-section="AMPHIBIOUS" class="filter-pill text-[11px] font-medium px-2.5 py-1 rounded-md flex items-center gap-1">
-              <span class="w-2 h-2 rounded-full bg-[#34d399]"></span>Amphib
-            </button>
-          </div>
-
-          <!-- Type + Vessel -->
-          <div class="grid grid-cols-2 gap-2">
-            <select id="type-select" class="bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-sky-400">
-              <option value="ALL">All Types</option>
-              <option value="Static">Static (ICAO)</option>
-              <option value="Moving">Moving (POI)</option>
-            </select>
-            <select id="ship-select" class="bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-sky-400">
-              <option value="ALL">All 8 Vessels</option>
-            </select>
-          </div>
-
-          <!-- Tabs -->
-          <div class="flex rounded-lg bg-[#081523] p-0.5 border border-[#1a334e]">
-            <button type="button" id="tab-locations" class="flex-1 text-xs font-medium py-1.5 rounded-md bg-[#163352] text-white transition">
-              Locations (<span id="tab-loc-count">98</span>)
-            </button>
-            <button type="button" id="tab-escorts" class="flex-1 text-xs font-medium py-1.5 rounded-md text-slate-400 hover:text-slate-200 transition">
-              Global Escorts (6)
-            </button>
-          </div>
-        </div>
-
-        <!-- Scrollable List Container -->
-        <div id="locations-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-1.5"></div>
-        <div id="escorts-list" class="hidden flex-1 overflow-y-auto custom-scroll p-2.5 space-y-2"></div>
-        </div>
-
-        <div id="airforce-sidebar" class="hidden flex flex-1 min-h-0 flex-col">
-          <div class="p-3 border-b border-[#1a334e] space-y-2 shrink-0">
-            <div class="flex items-center justify-between gap-2">
-              <h2 id="airforce-title" class="text-xs font-semibold text-slate-100">Air Force bases</h2>
-              <span id="airforce-count" class="mono text-[10px] text-slate-400">EU / worldwide</span>
+          <div class="p-3 border-b border-[#1b2c33] space-y-2.5 shrink-0">
+            <!-- Compact Carrier KPIs -->
+            <div id="carrier-kpis" class="kpi-grid">
+              <div class="kpi-cell">
+                <div class="text-[10px] text-[#5e7781] leading-none">Visible</div>
+                <div id="kpi-visible" class="mono text-xs font-semibold text-[#edf4f6] mt-1">98</div>
+              </div>
+              <div class="kpi-cell">
+                <div class="text-[10px] text-[#5e7781] leading-none">Static</div>
+                <div id="kpi-static" class="mono text-xs font-semibold text-sky-300 mt-1">56</div>
+              </div>
+              <div class="kpi-cell">
+                <div class="text-[10px] text-[#5e7781] leading-none">Moving</div>
+                <div id="kpi-moving" class="mono text-xs font-semibold text-amber-200 mt-1">42</div>
+              </div>
+              <div class="kpi-cell">
+                <div class="text-[10px] text-[#5e7781] leading-none">Escorts</div>
+                <div id="kpi-escorts" class="mono text-xs font-semibold text-[#5eead4] mt-1">6</div>
+              </div>
             </div>
-            <input
-              id="airforce-search"
-              type="search"
-              placeholder="Search base, ICAO, or location..."
-              aria-label="Search Air Force bases"
-              class="w-full px-2.5 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400"
-            />
+
+            <!-- Search -->
+            <div class="search-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                id="search-input"
+                type="text"
+                placeholder="Search ICAO, ship, region..."
+                aria-label="Search carriers"
+                class="ui-input w-full pl-8 pr-8 py-1.5 text-xs"
+              />
+              <button id="clear-search" type="button" title="Clear search" aria-label="Clear search" class="search-clear hidden">&times;</button>
+            </div>
+
+            <!-- Section Pills -->
+            <div class="flex flex-wrap gap-1.5" id="section-filters">
+              <button type="button" data-section="ALL" class="filter-pill pill-surface active text-[11px] font-medium px-2.5 py-1 rounded-md">All</button>
+              <button type="button" data-section="SUPER CARRIERS" class="filter-pill pill-surface text-[11px] font-medium px-2.5 py-1 rounded-md">
+                <span class="w-2 h-2 rounded-full bg-[#38bdf8]"></span>Super
+              </button>
+              <button type="button" data-section="UK CARRIERS" class="filter-pill pill-surface text-[11px] font-medium px-2.5 py-1 rounded-md">
+                <span class="w-2 h-2 rounded-full bg-[#fbbf24]"></span>UK
+              </button>
+              <button type="button" data-section="AMPHIBIOUS" class="filter-pill pill-surface text-[11px] font-medium px-2.5 py-1 rounded-md">
+                <span class="w-2 h-2 rounded-full bg-[#34d399]"></span>Amphib
+              </button>
+            </div>
+
+            <!-- Type + Vessel -->
+            <div class="grid grid-cols-2 gap-1.5">
+              <select id="type-select" aria-label="Deployment type" class="ui-select text-xs px-2 py-1.5">
+                <option value="ALL">All Types</option>
+                <option value="Static">Static (ICAO)</option>
+                <option value="Moving">Moving (POI)</option>
+              </select>
+              <select id="ship-select" aria-label="Filter by vessel" class="ui-select text-xs px-2 py-1.5">
+                <option value="ALL">All 8 Vessels</option>
+              </select>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex rounded-lg bg-[#060b0e] p-0.5 border border-[#1b2c33]">
+              <button type="button" id="tab-locations" class="flex-1 text-[11px] font-medium py-1.5 rounded-md bg-[#15242b] text-[#edf4f6] transition-colors">
+                Locations (<span id="tab-loc-count">98</span>)
+              </button>
+              <button type="button" id="tab-escorts" class="flex-1 text-[11px] font-medium py-1.5 rounded-md text-[#5e7781] hover:text-[#edf4f6] transition-colors">
+                Escorts (6)
+              </button>
+            </div>
+          </div>
+
+          <div id="locations-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-1.5"></div>
+          <div id="escorts-list" class="hidden flex-1 overflow-y-auto custom-scroll p-2.5 space-y-2"></div>
+        </div>
+
+        <!-- Air Force Sidebar -->
+        <div id="airforce-sidebar" class="hidden flex flex-1 min-h-0 flex-col">
+          <div class="p-3 border-b border-[#1b2c33] space-y-2 shrink-0">
+            <div class="flex items-center justify-between gap-2">
+              <h2 id="airforce-title" class="text-xs font-semibold text-[#edf4f6]">Air Force bases</h2>
+              <span id="airforce-count" class="mono text-[10px] text-[#5eead4] bg-[#5eead4]/10 px-1.5 py-0.5 rounded">EU / worldwide</span>
+            </div>
+            <div class="search-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input id="airforce-search" type="text" placeholder="Search base, ICAO, or location..." aria-label="Search Air Force bases" class="ui-input w-full pl-8 pr-8 py-1.5 text-xs" />
+              <button type="button" data-clear-for="airforce-search" title="Clear search" aria-label="Clear search" class="search-clear hidden">&times;</button>
+            </div>
           </div>
           <div id="airforce-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-1.5"></div>
         </div>
 
+        <!-- Navy Shore Sidebar -->
         <div id="navyshore-sidebar" class="hidden flex flex-1 min-h-0 flex-col">
-          <div class="p-3 border-b border-[#1a334e] space-y-2 shrink-0">
+          <div class="p-3 border-b border-[#1b2c33] space-y-2 shrink-0">
             <div class="flex items-center justify-between gap-2">
-              <h2 id="navyshore-title" class="text-xs font-semibold text-slate-100">Navy shore airfields</h2>
-              <span id="navyshore-count" class="mono text-[10px] text-slate-400">EU / worldwide</span>
+              <h2 id="navyshore-title" class="text-xs font-semibold text-[#edf4f6]">Navy shore airfields</h2>
+              <span id="navyshore-count" class="mono text-[10px] text-[#5eead4] bg-[#5eead4]/10 px-1.5 py-0.5 rounded">EU / worldwide</span>
             </div>
-            <input
-              id="navyshore-search"
-              type="search"
-              placeholder="Search airfield, ICAO, or location..."
-              aria-label="Search Navy shore airfields"
-              class="w-full px-2.5 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400"
-            />
+            <div class="search-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input id="navyshore-search" type="text" placeholder="Search airfield, ICAO, or location..." aria-label="Search Navy shore airfields" class="ui-input w-full pl-8 pr-8 py-1.5 text-xs" />
+              <button type="button" data-clear-for="navyshore-search" title="Clear search" aria-label="Clear search" class="search-clear hidden">&times;</button>
+            </div>
           </div>
           <div id="navyshore-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-1.5"></div>
         </div>
 
+        <!-- Warbirds Sidebar -->
         <div id="warbirds-sidebar" class="hidden flex flex-1 min-h-0 flex-col">
-          <div class="p-3 border-b border-[#1a334e] space-y-2 shrink-0">
+          <div class="p-3 border-b border-[#1b2c33] space-y-2 shrink-0">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="text-xs font-semibold text-slate-100">Warbird heritage sites</h2>
-              <span id="warbirds-count" class="mono text-[10px] text-slate-400">29</span>
+              <h2 class="text-xs font-semibold text-[#edf4f6]">Warbird heritage sites</h2>
+              <span id="warbirds-count" class="mono text-[10px] text-[#5eead4] bg-[#5eead4]/10 px-1.5 py-0.5 rounded">29</span>
             </div>
-            <input
-              id="warbirds-search"
-              type="search"
-              placeholder="Search site, ICAO, or location..."
-              aria-label="Search warbird heritage sites"
-              class="w-full px-2.5 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400"
-            />
+            <div class="search-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input id="warbirds-search" type="text" placeholder="Search site, ICAO, or location..." aria-label="Search warbird heritage sites" class="ui-input w-full pl-8 pr-8 py-1.5 text-xs" />
+              <button type="button" data-clear-for="warbirds-search" title="Clear search" aria-label="Clear search" class="search-clear hidden">&times;</button>
+            </div>
           </div>
           <div id="warbirds-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-1.5"></div>
         </div>
 
+        <!-- Gliders Sidebar -->
         <div id="glider-sidebar" class="hidden flex flex-1 min-h-0 flex-col">
-          <div class="p-3 border-b border-[#1a334e] space-y-2 shrink-0">
+          <div class="p-3 border-b border-[#1b2c33] space-y-2 shrink-0">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="text-xs font-semibold text-slate-100">Glider-friendly airfields</h2>
-              <span id="glider-count" class="mono text-[10px] text-slate-400">100</span>
+              <h2 class="text-xs font-semibold text-[#edf4f6]">Glider-friendly airfields</h2>
+              <span id="glider-count" class="mono text-[10px] text-[#5eead4] bg-[#5eead4]/10 px-1.5 py-0.5 rounded">100</span>
             </div>
-            <p class="text-[10px] text-amber-200/80">Top 100 community picks, grouped by general soaring style.</p>
-            <input
-              id="glider-search"
-              type="search"
-              placeholder="Search airfield, code, or region..."
-              aria-label="Search glider-friendly airfields"
-              class="w-full px-2.5 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400"
-            />
+            <p class="text-[10px] text-[#93acb5] leading-relaxed">Top 100 community picks, grouped by general soaring style.</p>
+            <div class="search-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input id="glider-search" type="text" placeholder="Search airfield, code, or region..." aria-label="Search glider-friendly airfields" class="ui-input w-full pl-8 pr-8 py-1.5 text-xs" />
+              <button type="button" data-clear-for="glider-search" title="Clear search" aria-label="Clear search" class="search-clear hidden">&times;</button>
+            </div>
           </div>
           <div id="glider-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-1.5"></div>
         </div>
 
+        <!-- Curated Sidebar (Helicopters, Bush, GA, Airliners) -->
         <div id="curated-sidebar" class="hidden flex flex-1 min-h-0 flex-col">
-          <div class="p-3 border-b border-[#1a334e] space-y-2 shrink-0">
+          <div class="p-3 border-b border-[#1b2c33] space-y-2 shrink-0">
             <div class="flex items-center justify-between gap-2">
-              <h2 id="curated-title" class="text-xs font-semibold text-slate-100"></h2>
-              <span id="curated-count" class="mono text-[10px] text-slate-400"></span>
+              <h2 id="curated-title" class="text-xs font-semibold text-[#edf4f6]"></h2>
+              <span id="curated-count" class="mono text-[10px] text-[#5eead4] bg-[#5eead4]/10 px-1.5 py-0.5 rounded"></span>
             </div>
-            <p id="curated-note" class="text-[10px] text-amber-200/80"></p>
-            <input
-              id="curated-search"
-              type="search"
-              placeholder="Search airfield, code, or location..."
-              aria-label="Search airfields"
-              class="w-full px-2.5 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400"
-            />
+            <p id="curated-note" class="text-[10px] text-[#93acb5] leading-relaxed"></p>
+            <div class="search-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input id="curated-search" type="text" placeholder="Search airfield, code, or location..." aria-label="Search airfields" class="ui-input w-full pl-8 pr-8 py-1.5 text-xs" />
+              <button type="button" data-clear-for="curated-search" title="Clear search" aria-label="Clear search" class="search-clear hidden">&times;</button>
+            </div>
           </div>
           <div id="curated-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-1.5"></div>
         </div>
 
+        <!-- Flight Plan Sidebar -->
         <div id="flight-plan-sidebar" class="hidden flex flex-1 min-h-0 flex-col">
-          <div class="p-3 border-b border-[#1a334e] shrink-0">
-            <div class="flex items-center justify-between gap-2">
-              <h2 class="text-xs font-semibold text-slate-100">Flight plan</h2>
-              <button id="flight-plan-clear" type="button" class="text-[10px] text-slate-400 hover:text-white">Clear route</button>
+          <div class="p-3 border-b border-[#1b2c33] flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2">
+              <h2 class="text-xs font-semibold text-[#edf4f6]">Flight plan</h2>
+              <span id="flight-plan-distance" class="hidden mono text-[10px] text-[#5eead4] bg-[#5eead4]/10 px-1.5 py-0.5 rounded">0 NM</span>
             </div>
+            <button id="flight-plan-clear" type="button" class="text-[10px] text-[#93acb5] hover:text-[#edf4f6] cursor-pointer transition-colors">Clear route</button>
           </div>
           <div class="flex-1 min-h-0 overflow-y-auto custom-scroll p-3 space-y-3">
-            <div class="rounded-lg border border-[#1a334e] bg-[#0e2035] p-2.5 space-y-2">
-              <h3 class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Route</h3>
-              <div>
-                <h4 class="text-[10px] font-medium text-slate-400 mb-1">From</h4>
-                <div id="flight-plan-departure" class="text-xs text-slate-300">Not set</div>
-              </div>
-              <div>
-                <h4 class="text-[10px] font-medium text-slate-400 mb-1">Waypoints</h4>
-                <ol id="flight-plan-waypoints" class="space-y-1.5"></ol>
-                <p id="flight-plan-empty-waypoints" class="text-[11px] text-slate-500">Direct route (no stops yet).</p>
-              </div>
-              <div>
-                <h4 class="text-[10px] font-medium text-slate-400 mb-1">To</h4>
-                <div id="flight-plan-arrival" class="text-xs text-slate-300">Not set</div>
+            <!-- Route Timeline Card -->
+            <div class="rounded-lg border border-[#1b2c33] bg-[#101a1f] p-2.5 space-y-2">
+              <h3 class="text-[10px] font-semibold uppercase tracking-wider text-[#5e7781]">Route</h3>
+              <div class="route-timeline space-y-2.5">
+                <div class="route-slot" style="--slot-color:#4ade80">
+                  <div class="text-[10px] font-medium text-[#5e7781] mb-0.5">From</div>
+                  <div id="flight-plan-departure" class="text-xs text-[#93acb5]">Not set</div>
+                </div>
+                <div class="route-slot" style="--slot-color:#fbbf24">
+                  <div class="text-[10px] font-medium text-[#5e7781] mb-0.5">Waypoints</div>
+                  <ol id="flight-plan-waypoints" class="space-y-1.5"></ol>
+                  <p id="flight-plan-empty-waypoints" class="text-[11px] text-[#5e7781]">Direct route (no stops yet).</p>
+                </div>
+                <div class="route-slot" style="--slot-color:#fb7185">
+                  <div class="text-[10px] font-medium text-[#5e7781] mb-0.5">To</div>
+                  <div id="flight-plan-arrival" class="text-xs text-[#93acb5]">Not set</div>
+                </div>
               </div>
             </div>
-            <div id="flight-plan-map-selection" class="hidden rounded-lg border border-sky-300/30 bg-sky-400/5 p-2.5 space-y-2">
+
+            <!-- Selected Map Point Actions -->
+            <div id="flight-plan-map-selection" class="hidden rounded-lg border border-[#5eead4]/35 bg-[#5eead4]/5 p-2.5 space-y-2">
               <div>
-                <p class="text-[10px] font-semibold uppercase tracking-wide text-sky-200">Selected point</p>
-                <p id="flight-plan-map-point-label" class="text-[11px] text-slate-100 truncate"></p>
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-[#5eead4]">Selected point</p>
+                <p id="flight-plan-map-point-label" class="text-[11px] text-[#edf4f6] truncate mt-0.5"></p>
               </div>
               <div class="grid grid-cols-2 gap-1.5">
-                <button id="flight-plan-point-departure" type="button" class="rounded-lg bg-[#17304a] border border-[#294866] px-2 py-1.5 text-[11px] font-medium text-slate-100 hover:bg-[#203e5d]">Set departure</button>
-                <button id="flight-plan-point-arrival" type="button" class="rounded-lg bg-[#17304a] border border-[#294866] px-2 py-1.5 text-[11px] font-medium text-slate-100 hover:bg-[#203e5d]">Set arrival</button>
+                <button id="flight-plan-point-departure" type="button" class="btn-subtle rounded-md px-2 py-1.5 text-[11px] font-medium">Set departure</button>
+                <button id="flight-plan-point-arrival" type="button" class="btn-subtle rounded-md px-2 py-1.5 text-[11px] font-medium">Set arrival</button>
               </div>
-              <button id="flight-plan-point-append" type="button" class="w-full rounded-lg bg-teal-400/15 border border-teal-300/40 px-2 py-1.5 text-[11px] font-medium text-teal-100 hover:bg-teal-400/25">Add as waypoint</button>
-              <label for="flight-plan-map-anchor" class="block text-[10px] font-medium text-slate-300">Insert relative to waypoint</label>
-              <select id="flight-plan-map-anchor" disabled class="w-full min-w-0 px-2 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-[11px] text-slate-100 focus:outline-none focus:border-sky-400"></select>
+              <button id="flight-plan-point-append" type="button" class="btn-seafoam w-full rounded-md px-2 py-1.5 text-[11px] font-medium">Add as waypoint</button>
+              <label for="flight-plan-map-anchor" class="block text-[10px] font-medium text-[#93acb5]">Insert relative to waypoint</label>
+              <select id="flight-plan-map-anchor" disabled class="ui-select w-full min-w-0 px-2 py-1.5 text-[11px]"></select>
               <div class="grid grid-cols-2 gap-1.5">
-                <button id="flight-plan-insert-before" type="button" disabled class="rounded-lg bg-[#17304a] border border-[#294866] px-2 py-1.5 text-[11px] font-medium text-slate-100 hover:bg-[#203e5d] disabled:opacity-40">Waypoint before</button>
-                <button id="flight-plan-insert-after" type="button" disabled class="rounded-lg bg-[#17304a] border border-[#294866] px-2 py-1.5 text-[11px] font-medium text-slate-100 hover:bg-[#203e5d] disabled:opacity-40">Waypoint after</button>
+                <button id="flight-plan-insert-before" type="button" disabled class="btn-subtle rounded-md px-2 py-1.5 text-[11px] font-medium">Before</button>
+                <button id="flight-plan-insert-after" type="button" disabled class="btn-subtle rounded-md px-2 py-1.5 text-[11px] font-medium">After</button>
               </div>
-              <button id="flight-plan-cancel-map-selection" type="button" class="w-full text-[10px] text-slate-400 hover:text-white">Cancel selection</button>
+              <button id="flight-plan-cancel-map-selection" type="button" class="w-full text-[10px] text-[#93acb5] hover:text-[#edf4f6] cursor-pointer">Cancel selection</button>
             </div>
-            <div class="rounded-lg border border-[#1a334e] bg-[#0e2035] p-2.5 space-y-2">
-              <h3 class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Add waypoint</h3>
-              <input id="flight-plan-waypoint-search" class="flight-plan-airfield-search w-full px-2.5 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400" type="search" list="flight-plan-airfield-options" autocomplete="off" placeholder="Search airport or code..." aria-label="Search waypoint airport" />
-              <button id="flight-plan-add-waypoint" type="button" class="w-full rounded-lg bg-teal-400/15 border border-teal-300/40 px-2.5 py-1.5 text-xs font-semibold text-teal-100 hover:bg-teal-400/25">Add waypoint</button>
-              <button id="flight-plan-place-waypoint" type="button" aria-pressed="false" class="w-full rounded-lg bg-[#17304a] border border-[#294866] px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-[#203e5d]">Choose point on map</button>
-              <p id="flight-plan-map-help" class="hidden text-[10px] text-teal-200">Click a map location or any layer marker, then choose its place in the route.</p>
-            </div>
-            <div class="rounded-lg border border-[#1a334e] bg-[#0e2035] p-2.5 space-y-2">
-              <h3 class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Flight plan airports</h3>
-              <label for="flight-plan-departure-search" class="block text-[10px] font-medium text-slate-300">From</label>
-              <div class="flex gap-1.5">
-                <input id="flight-plan-departure-search" class="flight-plan-airfield-search min-w-0 flex-1 px-2.5 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400" type="search" list="flight-plan-airfield-options" autocomplete="off" placeholder="Search airport or code..." aria-label="Search departure airport" />
-                <button id="flight-plan-set-departure" type="button" class="rounded-lg bg-[#17304a] border border-[#294866] px-2.5 text-[11px] font-semibold text-slate-100 hover:bg-[#203e5d]">Set</button>
+
+            <!-- Add Waypoint -->
+            <div class="rounded-lg border border-[#1b2c33] bg-[#101a1f] p-2.5 space-y-2">
+              <h3 class="text-[10px] font-semibold uppercase tracking-wider text-[#5e7781]">Add waypoint</h3>
+              <input id="flight-plan-waypoint-search" class="flight-plan-airfield-search ui-input w-full px-2.5 py-1.5 text-xs" type="search" list="flight-plan-airfield-options" autocomplete="off" placeholder="Search airport or code..." aria-label="Search waypoint airport" />
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="flight-plan-add-waypoint" type="button" class="btn-seafoam rounded-md px-2 py-1.5 text-[11px] font-semibold">Add waypoint</button>
+                <button id="flight-plan-place-waypoint" type="button" aria-pressed="false" class="btn-subtle rounded-md px-2 py-1.5 text-[11px] font-medium">Pick on map</button>
               </div>
-              <label for="flight-plan-arrival-search" class="block text-[10px] font-medium text-slate-300">To</label>
+              <p id="flight-plan-map-help" class="hidden text-[10px] text-[#5eead4]">Click any map point or supported marker to place it in the route.</p>
+            </div>
+
+            <!-- Airports -->
+            <div class="rounded-lg border border-[#1b2c33] bg-[#101a1f] p-2.5 space-y-2">
+              <h3 class="text-[10px] font-semibold uppercase tracking-wider text-[#5e7781]">Set airports</h3>
+              <label for="flight-plan-departure-search" class="block text-[10px] font-medium text-[#93acb5]">From</label>
               <div class="flex gap-1.5">
-                <input id="flight-plan-arrival-search" class="flight-plan-airfield-search min-w-0 flex-1 px-2.5 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400" type="search" list="flight-plan-airfield-options" autocomplete="off" placeholder="Search airport or code..." aria-label="Search arrival airport" />
-                <button id="flight-plan-set-arrival" type="button" class="rounded-lg bg-[#17304a] border border-[#294866] px-2.5 text-[11px] font-semibold text-slate-100 hover:bg-[#203e5d]">Set</button>
+                <input id="flight-plan-departure-search" class="flight-plan-airfield-search ui-input min-w-0 flex-1 px-2.5 py-1.5 text-xs" type="search" list="flight-plan-airfield-options" autocomplete="off" placeholder="Departure ICAO or name..." aria-label="Search departure airport" />
+                <button id="flight-plan-set-departure" type="button" class="btn-subtle rounded-md px-2.5 text-[11px] font-medium">Set</button>
+              </div>
+              <label for="flight-plan-arrival-search" class="block text-[10px] font-medium text-[#93acb5]">To</label>
+              <div class="flex gap-1.5">
+                <input id="flight-plan-arrival-search" class="flight-plan-airfield-search ui-input min-w-0 flex-1 px-2.5 py-1.5 text-xs" type="search" list="flight-plan-airfield-options" autocomplete="off" placeholder="Arrival ICAO or name..." aria-label="Search arrival airport" />
+                <button id="flight-plan-set-arrival" type="button" class="btn-subtle rounded-md px-2.5 text-[11px] font-medium">Set</button>
               </div>
               <datalist id="flight-plan-airfield-options"></datalist>
             </div>
-            <details class="rounded-lg border border-[#1a334e] bg-[#0e2035]">
-              <summary class="cursor-pointer px-2.5 py-2 text-[11px] font-medium text-slate-300">Flight options</summary>
-              <div class="px-2.5 pb-2.5">
-              <div class="grid grid-cols-2 gap-2">
+
+            <!-- Options -->
+            <details class="rounded-lg border border-[#1b2c33] bg-[#101a1f]">
+              <summary class="cursor-pointer px-2.5 py-2 text-[11px] font-medium text-[#93acb5] hover:text-[#edf4f6] select-none">Flight options</summary>
+              <div class="px-2.5 pb-2.5 grid grid-cols-2 gap-2">
                 <div>
-                  <label for="flight-plan-type" class="block text-[10px] font-medium text-slate-300 mb-1">Rules</label>
-                  <select id="flight-plan-type" class="w-full px-2 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 focus:outline-none focus:border-sky-400">
+                  <label for="flight-plan-type" class="block text-[10px] font-medium text-[#5e7781] mb-1">Rules</label>
+                  <select id="flight-plan-type" class="ui-select w-full px-2 py-1.5 text-xs">
                     <option value="VFR">VFR</option>
                     <option value="IFR">IFR</option>
                   </select>
                 </div>
                 <div>
-                  <label for="flight-plan-altitude" class="block text-[10px] font-medium text-slate-300 mb-1">Cruise altitude (ft)</label>
-                  <input id="flight-plan-altitude" type="number" min="0" max="60000" step="500" value="5000" class="w-full px-2 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 focus:outline-none focus:border-sky-400" />
+                  <label for="flight-plan-altitude" class="block text-[10px] font-medium text-[#5e7781] mb-1">Cruise (ft)</label>
+                  <input id="flight-plan-altitude" type="number" min="0" max="60000" step="500" value="5000" class="ui-input w-full px-2 py-1.5 text-xs" />
                 </div>
               </div>
-              </div>
             </details>
-            <div class="space-y-2">
-              <button id="flight-plan-export" type="button" class="w-full rounded-lg bg-sky-400/15 border border-sky-300/40 px-2.5 py-2 text-xs font-semibold text-sky-100 hover:bg-sky-400/25" disabled>Export MSFS .pln</button>
-              <p class="text-[10px] text-slate-500">Some local airport IDs may not match your MSFS installation.</p>
+
+            <div class="space-y-1.5 pt-0.5">
+              <button id="flight-plan-export" type="button" class="btn-seafoam-solid w-full rounded-lg px-3 py-2 text-xs" disabled>Export MSFS .pln</button>
+              <p class="text-[10px] text-[#5e7781] text-center">Some local IDs may differ in your MSFS installation.</p>
             </div>
           </div>
         </div>
-
       </aside>
 
       <!-- Right Map Pane -->
       <main class="map-pane">
         <!-- Theater Quick-Zoom Bar -->
-        <div class="absolute top-3 left-3 right-14 z-10 flex flex-wrap gap-1.5 pointer-events-none">
-          <div class="flex flex-wrap gap-1.5 pointer-events-auto">
+        <div class="absolute top-3 left-3 right-14 z-10 pointer-events-none">
+          <div class="theater-bar-wrap flex flex-wrap gap-1.5 pointer-events-auto">
             <button type="button" data-theater="world" class="theater-btn text-[11px] font-medium px-2.5 py-1 rounded-md">World</button>
-            <button type="button" data-theater="na" class="theater-btn text-[11px] font-medium px-2.5 py-1 rounded-md">North America</button>
+            <button type="button" data-theater="na" class="theater-btn text-[11px] font-medium px-2.5 py-1 rounded-md">N. America</button>
             <button type="button" data-theater="europe" class="theater-btn text-[11px] font-medium px-2.5 py-1 rounded-md">Europe / Med</button>
             <button type="button" data-theater="meio" class="theater-btn text-[11px] font-medium px-2.5 py-1 rounded-md">Middle East / IO</button>
             <button type="button" data-theater="apac" class="theater-btn text-[11px] font-medium px-2.5 py-1 rounded-md">Asia-Pacific</button>
           </div>
         </div>
 
+        <!-- Map Placement Banner -->
+        <div id="map-placement-banner" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5 px-3 py-1.5 rounded-full text-[11px] text-[#edf4f6] whitespace-nowrap max-w-[calc(100%-2rem)]">
+          <span class="w-2 h-2 rounded-full bg-[#5eead4] shrink-0"></span>
+          <span class="truncate">Click map or marker to pick point</span>
+          <button id="map-placement-cancel-btn" type="button" class="text-[#5eead4] hover:text-[#99f6e4] font-medium cursor-pointer">Cancel</button>
+        </div>
+
         <!-- Zoom Controls -->
         <div class="absolute top-3 right-3 z-10 flex flex-col gap-1">
-          <button id="zoom-in" type="button" title="Zoom in" class="theater-btn w-8 h-8 rounded-md flex items-center justify-center text-base font-bold">+</button>
-          <button id="zoom-out" type="button" title="Zoom out" class="theater-btn w-8 h-8 rounded-md flex items-center justify-center text-base font-bold">&minus;</button>
-          <button id="zoom-reset" type="button" title="Reset view" class="theater-btn w-8 h-8 rounded-md flex items-center justify-center text-xs font-semibold">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <button id="zoom-in" type="button" title="Zoom in" aria-label="Zoom in" class="theater-btn w-8 h-8 rounded-md flex items-center justify-center text-base font-semibold">+</button>
+          <button id="zoom-out" type="button" title="Zoom out" aria-label="Zoom out" class="theater-btn w-8 h-8 rounded-md flex items-center justify-center text-base font-semibold">&minus;</button>
+          <button id="zoom-reset" type="button" title="Reset view" aria-label="Reset view" class="theater-btn w-8 h-8 rounded-md flex items-center justify-center">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
               <path d="M3 3v5h5" />
             </svg>
           </button>
         </div>
 
-        <!-- Selected Station Detail Card -->
-        <div id="detail-card" class="hidden absolute bottom-3 left-3 z-20 w-[310px] max-w-[calc(100%-24px)] rounded-xl bg-[#0a1a2c]/95 border border-[#2a4f78] backdrop-blur-md shadow-2xl p-3.5">
+        <!-- Unified Station Detail Card -->
+        <div id="detail-card" class="hidden absolute bottom-3 left-3 z-20 w-[300px] max-w-[calc(100%-24px)] rounded-xl p-3.5">
           <div class="flex items-start justify-between gap-2">
-            <div>
-              <span id="dc-section" class="inline-block text-[10px] uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">SUPER CARRIERS</span>
-              <h2 id="dc-ship" class="text-sm font-bold text-white mt-1 leading-snug">USS Gerald R. Ford (CVN-78)</h2>
+            <div class="min-w-0">
+              <span id="dc-section" class="inline-block text-[10px] uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/30">SUPER CARRIERS</span>
+              <h2 id="dc-ship" class="text-sm font-semibold text-[#edf4f6] mt-1 leading-snug"></h2>
             </div>
-            <button id="dc-close" type="button" title="Close details" class="text-slate-400 hover:text-white text-lg leading-none px-1">&times;</button>
+            <button id="dc-close" type="button" title="Close details" aria-label="Close details" class="text-[#5e7781] hover:text-[#edf4f6] text-lg leading-none px-1 cursor-pointer">&times;</button>
           </div>
-          <div class="mt-2.5 grid grid-cols-2 gap-2 text-xs bg-[#071321] rounded-lg p-2 border border-[#19324e]">
+          <div class="mt-2.5 grid grid-cols-2 gap-2 text-xs bg-[#060b0e]/80 rounded-lg p-2.5 border border-[#1b2c33]">
             <div>
-              <div class="text-[10px] text-slate-400 uppercase tracking-wide">Code / ICAO</div>
+              <div class="text-[10px] text-[#5e7781] uppercase tracking-wide">Code / ICAO</div>
               <div class="flex items-center gap-1.5 mt-0.5">
-                <span id="dc-code" class="mono font-semibold text-white">FC07</span>
-                <button id="dc-copy" type="button" class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 border border-sky-400/30 transition">Copy</button>
+                <span id="dc-code" class="mono font-semibold text-[#edf4f6]"></span>
+                <button id="dc-copy" type="button" class="text-[10px] px-1.5 py-0.5 rounded btn-seafoam">Copy</button>
               </div>
             </div>
             <div>
-              <div class="text-[10px] text-slate-400 uppercase tracking-wide">Deployment</div>
-              <div id="dc-type" class="font-medium text-slate-100 mt-0.5">Static</div>
+              <div id="dc-type-label" class="text-[10px] text-[#5e7781] uppercase tracking-wide">Deployment</div>
+              <div id="dc-type" class="font-medium text-[#edf4f6] mt-0.5 truncate"></div>
             </div>
             <div class="col-span-2">
-              <div class="text-[10px] text-slate-400 uppercase tracking-wide">Location &amp; Region</div>
-              <div id="dc-location" class="text-slate-100 mt-0.5">Norfolk, VA - Homeport</div>
-              <div id="dc-region" class="text-[11px] text-slate-400">North America E</div>
+              <div class="text-[10px] text-[#5e7781] uppercase tracking-wide">Location</div>
+              <div id="dc-location" class="text-[#edf4f6] mt-0.5"></div>
+              <div id="dc-region" class="text-[11px] text-[#5e7781]"></div>
             </div>
             <div class="col-span-2">
-              <div class="text-[10px] text-slate-400 uppercase tracking-wide">Coordinates (Approx. Sea Area for POIs)</div>
-              <div id="dc-coords" class="mono text-[11px] text-slate-300 mt-0.5">36.8467, -76.2856</div>
+              <div id="dc-coords-label" class="text-[10px] text-[#5e7781] uppercase tracking-wide">Coordinates</div>
+              <div id="dc-coords" class="mono text-[11px] text-[#93acb5] mt-0.5"></div>
             </div>
           </div>
-          <div id="dc-shared-wrap" class="hidden mt-2 pt-2 border-t border-[#1a334e]">
-            <div class="text-[10px] text-slate-400 uppercase tracking-wide mb-1">Also plotted nearby</div>
+          <div id="dc-shared-wrap" class="hidden mt-2 pt-2 border-t border-[#1b2c33]">
+            <div class="text-[10px] text-[#5e7781] uppercase tracking-wide mb-1">Also plotted nearby</div>
             <div id="dc-shared" class="flex flex-wrap gap-1"></div>
           </div>
-          <div class="mt-2.5 flex items-center justify-between gap-2">
-            <button id="dc-zoom-here" type="button" class="flex-1 text-xs font-medium py-1.5 rounded-md bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 transition">Zoom Here</button>
-            <button id="dc-reset-world" type="button" class="text-xs font-medium px-3 py-1.5 rounded-md bg-[#11263d] hover:bg-[#193656] border border-[#24466b] text-slate-200 transition">World</button>
+          <div id="dc-plan-actions" class="hidden mt-2 grid grid-cols-3 gap-1.5">
+            <button id="dc-plan-dep" type="button" class="btn-subtle text-[10px] font-medium py-1 rounded-md">Departure</button>
+            <button id="dc-plan-arr" type="button" class="btn-subtle text-[10px] font-medium py-1 rounded-md">Arrival</button>
+            <button id="dc-plan-wpt" type="button" class="btn-seafoam text-[10px] font-medium py-1 rounded-md">Waypoint</button>
+          </div>
+          <div class="mt-2.5 flex items-center gap-1.5">
+            <button id="dc-zoom-here" type="button" class="btn-seafoam flex-1 text-xs font-medium py-1.5 rounded-md">Zoom Here</button>
+            <button id="dc-reset-world" type="button" class="btn-subtle text-xs font-medium px-3 py-1.5 rounded-md">World</button>
           </div>
         </div>
 
-        <!-- Subtle status pill if atlas fetch fails -->
-        <div id="atlas-note" class="hidden absolute bottom-3 left-3 z-10 px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-400/30 text-amber-200 text-[11px] backdrop-blur-md">
-          Showing coordinate grid (coastline atlas unavailable offline)
+        <!-- Offline fallback note -->
+        <div id="atlas-note" class="hidden absolute bottom-3 left-3 z-10 px-2.5 py-1 rounded-md bg-amber-500/15 border border-amber-400/30 text-amber-200 text-[11px]">
+          Coordinate grid mode (coastline atlas unavailable offline)
         </div>
 
-        <!-- Legend -->
-        <div id="carrier-legend" class="hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-3 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
-          <button id="carrier-legend-super" type="button" data-legend-filter="carrier-section" data-filter-value="SUPER CARRIERS" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8]"></span>Super</button>
-          <button id="carrier-legend-uk" type="button" data-legend-filter="carrier-section" data-filter-value="UK CARRIERS" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-[#fbbf24]"></span>UK</button>
-          <button id="carrier-legend-amphib" type="button" data-legend-filter="carrier-section" data-filter-value="AMPHIBIOUS" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-[#34d399]"></span>Amphib</button>
-          <span id="carrier-legend-divider" class="text-slate-600">|</span>
-          <button id="carrier-legend-static" type="button" data-legend-filter="carrier-type" data-filter-value="Static" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span>Static</button>
-          <button id="carrier-legend-moving" type="button" data-legend-filter="carrier-type" data-filter-value="Moving" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2 h-2 rotate-45 border-2 border-slate-200 inline-block"></span>Moving</button>
-        </div>
-        <div id="airforce-legend" class="airforce-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-3 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
-          <button id="airforce-legend-raf" type="button" data-legend-filter="airforce" data-filter-value="RAF" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span>RAF</button>
-          <button id="airforce-legend-usaf" type="button" data-legend-filter="airforce" data-filter-value="USAF" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>USAF</button>
-          <button id="airforce-legend-rnlaf" type="button" data-legend-filter="airforce" data-filter-value="RNLAF" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Koninklijke Luchtmacht</button>
-          <button id="airforce-legend-raaf" type="button" data-legend-filter="airforce" data-filter-value="RAAF" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:#facc15"></span>RAAF</button>
-          <div class="flex items-center gap-1">
-            <button id="eu-airforces-toggle" type="button" data-legend-filter="airforce" data-filter-value="EU Air Forces" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:linear-gradient(135deg,#a78bfa 20%,#818cf8 20% 40%,#22d3ee 40% 60%,#fb7185 60% 80%,#f97316 80%)"></span>EU Air Forces</button>
-            <details id="eu-airforces-menu" class="layer-menu legend-menu">
-              <summary id="eu-airforces-menu-summary" aria-label="Choose individual EU air forces" title="Choose individual EU air forces" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">▾</summary>
-              <div id="eu-airforces-menu-items" class="layer-menu-panel"></div>
-            </details>
+        <!-- Responsive Legend Dock -->
+        <div id="legend-dock">
+          <div id="carrier-legend" class="legend-bar">
+            <button id="carrier-legend-super" type="button" data-legend-filter="carrier-section" data-filter-value="SUPER CARRIERS" aria-pressed="false" class="filter-pill"><span class="dot-swatch w-2.5 h-2.5 rounded-full bg-[#38bdf8]"></span>Super</button>
+            <button id="carrier-legend-uk" type="button" data-legend-filter="carrier-section" data-filter-value="UK CARRIERS" aria-pressed="false" class="filter-pill"><span class="dot-swatch w-2.5 h-2.5 rounded-full bg-[#fbbf24]"></span>UK</button>
+            <button id="carrier-legend-amphib" type="button" data-legend-filter="carrier-section" data-filter-value="AMPHIBIOUS" aria-pressed="false" class="filter-pill"><span class="dot-swatch w-2.5 h-2.5 rounded-full bg-[#34d399]"></span>Amphib</button>
+            <span id="carrier-legend-divider" class="text-[#29444e] px-0.5">|</span>
+            <button id="carrier-legend-static" type="button" data-legend-filter="carrier-type" data-filter-value="Static" aria-pressed="false" class="filter-pill"><span class="dot-swatch w-2.5 h-2.5 rounded-full bg-[#edf4f6]"></span>Static</button>
+            <button id="carrier-legend-moving" type="button" data-legend-filter="carrier-type" data-filter-value="Moving" aria-pressed="false" class="filter-pill"><span class="w-2 h-2 rotate-45 border-[1.5px] border-[#edf4f6] inline-block"></span>Moving</button>
           </div>
-        </div>
-        <div id="navyshore-legend" class="navyshore-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-3 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
-          <button id="navyshore-legend-us" type="button" data-legend-filter="navyshore" data-filter-value="US Navy / US Marines" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:linear-gradient(90deg,#38bdf8 50%,#ef4444 50%)"></span>US Navy / US Marines</button>
-          <button id="navyshore-legend-royal" type="button" data-legend-filter="navyshore" data-filter-value="Royal Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>Royal Navy / Royal Marines</button>
-          <button id="navyshore-legend-dutch" type="button" data-legend-filter="navyshore" data-filter-value="Koninklijke Marine" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>Koninklijke Marine</button>
-          <button id="navyshore-legend-ran" type="button" data-legend-filter="navyshore" data-filter-value="Royal Australian Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:#f97316"></span>Royal Australian Navy</button>
-          <div class="flex items-center gap-1">
-            <button id="eu-navies-toggle" type="button" data-legend-filter="navyshore" data-filter-value="EU Navies" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:linear-gradient(135deg,#818cf8 20%,#22d3ee 20% 40%,#fb7185 40% 60%,#f97316 60% 80%,#84cc16 80%)"></span>EU Navies</button>
-            <details id="eu-navies-menu" class="layer-menu legend-menu">
-              <summary id="eu-navies-menu-summary" aria-label="Choose individual EU navies" title="Choose individual EU navies" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">▾</summary>
-              <div class="layer-menu-panel">
-                <button id="navyshore-legend-france" type="button" data-legend-filter="navyshore" data-filter-value="French Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#818cf8"></span>French Navy</button>
-                <button id="navyshore-legend-italy" type="button" data-legend-filter="navyshore" data-filter-value="Italian Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#22d3ee"></span>Italian Navy</button>
-                <button id="navyshore-legend-germany" type="button" data-legend-filter="navyshore" data-filter-value="German Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#a78bfa"></span>German Navy</button>
-                <button id="navyshore-legend-spain" type="button" data-legend-filter="navyshore" data-filter-value="Spanish Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#fb7185"></span>Spanish Navy</button>
-                <button id="navyshore-legend-greece" type="button" data-legend-filter="navyshore" data-filter-value="Hellenic Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#2dd4bf"></span>Hellenic Navy</button>
-                <button id="navyshore-legend-poland" type="button" data-legend-filter="navyshore" data-filter-value="Polish Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#f97316"></span>Polish Navy</button>
-                <button id="navyshore-legend-portugal" type="button" data-legend-filter="navyshore" data-filter-value="Portuguese Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#10b981"></span>Portuguese Navy</button>
-                <button id="navyshore-legend-belgium" type="button" data-legend-filter="navyshore" data-filter-value="Belgian Naval Component" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#84cc16"></span>Belgian Naval Component</button>
-                <button id="navyshore-legend-denmark" type="button" data-legend-filter="navyshore" data-filter-value="Royal Danish Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#c084fc"></span>Royal Danish Navy</button>
-                <button id="navyshore-legend-sweden" type="button" data-legend-filter="navyshore" data-filter-value="Swedish Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#eab308"></span>Swedish Navy</button>
-                <button id="navyshore-legend-finland" type="button" data-legend-filter="navyshore" data-filter-value="Finnish Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#38bdf8"></span>Finnish Navy</button>
-                <button id="navyshore-legend-croatia" type="button" data-legend-filter="navyshore" data-filter-value="Croatian Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:#fb923c"></span>Croatian Navy</button>
-              </div>
-            </details>
+
+          <div id="airforce-legend" class="legend-bar airforce-hidden">
+            <button id="airforce-legend-raf" type="button" data-legend-filter="airforce" data-filter-value="RAF" aria-pressed="true" class="filter-pill active"><span class="dot-swatch w-2.5 h-2.5 rounded-full bg-blue-400"></span>RAF</button>
+            <button id="airforce-legend-usaf" type="button" data-legend-filter="airforce" data-filter-value="USAF" aria-pressed="true" class="filter-pill active"><span class="dot-swatch w-2.5 h-2.5 rounded-full bg-red-400"></span>USAF</button>
+            <button id="airforce-legend-rnlaf" type="button" data-legend-filter="airforce" data-filter-value="RNLAF" aria-pressed="true" class="filter-pill active"><span class="dot-swatch w-2.5 h-2.5 rounded-full bg-amber-400"></span>Koninklijke Luchtmacht</button>
+            <button id="airforce-legend-raaf" type="button" data-legend-filter="airforce" data-filter-value="RAAF" aria-pressed="true" class="filter-pill active"><span class="dot-swatch w-2.5 h-2.5 rounded-full" style="background:#facc15"></span>RAAF</button>
+            <div class="flex items-center gap-1 flex-wrap">
+              <button id="eu-airforces-toggle" type="button" data-legend-filter="airforce" data-filter-value="EU Air Forces" aria-pressed="true" class="filter-pill active"><span class="dot-swatch w-2.5 h-2.5 rounded-full" style="background:linear-gradient(135deg,#a78bfa 20%,#818cf8 20% 40%,#22d3ee 40% 60%,#fb7185 60% 80%,#f97316 80%)"></span>EU Air Forces</button>
+              <details id="eu-airforces-menu" class="layer-menu legend-menu">
+                <summary id="eu-airforces-menu-summary" aria-label="Choose individual EU air forces" title="Choose individual EU air forces" class="filter-pill">▾</summary>
+                <div id="eu-airforces-menu-items" class="layer-menu-panel custom-scroll"></div>
+              </details>
+            </div>
           </div>
-        </div>
-        <div id="warbird-legend" class="warbird-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
-          <span class="w-2.5 h-2.5 rounded-full bg-orange-400"></span>Warbird heritage sites
-        </div>
-        <div id="glider-legend" class="glider-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
-          <div id="glider-legend-items" class="flex flex-wrap items-center gap-1.5"></div>
-        </div>
-        <div id="curated-legend" class="curated-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
-          <span id="curated-legend-dot" class="w-2.5 h-2.5 rounded-full"></span><span id="curated-legend-label"></span>
-        </div>
-        <div id="helicopter-legend" class="helicopter-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
-          <div id="helicopter-legend-items" class="flex flex-wrap items-center gap-1.5"></div>
-        </div>
-        <div id="bush-legend" class="bush-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
-          <div id="bush-legend-items" class="flex flex-wrap items-center gap-1.5"></div>
-        </div>
-        <div id="ga-legend" class="ga-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
-          <div id="ga-legend-items" class="flex flex-wrap items-center gap-1.5"></div>
-        </div>
-        <div id="airliners-legend" class="airliners-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
-          <div id="airliners-legend-items" class="flex flex-wrap items-center gap-1.5"></div>
+
+          <div id="navyshore-legend" class="legend-bar navyshore-hidden">
+            <button id="navyshore-legend-us" type="button" data-legend-filter="navyshore" data-filter-value="US Navy / US Marines" aria-pressed="true" class="filter-pill active"><span class="dot-swatch w-2.5 h-2.5 rounded-full" style="background:linear-gradient(90deg,#38bdf8 50%,#ef4444 50%)"></span>US Navy / Marines</button>
+            <button id="navyshore-legend-royal" type="button" data-legend-filter="navyshore" data-filter-value="Royal Navy" aria-pressed="true" class="filter-pill active"><span class="dot-swatch w-2.5 h-2.5 rounded-full bg-amber-300"></span>Royal Navy / Marines</button>
+            <button id="navyshore-legend-dutch" type="button" data-legend-filter="navyshore" data-filter-value="Koninklijke Marine" aria-pressed="true" class="filter-pill active"><span class="dot-swatch w-2.5 h-2.5 rounded-full bg-purple-400"></span>Koninklijke Marine</button>
+            <button id="navyshore-legend-ran" type="button" data-legend-filter="navyshore" data-filter-value="Royal Australian Navy" aria-pressed="true" class="filter-pill active"><span class="dot-swatch w-2.5 h-2.5 rounded-full" style="background:#f97316"></span>RAN</button>
+            <div class="flex items-center gap-1 flex-wrap">
+              <button id="eu-navies-toggle" type="button" data-legend-filter="navyshore" data-filter-value="EU Navies" aria-pressed="true" class="filter-pill active"><span class="dot-swatch w-2.5 h-2.5 rounded-full" style="background:linear-gradient(135deg,#818cf8 20%,#22d3ee 20% 40%,#fb7185 40% 60%,#f97316 60% 80%,#84cc16 80%)"></span>EU Navies</button>
+              <details id="eu-navies-menu" class="layer-menu legend-menu">
+                <summary id="eu-navies-menu-summary" aria-label="Choose individual EU navies" title="Choose individual EU navies" class="filter-pill">▾</summary>
+                <div class="layer-menu-panel custom-scroll">
+                  <button id="navyshore-legend-france" type="button" data-legend-filter="navyshore" data-filter-value="French Navy" aria-pressed="true" class="filter-pill active justify-start"><span class="dot-swatch w-2.5 h-2.5 rounded-full" style="background:#818cf8"></span>French Navy</button>
+                  <button id="navyshore-legend-italy" type="button" data-legend-filter="navyshore" data-filter-value="Italian Navy" aria-pressed="true" class="filter-pill active justify-start"><span class="dot-swatch w-2.5 h-2.5 rounded-full" style="background:#22d3ee"></span>Italian Navy</button>
+                  <button id="navyshore-legend-germany" type="button" data-legend-filter="navyshore" data-filter-value="German Navy" aria-pressed="true" class="filter-pill active justify-start"><span class="dot-swatch w-2.5 h-2.5 rounded-full" style="background:#a78bfa"></span>German Navy</button>
+                  <button id="navyshore-legend-spain" type="button" data-legend-filter="navyshore" data-filter-value="Spanish Navy" aria-pressed="true" class="filter-pill active justify-start"><span class="dot-swatch w-2.5 h-2.5 rounded-full" style="background:#fb7185"></span>Spanish Navy</button>
+                  <button id="navyshore-legend-greece" type="button" data-legend-filter="navyshore" data-filter-value="Hellenic Navy" aria-pressed="true" class="filter-pill active justify-start"><span class="dot-swatch w-2.5 h-2.5 rounded-full" style="background:#2dd4bf"></span>Hellenic Navy</button>
+                  <button id="navyshore-legend-poland" type="button" data-legend-filter="navyshore" data-filter-value="Polish Navy" aria-pressed="true" class="filter-pill active justify-start"><span class="dot-swatch w-2.5 h-2.5 rounded-full" style="background:#f97316"></span>Polish Navy</button>
+                  <button id="navyshore-legend-portugal" type="button" data-legend-filter="navyshore" data-filter-value="Portuguese Navy" aria-pressed="true" class="filter-pill active justify-start"><span class="dot-swatch w-2.5 h-2.5 rounded-full" style="background:#10b981"></span>Portuguese Navy</button>
+                  <button id="navyshore-legend-belgium" type="button" data-legend-filter="navyshore" data-filter-value="Belgian Naval Component" aria-pressed="true" class="filter-pill active justify-start"><span class="dot-swatch w-2.5 h-2.5 rounded-full" style="background:#84cc16"></span>Belgian Naval Component</button>
+                  <button id="navyshore-legend-denmark" type="button" data-legend-filter="navyshore" data-filter-value="Royal Danish Navy" aria-pressed="true" class="filter-pill active justify-start"><span class="dot-swatch w-2.5 h-2.5 rounded-full" style="background:#c084fc"></span>Royal Danish Navy</button>
+                  <button id="navyshore-legend-sweden" type="button" data-legend-filter="navyshore" data-filter-value="Swedish Navy" aria-pressed="true" class="filter-pill active justify-start"><span class="dot-swatch w-2.5 h-2.5 rounded-full" style="background:#eab308"></span>Swedish Navy</button>
+                  <button id="navyshore-legend-finland" type="button" data-legend-filter="navyshore" data-filter-value="Finnish Navy" aria-pressed="true" class="filter-pill active justify-start"><span class="dot-swatch w-2.5 h-2.5 rounded-full" style="background:#38bdf8"></span>Finnish Navy</button>
+                  <button id="navyshore-legend-croatia" type="button" data-legend-filter="navyshore" data-filter-value="Croatian Navy" aria-pressed="true" class="filter-pill active justify-start"><span class="dot-swatch w-2.5 h-2.5 rounded-full" style="background:#fb923c"></span>Croatian Navy</button>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <div id="warbird-legend" class="legend-bar warbird-hidden">
+            <span class="dot-swatch w-2.5 h-2.5 rounded-full bg-orange-400"></span><span>Warbird heritage sites</span>
+          </div>
+          <div id="glider-legend" class="legend-bar glider-hidden">
+            <div id="glider-legend-items" class="flex flex-wrap items-center gap-1"></div>
+          </div>
+          <div id="curated-legend" class="legend-bar curated-hidden">
+            <span id="curated-legend-dot" class="dot-swatch w-2.5 h-2.5 rounded-full"></span><span id="curated-legend-label"></span>
+          </div>
+          <div id="helicopter-legend" class="legend-bar helicopter-hidden">
+            <div id="helicopter-legend-items" class="flex flex-wrap items-center gap-1"></div>
+          </div>
+          <div id="bush-legend" class="legend-bar bush-hidden">
+            <div id="bush-legend-items" class="flex flex-wrap items-center gap-1"></div>
+          </div>
+          <div id="ga-legend" class="legend-bar ga-hidden">
+            <div id="ga-legend-items" class="flex flex-wrap items-center gap-1"></div>
+          </div>
+          <div id="airliners-legend" class="legend-bar airliners-hidden">
+            <div id="airliners-legend-items" class="flex flex-wrap items-center gap-1"></div>
+          </div>
+
+          <button id="mobile-legend-toggle" type="button" aria-expanded="false">
+            <svg class="w-3.5 h-3.5 text-[#5eead4]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 6h16M7 12h10M10 18h4" />
+            </svg>
+            <span>Filters</span>
+            <span id="mobile-legend-badge" class="hidden mono text-[9px] px-1 py-0.5 rounded bg-[#5eead4] text-[#05201d] font-bold leading-none"></span>
+          </button>
         </div>
 
         <!-- SVG Map -->
@@ -843,16 +1321,16 @@
 
   <!-- Hover Tooltip -->
   <div id="tooltip" class="rounded-lg px-2.5 py-1.5 text-xs max-w-[240px]">
-    <div id="tt-ship" class="font-semibold text-white leading-tight"></div>
+    <div id="tt-ship" class="font-semibold text-[#edf4f6] leading-tight"></div>
     <div class="flex items-center gap-1.5 mt-0.5">
-      <span id="tt-code" class="mono text-[10px] font-semibold px-1 rounded bg-slate-800 text-sky-300"></span>
-      <span id="tt-type" class="text-[10px] text-slate-300"></span>
+      <span id="tt-code" class="mono text-[10px] font-semibold px-1 rounded bg-[#060b0e] border border-[#1b2c33] text-[#5eead4]"></span>
+      <span id="tt-type" class="text-[10px] text-[#93acb5]"></span>
     </div>
-    <div id="tt-loc" class="text-[11px] text-slate-200 mt-1"></div>
+    <div id="tt-loc" class="text-[11px] text-[#cddde3] mt-0.5"></div>
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="px-3.5 py-2 rounded-lg bg-sky-500 text-slate-950 font-semibold text-xs shadow-lg">Copied!</div>
+  <div id="toast" class="px-3.5 py-2 rounded-lg font-semibold text-xs shadow-lg">Copied!</div>
 
   <script src="glider-airfields.js"></script>
   <script src="aviation-airfields.js"></script>
@@ -1453,6 +1931,7 @@
     );
 
 
+
     const SECTION_COLORS = {
       "SUPER CARRIERS": "#38bdf8",
       "UK CARRIERS": "#fbbf24",
@@ -1467,12 +1946,25 @@
       apac: { center: [130, 16], scaleRatio: 2.4 }
     };
 
+    const LAYER_LABELS = {
+      "navy-carriers": "Navy - Carriers",
+      "navy-shore": "Navy - Shore",
+      airforce: "Air Force",
+      warbirds: "Warbirds",
+      helicopters: "Helicopters",
+      bush: "Bush",
+      glider: "Gliders",
+      ga: "GA",
+      airliners: "Airliners"
+    };
+
     const state = {
       search: "",
       section: "ALL",
       type: "ALL",
       ship: "ALL",
       selectedId: null,
+      selectedAirfield: null,
       activeTab: "locations",
       showCarriers: true,
       showAirForce: false,
@@ -1504,6 +1996,26 @@
         arrival: null
       }
     };
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function debounce(fn, waitMs = 70) {
+      let timer = null;
+      return (...args) => {
+        if (timer !== null) clearTimeout(timer);
+        timer = setTimeout(() => {
+          timer = null;
+          fn(...args);
+        }, waitMs);
+      };
+    }
 
     function buildFlightPlanAirfieldIndex() {
       const sources = [
@@ -1548,22 +2060,34 @@
       ];
     }
 
+    function computeFlightPlanDistanceNm() {
+      const stops = getFlightPlanStops();
+      if (stops.length < 2 || typeof d3 === "undefined") return 0;
+      let radians = 0;
+      for (let i = 1; i < stops.length; i += 1) {
+        const a = stops[i - 1].airport;
+        const b = stops[i].airport;
+        radians += d3.geoDistance([a.lng, a.lat], [b.lng, b.lat]);
+      }
+      return Math.round(radians * 3440.065);
+    }
+
     function renderFlightPlanAirportSlot(containerId, role, airport) {
       const container = document.getElementById(containerId);
       container.replaceChildren();
       if (!airport) {
         container.textContent = "Not set";
-        container.className = "text-xs text-slate-500";
+        container.className = "text-xs text-[#5e7781]";
         return;
       }
 
-      container.className = "flex items-center justify-between gap-2 rounded-lg bg-[#0e2035] border border-[#1a334e] px-2.5 py-2";
+      container.className = "flex items-center justify-between gap-2 rounded-md bg-[#0c1418] border border-[#1b2c33] px-2 py-1.5";
       const label = document.createElement("span");
-      label.className = "min-w-0 truncate text-xs text-slate-100";
+      label.className = "min-w-0 truncate text-xs text-[#edf4f6]";
       label.textContent = `${airport.code} — ${airport.name}`;
       const remove = document.createElement("button");
       remove.type = "button";
-      remove.className = "shrink-0 text-slate-400 hover:text-white";
+      remove.className = "shrink-0 text-[#5e7781] hover:text-[#edf4f6] cursor-pointer px-1";
       remove.textContent = "×";
       remove.setAttribute("aria-label", `Remove ${role} ${airport.code}`);
       remove.addEventListener("click", () => {
@@ -1578,12 +2102,19 @@
       renderFlightPlanAirportSlot("flight-plan-departure", "departure", state.flightPlan.departure);
       renderFlightPlanAirportSlot("flight-plan-arrival", "arrival", state.flightPlan.arrival);
 
+      const distBadge = document.getElementById("flight-plan-distance");
+      const distanceNm = computeFlightPlanDistanceNm();
+      distBadge.classList.toggle("hidden", distanceNm <= 0);
+      if (distanceNm > 0) distBadge.textContent = `${distanceNm.toLocaleString()} NM`;
+
       const list = document.getElementById("flight-plan-waypoints");
       list.replaceChildren();
       document.getElementById("flight-plan-empty-waypoints").classList.toggle("hidden", state.flightPlan.waypoints.length > 0);
       const anchorSelect = document.getElementById("flight-plan-map-anchor");
       const previousAnchor = anchorSelect.value;
       anchorSelect.replaceChildren();
+      const frag = document.createDocumentFragment();
+
       state.flightPlan.waypoints.forEach((airport, index) => {
         const option = document.createElement("option");
         option.value = airport.code;
@@ -1591,20 +2122,20 @@
         anchorSelect.appendChild(option);
 
         const item = document.createElement("li");
-        item.className = "flex items-center justify-between gap-2 rounded-lg bg-[#0e2035] border border-[#1a334e] px-2.5 py-2";
+        item.className = "flex items-center justify-between gap-2 rounded-md bg-[#0c1418] border border-[#1b2c33] px-2 py-1.5";
         const label = document.createElement("span");
-        label.className = "min-w-0 truncate text-xs text-slate-100";
+        label.className = "min-w-0 truncate text-xs text-[#edf4f6]";
         label.textContent = `${index + 1}. ${airport.code} — ${airport.name}`;
 
         const controls = document.createElement("span");
-        controls.className = "flex shrink-0 items-center gap-1";
+        controls.className = "flex shrink-0 items-center gap-0.5";
         [
           { text: "↑", label: `Move ${airport.code} earlier`, offset: -1 },
           { text: "↓", label: `Move ${airport.code} later`, offset: 1 }
         ].forEach(control => {
           const button = document.createElement("button");
           button.type = "button";
-          button.className = "px-1 text-slate-400 hover:text-white disabled:opacity-30";
+          button.className = "px-1 text-[#93acb5] hover:text-[#edf4f6] disabled:opacity-30 cursor-pointer";
           button.textContent = control.text;
           button.setAttribute("aria-label", control.label);
           button.disabled = index + control.offset < 0 || index + control.offset >= state.flightPlan.waypoints.length;
@@ -1620,7 +2151,7 @@
 
         const remove = document.createElement("button");
         remove.type = "button";
-        remove.className = "px-1 text-slate-400 hover:text-white";
+        remove.className = "px-1 text-[#5e7781] hover:text-[#edf4f6] cursor-pointer";
         remove.textContent = "×";
         remove.setAttribute("aria-label", `Remove waypoint ${airport.code}`);
         remove.addEventListener("click", () => {
@@ -1630,8 +2161,10 @@
         });
         controls.appendChild(remove);
         item.append(label, controls);
-        list.appendChild(item);
+        frag.appendChild(item);
       });
+      list.appendChild(frag);
+
       if (state.flightPlan.waypoints.some(airport => airport.code === previousAnchor)) {
         anchorSelect.value = previousAnchor;
       }
@@ -1655,19 +2188,14 @@
         showToast("Choose a valid airport.");
         return false;
       }
-
       const code = airport.code.toUpperCase();
       const currentStops = getFlightPlanStops();
       if (currentStops.some(stop => stop.airport.code === code)) {
         showToast(`${code} is already in this flight plan.`);
         return false;
       }
-
-      if (role === "waypoint") {
-        state.flightPlan.waypoints.push(airport);
-      } else {
-        state.flightPlan[role] = airport;
-      }
+      if (role === "waypoint") state.flightPlan.waypoints.push(airport);
+      else state.flightPlan[role] = airport;
       renderFlightPlanPanel();
       renderFlightPlanRoute();
       showToast(`${code} added as ${role}.`);
@@ -1692,6 +2220,7 @@
       state.flightPlanMapSelection = point;
       state.flightPlanMapPlacement = false;
       state.selectedId = null;
+      state.selectedAirfield = null;
       document.getElementById("detail-card").classList.add("hidden");
       if (state.showCarriers) renderMarkers();
       renderFlightPlanPanel();
@@ -1739,10 +2268,11 @@
     function updateFlightPlanMapPlacementControl() {
       const button = document.getElementById("flight-plan-place-waypoint");
       button.setAttribute("aria-pressed", String(state.flightPlanMapPlacement));
-      button.textContent = state.flightPlanMapPlacement ? "Cancel map selection" : "Choose point on map";
-      button.classList.toggle("border-teal-300", state.flightPlanMapPlacement);
-      button.classList.toggle("text-teal-100", state.flightPlanMapPlacement);
+      button.textContent = state.flightPlanMapPlacement ? "Cancel pick" : "Pick on map";
+      button.classList.toggle("border-[#5eead4]", state.flightPlanMapPlacement);
+      button.classList.toggle("text-[#99f6e4]", state.flightPlanMapPlacement);
       document.getElementById("flight-plan-map-help").classList.toggle("hidden", !state.flightPlanMapPlacement);
+      document.getElementById("map-placement-banner").classList.toggle("hidden", !state.flightPlanMapPlacement);
       document.getElementById("world-map").classList.toggle("waypoint-placement", state.flightPlanMapPlacement);
     }
 
@@ -1776,36 +2306,42 @@
       if (point) addFlightPlanAirport(point, role);
     }
 
+    // Lazily populate role buttons on open to keep initial DOM lightweight.
     function createFlightPlanCardActions(entry) {
       const menu = document.createElement("details");
-      menu.className = "mt-2";
+      menu.className = "mt-1.5 pt-1.5 border-t border-[#1b2c33]/70";
       menu.addEventListener("click", event => event.stopPropagation());
 
       const summary = document.createElement("summary");
-      summary.className = "cursor-pointer select-none text-[10px] font-medium text-sky-200 hover:text-sky-100";
-      summary.textContent = "Add to flight plan";
+      summary.className = "cursor-pointer select-none text-[10px] font-medium text-[#5eead4]/90 hover:text-[#99f6e4] list-none flex items-center gap-1";
+      summary.textContent = "+ Add to flight plan";
       menu.appendChild(summary);
 
-      const actions = document.createElement("div");
-      actions.className = "grid grid-cols-3 gap-1.5 pt-2";
-      [
-        { role: "departure", label: "Departure" },
-        { role: "arrival", label: "Arrival" },
-        { role: "waypoint", label: "Waypoint" }
-      ].forEach(action => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "rounded-md bg-[#17304a] border border-[#294866] px-1.5 py-1 text-[10px] font-medium text-slate-200 hover:bg-[#203e5d]";
-        button.textContent = action.label;
-        button.setAttribute("aria-label", `Add ${entry.name || entry.ship || entry.code} as ${action.role}`);
-        button.addEventListener("click", event => {
-          event.stopPropagation();
-          addFlightPlanPointFromCard(entry, action.role);
-          menu.open = false;
+      let built = false;
+      menu.addEventListener("toggle", () => {
+        if (!menu.open || built) return;
+        built = true;
+        const actions = document.createElement("div");
+        actions.className = "grid grid-cols-3 gap-1 pt-1.5";
+        [
+          { role: "departure", label: "Departure" },
+          { role: "arrival", label: "Arrival" },
+          { role: "waypoint", label: "Waypoint" }
+        ].forEach(action => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "btn-subtle rounded px-1.5 py-1 text-[10px] font-medium";
+          button.textContent = action.label;
+          button.setAttribute("aria-label", `Add ${entry.name || entry.ship || entry.code} as ${action.role}`);
+          button.addEventListener("click", event => {
+            event.stopPropagation();
+            addFlightPlanPointFromCard(entry, action.role);
+            menu.open = false;
+          });
+          actions.appendChild(button);
         });
-        actions.appendChild(button);
+        menu.appendChild(actions);
       });
-      menu.appendChild(actions);
       return menu;
     }
 
@@ -1814,11 +2350,56 @@
       card.className = `row-card w-full rounded-lg px-2.5 py-2 ${selected ? "selected" : ""}`;
       const selectButton = document.createElement("button");
       selectButton.type = "button";
-      selectButton.className = "w-full text-left";
+      selectButton.className = "w-full text-left cursor-pointer";
       selectButton.addEventListener("click", onSelect);
       card.append(selectButton);
       if (allowFlightPlan) card.append(createFlightPlanCardActions(entry));
       return { card, selectButton };
+    }
+
+    function buildAirfieldCardContent(entry, dotColor, metaText, metaColor) {
+      const frag = document.createDocumentFragment();
+      const top = document.createElement("div");
+      top.className = "flex items-center justify-between gap-2";
+
+      const left = document.createElement("div");
+      left.className = "flex items-center gap-1.5 min-w-0";
+      const dot = document.createElement("span");
+      dot.className = "dot-swatch w-2 h-2 rounded-full inline-block shrink-0";
+      dot.style.backgroundColor = dotColor;
+      const name = document.createElement("span");
+      name.className = "text-xs font-medium text-[#edf4f6] truncate";
+      name.textContent = entry.name;
+      left.append(dot, name);
+
+      const codeBtn = document.createElement("span");
+      codeBtn.className = "code-badge mono text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0";
+      codeBtn.style.color = dotColor;
+      codeBtn.title = `Copy ${entry.code}`;
+      codeBtn.textContent = entry.code;
+      codeBtn.addEventListener("click", event => {
+        event.stopPropagation();
+        copyText(entry.code);
+      });
+      top.append(left, codeBtn);
+
+      const bottom = document.createElement("div");
+      bottom.className = "mt-1 flex items-center justify-between gap-2 text-[11px]";
+      const loc = document.createElement("span");
+      loc.className = "text-[#93acb5] truncate";
+      loc.textContent = entry.detail;
+      bottom.append(loc);
+
+      if (metaText) {
+        const meta = document.createElement("span");
+        meta.className = "shrink-0 text-[10px]";
+        meta.style.color = metaColor || "#5e7781";
+        meta.textContent = metaText;
+        bottom.append(meta);
+      }
+
+      frag.append(top, bottom);
+      return frag;
     }
 
     function getFlightPlanAirportFromSearch(input) {
@@ -1848,14 +2429,18 @@
       options.replaceChildren();
       if (!query) return;
 
-      flightPlanAirfields
-        .filter(airfield => `${airfield.code} ${airfield.name} ${airfield.detail || ""}`.toLowerCase().includes(query))
-        .slice(0, 30)
-        .forEach(airfield => {
+      const frag = document.createDocumentFragment();
+      let count = 0;
+      for (const airfield of flightPlanAirfields) {
+        if (`${airfield.code} ${airfield.name} ${airfield.detail || ""}`.toLowerCase().includes(query)) {
           const option = document.createElement("option");
           option.value = airfield.label;
-          options.appendChild(option);
-        });
+          frag.appendChild(option);
+          count += 1;
+          if (count >= 30) break;
+        }
+      }
+      options.appendChild(frag);
     }
 
     function getFlightPlanTitle() {
@@ -1984,6 +2569,31 @@ ${waypoints}
       ? state.activeLayer
       : null;
 
+    function updateMobileSheetLabel() {
+      const label = document.getElementById("mobile-sheet-label");
+      if (!label) return;
+      label.textContent = state.showFlightPlan
+        ? "Flight Plan"
+        : (LAYER_LABELS[state.activeLayer] || "Locations");
+    }
+
+    function updateMobileLegendBadge() {
+      const badge = document.getElementById("mobile-legend-badge");
+      if (!badge) return;
+      let hiddenCount = 0;
+      if (state.showAirForce) hiddenCount = state.airForceHiddenServices.size;
+      else if (state.showNavyShore) hiddenCount = state.navyShoreHiddenServices.size;
+      else if (state.showGliders) hiddenCount = state.curatedHiddenCategories.glider.size;
+      else if (state.curatedLayer && state.curatedHiddenCategories[state.curatedLayer]) {
+        hiddenCount = state.curatedHiddenCategories[state.curatedLayer].size;
+      } else if (state.showCarriers) {
+        if (state.section !== "ALL") hiddenCount += 1;
+        if (state.type !== "ALL") hiddenCount += 1;
+      }
+      badge.textContent = String(hiddenCount);
+      badge.classList.toggle("hidden", hiddenCount === 0);
+    }
+
     function updateMapMode() {
       const mainGrid = document.querySelector(".main-grid");
       mainGrid.classList.toggle("carriers-mode", state.showCarriers);
@@ -2019,14 +2629,17 @@ ${waypoints}
       document.getElementById("airliners-legend").classList.toggle("airliners-hidden", state.curatedLayer !== "airliners");
       if (state.curatedLayer) {
         const layer = CURATED_AIRFIELD_LAYERS[state.curatedLayer];
-        if (!isHelicopterLayer) {
+        if (!hasCuratedCategoryLegend) {
           document.getElementById("curated-legend-dot").style.backgroundColor = layer.color;
           document.getElementById("curated-legend-label").textContent = layer.title;
         }
       }
       updateLegendFilterButtons();
-      if (state.showFlightPlan || !state.showCarriers) {
+      updateMobileSheetLabel();
+      updateMobileLegendBadge();
+      if (state.showFlightPlan) {
         state.selectedId = null;
+        state.selectedAirfield = null;
         document.getElementById("detail-card").classList.add("hidden");
       }
     }
@@ -2074,6 +2687,7 @@ ${waypoints}
             ? "legend-filter-active-amphib"
             : "legend-filter-active");
       });
+      updateMobileLegendBadge();
     }
 
     function activateLayer(layerName) {
@@ -2085,7 +2699,9 @@ ${waypoints}
         : null;
       if (state.curatedLayer !== nextCuratedLayer) {
         state.curatedSearch = "";
-        document.getElementById("curated-search").value = "";
+        const cs = document.getElementById("curated-search");
+        cs.value = "";
+        toggleSearchClear(cs);
       }
       state.activeLayer = layerName;
       state.curatedLayer = nextCuratedLayer;
@@ -2094,26 +2710,33 @@ ${waypoints}
       state.showNavyShore = layerName === "navy-shore";
       state.showWarbirds = layerName === "warbirds";
       state.showGliders = layerName === "glider";
+      state.selectedId = null;
+      state.selectedAirfield = null;
+      document.getElementById("detail-card").classList.add("hidden");
       document.getElementById("military-menu").open = false;
+      document.getElementById("legend-dock").classList.remove("mobile-open");
+      document.getElementById("mobile-legend-toggle").setAttribute("aria-expanded", "false");
       updateMapMode();
       refreshAll();
     }
 
+    // Build dynamic legend menus once
     const euAirForceMenuItems = document.getElementById("eu-airforces-menu-items");
+    const euAirForceFrag = document.createDocumentFragment();
     EU_AIR_FORCE_SERVICES.forEach(service => {
       const button = document.createElement("button");
       button.type = "button";
       button.dataset.legendFilter = "airforce";
       button.dataset.filterValue = service;
       button.setAttribute("aria-pressed", "true");
-      button.className = "filter-pill active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md";
-
+      button.className = "filter-pill active justify-start px-2 py-1 rounded-md";
       const color = document.createElement("span");
-      color.className = "w-2.5 h-2.5 rounded-full";
+      color.className = "dot-swatch w-2.5 h-2.5 rounded-full";
       color.style.backgroundColor = AIR_FORCE_COLORS[service];
       button.append(color, document.createTextNode(service));
-      euAirForceMenuItems.append(button);
+      euAirForceFrag.appendChild(button);
     });
+    euAirForceMenuItems.appendChild(euAirForceFrag);
 
     ["helicopters", "bush", "ga", "airliners", "glider"].forEach(layerId => {
       const legendId = layerId === "helicopters" ? "helicopter" : layerId;
@@ -2121,6 +2744,7 @@ ${waypoints}
         ? GLIDER_AIRFIELD_CATEGORIES
         : CURATED_AIRFIELD_LAYERS[layerId].categories;
       const legendItems = document.getElementById(`${legendId}-legend-items`);
+      const frag = document.createDocumentFragment();
       categories.forEach(category => {
         const button = document.createElement("button");
         button.type = "button";
@@ -2128,14 +2752,14 @@ ${waypoints}
         button.dataset.filterLayer = layerId;
         button.dataset.filterValue = category.id;
         button.setAttribute("aria-pressed", "true");
-        button.className = "filter-pill active flex items-center gap-1.5 px-1.5 py-1 rounded";
-
+        button.className = "filter-pill active";
         const color = document.createElement("span");
-        color.className = "w-2.5 h-2.5 rounded-full";
+        color.className = "dot-swatch w-2.5 h-2.5 rounded-full";
         color.style.backgroundColor = category.color;
         button.append(color, document.createTextNode(category.label));
-        legendItems.append(button);
+        frag.appendChild(button);
       });
+      legendItems.appendChild(frag);
     });
 
     updateMapMode();
@@ -2150,7 +2774,7 @@ ${waypoints}
       shipSelect.appendChild(opt);
     });
 
-    // Subtle deterministic radial offsets for co-located markers
+    // Subtle deterministic radial offsets for co-located carrier markers
     const coordGroups = {};
     DEPLOYMENTS.forEach(d => {
       const key = `${d.lat.toFixed(2)},${d.lng.toFixed(2)}`;
@@ -2195,11 +2819,27 @@ ${waypoints}
 
     let width = mapPane.clientWidth || 900;
     let height = mapPane.clientHeight || 540;
+    let lastWidth = width;
+    let lastHeight = height;
     let projection = d3.geoNaturalEarth1();
     let path = d3.geoPath(projection);
     let currentTransform = d3.zoomIdentity;
-    let mapG, markersG, airforceMarkersG, navyshoreMarkersG, warbirdMarkersG, gliderMarkersG, curatedMarkersG, flightPlanLinesG, flightPlanStopsG, countriesG, countriesData = null;
+    let lastMarkerScale = -1;
+    let lastCarrierSpread = null;
+    let mapG, graticulePath, spherePath, markersG, airforceMarkersG, navyshoreMarkersG, warbirdMarkersG, gliderMarkersG, curatedMarkersG, flightPlanLinesG, flightPlanStopsG, countriesG, countriesData = null;
     let markerScaleFrame = null;
+
+    // Cache projected coordinates to avoid running D3 spherical projection math on every zoom/pan frame.
+    function projectPointCached(d) {
+      if (d._projVersion !== projVersion) {
+        const p = projection([d.lng, d.lat]);
+        d._px = p ? p[0] : null;
+        d._py = p ? p[1] : null;
+        d._projVersion = projVersion;
+      }
+      return d._px !== null ? [d._px, d._py] : null;
+    }
+    let projVersion = 1;
 
     const zoom = d3.zoom()
       .scaleExtent([1, 24])
@@ -2207,7 +2847,12 @@ ${waypoints}
         currentTransform = event.transform;
         if (mapG) {
           mapG.attr("transform", currentTransform);
-          updateMarkerScales();
+          const k = currentTransform.k;
+          const spreadNow = k < 4.5 ? 1 : 0.25;
+          // Only recalculate marker transforms when zoom scale changes — pure panning is a single GPU transform!
+          if (Math.abs(k - lastMarkerScale) > 0.002 || (state.showCarriers && spreadNow !== lastCarrierSpread)) {
+            scheduleMarkerScaleUpdate();
+          }
         }
       });
 
@@ -2225,12 +2870,19 @@ ${waypoints}
     function fitProjection() {
       width = mapPane.clientWidth || 900;
       height = mapPane.clientHeight || 540;
+      lastWidth = width;
+      lastHeight = height;
       svg.attr("viewBox", `0 0 ${width} ${height}`);
-      projection.fitExtent([[18, 52], [width - 18, height - 38]], { type: "Sphere" });
+      const padBottom = width > 640 ? 46 : 24;
+      projection.fitExtent([[16, 48], [width - 16, Math.max(height - padBottom, 120)]], { type: "Sphere" });
       path = d3.geoPath(projection);
+      projVersion += 1;
+      lastMarkerScale = -1;
+      lastCarrierSpread = null;
     }
 
-    function updateMarkerScales() {
+    function scheduleMarkerScaleUpdate(force = false) {
+      if (force) lastMarkerScale = -1;
       if (markerScaleFrame !== null) return;
       markerScaleFrame = requestAnimationFrame(() => {
         markerScaleFrame = null;
@@ -2238,45 +2890,65 @@ ${waypoints}
 
         const k = currentTransform.k;
         const invScale = 1 / Math.pow(k, 0.72);
+        const spreadFactor = k < 4.5 ? 1 : 0.25;
+        lastMarkerScale = k;
+        lastCarrierSpread = spreadFactor;
 
-        const positionMarkers = (selection, className, getPosition) => {
+        const applySimpleMarkers = (selection, className) => {
           selection.selectAll(className).each(function(d) {
-            const position = getPosition(d);
-            const p = projection(position);
-            if (p) this.setAttribute("transform", `translate(${p[0]}, ${p[1]}) scale(${invScale})`);
+            const p = projectPointCached(d);
+            if (p) this.setAttribute("transform", `translate(${p[0]},${p[1]}) scale(${invScale})`);
           });
         };
 
         if (state.showCarriers) {
-          positionMarkers(markersG, ".carrier-marker", d => {
-            const useOffset = k < 4.5 ? 1 : 0.25;
-            return [d.lng + d.offsetLng * useOffset, d.lat + d.offsetLat * useOffset];
+          markersG.selectAll(".carrier-marker").each(function(d) {
+            const p = projection([d.lng + d.offsetLng * spreadFactor, d.lat + d.offsetLat * spreadFactor]);
+            if (p) this.setAttribute("transform", `translate(${p[0]},${p[1]}) scale(${invScale})`);
           });
         }
-        if (state.showAirForce) positionMarkers(airforceMarkersG, ".airforce-marker", d => [d.lng, d.lat]);
-        if (state.showNavyShore) positionMarkers(navyshoreMarkersG, ".navyshore-marker", d => [d.lng, d.lat]);
-        if (state.showWarbirds) positionMarkers(warbirdMarkersG, ".warbird-marker", d => [d.lng, d.lat]);
-        if (state.showGliders) positionMarkers(gliderMarkersG, ".glider-marker", d => [d.lng, d.lat]);
-        if (state.curatedLayer) positionMarkers(curatedMarkersG, ".curated-marker", d => [d.lng, d.lat]);
+        if (state.showAirForce) applySimpleMarkers(airforceMarkersG, ".airforce-marker");
+        if (state.showNavyShore) applySimpleMarkers(navyshoreMarkersG, ".navyshore-marker");
+        if (state.showWarbirds) applySimpleMarkers(warbirdMarkersG, ".warbird-marker");
+        if (state.showGliders) applySimpleMarkers(gliderMarkersG, ".glider-marker");
+        if (state.curatedLayer) applySimpleMarkers(curatedMarkersG, ".curated-marker");
         if (flightPlanStopsG) {
-          positionMarkers(flightPlanStopsG, ".flight-plan-stop", d => [d.airport.lng, d.airport.lat]);
+          flightPlanStopsG.selectAll(".flight-plan-stop").each(function(d) {
+            const p = projectPointCached(d.airport);
+            if (p) this.setAttribute("transform", `translate(${p[0]},${p[1]}) scale(${invScale})`);
+          });
+          flightPlanStopsG.selectAll(".flight-plan-selected-point").each(function(d) {
+            const p = projection([d.lng, d.lat]);
+            if (p) this.setAttribute("transform", `translate(${p[0]},${p[1]}) scale(${invScale})`);
+          });
         }
       });
     }
 
+    const graticuleGeo = d3.geoGraticule().step([30, 30])();
+
     function renderBaseMap() {
       fitProjection();
-      svg.selectAll("*").remove();
+      if (mapG) {
+        // In-place resize update avoids tearing down and recreating 177+ SVG paths!
+        graticulePath.attr("d", path);
+        spherePath.attr("d", path);
+        if (countriesData) countriesG.selectAll("path").attr("d", path);
+        mapG.attr("transform", currentTransform);
+        renderFlightPlanRoute();
+        scheduleMarkerScaleUpdate(true);
+        return;
+      }
 
+      svg.selectAll("*").remove();
       mapG = svg.append("g").attr("class", "map-layer");
 
-      const graticule = d3.geoGraticule().step([30, 30]);
-      mapG.append("path")
-        .datum(graticule())
+      graticulePath = mapG.append("path")
+        .datum(graticuleGeo)
         .attr("class", "graticule")
         .attr("d", path);
 
-      mapG.append("path")
+      spherePath = mapG.append("path")
         .datum({ type: "Sphere" })
         .attr("class", "sphere-outline")
         .attr("d", path);
@@ -2303,12 +2975,7 @@ ${waypoints}
         .attr("class", "flight-plan-stops-layer")
         .attr("pointer-events", "none");
       mapG.attr("transform", currentTransform);
-      renderMarkers();
-      renderAirForceMarkers();
-      renderNavyShoreMarkers();
-      renderWarbirdMarkers();
-      renderGliderMarkers();
-      renderCuratedMarkers();
+      renderActiveMarkers();
       renderFlightPlanRoute();
     }
 
@@ -2316,14 +2983,22 @@ ${waypoints}
       if (!flightPlanLinesG || !flightPlanStopsG) return;
       const stops = getFlightPlanStops();
       const lineData = stops.length > 1 ? [stops] : [];
+      const lineD = route => path({
+        type: "LineString",
+        coordinates: route.map(stop => [stop.airport.lng, stop.airport.lat])
+      });
+
+      flightPlanLinesG.selectAll(".flight-plan-route-glow")
+        .data(lineData)
+        .join("path")
+        .attr("class", "flight-plan-route-glow")
+        .attr("d", lineD);
+
       flightPlanLinesG.selectAll(".flight-plan-route")
         .data(lineData)
         .join("path")
         .attr("class", "flight-plan-route")
-        .attr("d", route => path({
-          type: "LineString",
-          coordinates: route.map(stop => [stop.airport.lng, stop.airport.lat])
-        }));
+        .attr("d", lineD);
 
       const stopMarkers = flightPlanStopsG.selectAll(".flight-plan-stop")
         .data(stops, stop => `${stop.role}-${stop.airport.code}`);
@@ -2335,18 +3010,19 @@ ${waypoints}
         .attr("aria-hidden", "true");
       enter.append("circle")
         .attr("r", 8)
-        .attr("stroke", "#e2e8f0")
-        .attr("stroke-width", 1.5);
+        .attr("stroke", "#060b0e")
+        .attr("stroke-width", 2);
       enter.append("text")
         .attr("text-anchor", "middle")
         .attr("dy", "0.35em")
         .attr("font-size", 9)
         .attr("font-weight", 700)
-        .attr("fill", "#06101c")
+        .attr("fill", "#060b0e")
         .attr("pointer-events", "none");
       enter.append("title");
 
-      const merged = enter.merge(stopMarkers)
+      const invScale = 1 / Math.pow(currentTransform.k, 0.72);
+      enter.merge(stopMarkers)
         .attr("aria-label", stop => `${stop.role}: ${stop.airport.code} — ${stop.airport.name}`)
         .each(function(stop) {
           const marker = d3.select(this);
@@ -2358,37 +3034,54 @@ ${waypoints}
             : stop.role === "arrival" ? "A"
               : String(stop.index + 1));
           marker.select("title").text(`${stop.role}: ${stop.airport.code} — ${stop.airport.name}`);
+          const p = projectPointCached(stop.airport);
+          if (p) this.setAttribute("transform", `translate(${p[0]},${p[1]}) scale(${invScale})`);
         });
-      const invScale = 1 / Math.pow(currentTransform.k, 0.72);
-      merged.each(function(stop) {
-        const point = projection([stop.airport.lng, stop.airport.lat]);
-        if (point) this.setAttribute("transform", `translate(${point[0]}, ${point[1]}) scale(${invScale})`);
-      });
 
-      const selectedPointMarkers = flightPlanStopsG.selectAll(".flight-plan-selected-point")
+      flightPlanStopsG.selectAll(".flight-plan-selected-point")
         .data(state.flightPlanMapSelection ? [state.flightPlanMapSelection] : [])
-        .join(enter => {
-          const marker = enter.append("g")
+        .join(e => {
+          const marker = e.append("g")
             .attr("class", "flight-plan-selected-point")
             .attr("aria-hidden", "true");
           marker.append("circle")
             .attr("r", 12)
-            .attr("fill", "#38bdf8")
-            .attr("fill-opacity", 0.2)
-            .attr("stroke", "#7dd3fc")
+            .attr("fill", "#5eead4")
+            .attr("fill-opacity", 0.18)
+            .attr("stroke", "#5eead4")
             .attr("stroke-width", 2);
           marker.append("circle")
             .attr("r", 4)
-            .attr("fill", "#7dd3fc");
+            .attr("fill", "#99f6e4");
           marker.append("title");
           return marker;
         })
         .each(function(point) {
-          const location = projection([point.lng, point.lat]);
-          if (!location) return;
-          this.setAttribute("transform", `translate(${location[0]}, ${location[1]}) scale(${invScale})`);
+          const p = projection([point.lng, point.lat]);
+          if (!p) return;
+          this.setAttribute("transform", `translate(${p[0]},${p[1]}) scale(${invScale})`);
           d3.select(this).select("title").text(`Selected: ${point.code} — ${point.name}`);
         });
+    }
+
+    function clearInactiveMarkerLayers() {
+      if (!markersG) return;
+      if (!state.showCarriers) markersG.selectAll(".carrier-marker").remove();
+      if (!state.showAirForce) airforceMarkersG.selectAll(".airforce-marker").remove();
+      if (!state.showNavyShore) navyshoreMarkersG.selectAll(".navyshore-marker").remove();
+      if (!state.showWarbirds) warbirdMarkersG.selectAll(".warbird-marker").remove();
+      if (!state.showGliders) gliderMarkersG.selectAll(".glider-marker").remove();
+      if (!state.curatedLayer) curatedMarkersG.selectAll(".curated-marker").remove();
+    }
+
+    function renderActiveMarkers() {
+      clearInactiveMarkerLayers();
+      if (state.showCarriers) renderMarkers();
+      else if (state.showAirForce) renderAirForceMarkers();
+      else if (state.showNavyShore) renderNavyShoreMarkers();
+      else if (state.showWarbirds) renderWarbirdMarkers();
+      else if (state.showGliders) renderGliderMarkers();
+      else if (state.curatedLayer) renderCuratedMarkers();
     }
 
     function renderMarkers() {
@@ -2398,7 +3091,6 @@ ${waypoints}
 
       const sel = markersG.selectAll(".carrier-marker")
         .data(filtered, d => d.id);
-
       sel.exit().remove();
 
       const enter = sel.enter()
@@ -2439,8 +3131,8 @@ ${waypoints}
             .attr("class", "marker-shape")
             .attr("r", 5.2)
             .attr("fill", color)
-            .attr("fill-opacity", 0.92)
-            .attr("stroke", "#06101c")
+            .attr("fill-opacity", 0.94)
+            .attr("stroke", "#060b0e")
             .attr("stroke-width", 1.2);
         } else {
           g.append("rect")
@@ -2450,7 +3142,7 @@ ${waypoints}
             .attr("width", 8.6)
             .attr("height", 8.6)
             .attr("transform", "rotate(45)")
-            .attr("fill", "#071423")
+            .attr("fill", "#060b0e")
             .attr("stroke", color)
             .attr("stroke-width", 1.9);
         }
@@ -2459,7 +3151,31 @@ ${waypoints}
       const merged = enter.merge(sel);
       merged.attr("aria-label", d => `${d.code}, ${d.ship}, ${d.location}`);
       merged.classed("selected", d => d.id === state.selectedId);
-      updateMarkerScales();
+      scheduleMarkerScaleUpdate(true);
+    }
+
+    function bindAirfieldMarkerEvents(selection, getAriaLabel, getServiceLabel) {
+      selection
+        .attr("role", "button")
+        .attr("tabindex", 0)
+        .on("mouseenter", function(event, d) {
+          showTooltip(event, { ...d, service: getServiceLabel(d) });
+          d3.select(this).raise();
+        })
+        .on("mousemove", moveTooltip)
+        .on("mouseleave", hideTooltip)
+        .on("click", function(event, d) {
+          event.stopPropagation();
+          if (selectFlightPlanPointFromMap(d)) return;
+          selectAirfieldDetail(d, getServiceLabel(d));
+        })
+        .on("keydown", function(event, d) {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            if (selectFlightPlanPointFromMap(d)) return;
+            selectAirfieldDetail(d, getServiceLabel(d));
+          }
+        });
     }
 
     function renderAirForceMarkers() {
@@ -2468,44 +3184,23 @@ ${waypoints}
       document.getElementById("airforce-legend").classList.toggle("airforce-hidden", !state.showAirForce);
       const markers = airforceMarkersG.selectAll(".airforce-marker")
         .data(visibleBases, d => d.code);
-
       markers.exit().remove();
 
-      const enter = markers.enter()
-        .append("g")
-        .attr("class", "airforce-marker")
-        .attr("role", "button")
-        .attr("tabindex", 0)
-        .on("mouseenter", function(event, d) {
-          showTooltip(event, d);
-          d3.select(this).raise();
-        })
-        .on("mousemove", moveTooltip)
-        .on("mouseleave", hideTooltip)
-        .on("click", function(event, d) {
-          event.stopPropagation();
-          if (selectFlightPlanPointFromMap(d)) return;
-          zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
-          showToast(`${d.code} — ${d.name}`);
-        })
-        .on("keydown", function(event, d) {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            if (selectFlightPlanPointFromMap(d)) return;
-            zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
-            showToast(`${d.code} — ${d.name}`);
-          }
-        });
-
-      enter.append("circle").attr("r", 6).attr("fill", d => AIR_FORCE_COLORS[d.service]);
-      enter.append("title").text(d => `${d.code} — ${d.name}`);
+      const enter = markers.enter().append("g").attr("class", "airforce-marker");
+      bindAirfieldMarkerEvents(
+        enter,
+        d => `${d.code}, ${d.name}, ${getAirForceServiceLabel(d.service)}`,
+        d => getAirForceServiceLabel(d.service)
+      );
+      enter.append("circle").attr("r", 5.8).attr("fill", d => AIR_FORCE_COLORS[d.service]);
+      enter.append("title");
 
       enter.merge(markers)
         .attr("aria-label", d => `${d.code}, ${d.name}, ${getAirForceServiceLabel(d.service)}`)
         .each(function(d) {
           d3.select(this).select("title").text(`${d.code} — ${d.name}`);
         });
-      updateMarkerScales();
+      scheduleMarkerScaleUpdate(true);
     }
 
     function getFilteredAirBases() {
@@ -2530,30 +3225,20 @@ ${waypoints}
       list.replaceChildren();
 
       if (bases.length === 0) {
-        list.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">No airbases match your search.</div>`;
+        list.innerHTML = `<div class="text-center py-8 text-xs text-[#5e7781]">No airbases match your search.</div>`;
         return;
       }
 
+      const frag = document.createDocumentFragment();
       bases.forEach(base => {
+        const serviceLabel = getAirForceServiceLabel(base.service);
         const { card, selectButton } = createFlightPlanListCard(base, () => {
-          zoomToLonLat(base.lng, base.lat, Math.max(currentTransform.k, 8));
-          showToast(`${base.code} — ${base.name}`);
+          selectAirfieldDetail(base, serviceLabel, true);
         });
-        selectButton.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="w-2 h-2 rounded-full inline-block shrink-0" style="background:${AIR_FORCE_COLORS[base.service]}"></span>
-              <span class="text-xs font-semibold text-slate-100 truncate">${base.name}</span>
-            </div>
-            <span class="mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#081523] border border-[#224163] shrink-0" style="color:${AIR_FORCE_COLORS[base.service]}">${base.code}</span>
-          </div>
-          <div class="flex items-center justify-between gap-2 mt-1 text-[11px]">
-            <span class="text-slate-400 truncate">${base.detail}</span>
-            <span class="text-slate-500 shrink-0">${getAirForceServiceLabel(base.service)}</span>
-          </div>
-        `;
-        list.appendChild(card);
+        selectButton.appendChild(buildAirfieldCardContent(base, AIR_FORCE_COLORS[base.service], serviceLabel));
+        frag.appendChild(card);
       });
+      list.appendChild(frag);
     }
 
     function renderNavyShoreMarkers() {
@@ -2562,44 +3247,23 @@ ${waypoints}
       document.getElementById("navyshore-legend").classList.toggle("navyshore-hidden", !state.showNavyShore);
       const markers = navyshoreMarkersG.selectAll(".navyshore-marker")
         .data(visibleAirfields, d => d.code);
-
       markers.exit().remove();
 
-      const enter = markers.enter()
-        .append("g")
-        .attr("class", "navyshore-marker")
-        .attr("role", "button")
-        .attr("tabindex", 0)
-        .on("mouseenter", function(event, d) {
-          showTooltip(event, d);
-          d3.select(this).raise();
-        })
-        .on("mousemove", moveTooltip)
-        .on("mouseleave", hideTooltip)
-        .on("click", function(event, d) {
-          event.stopPropagation();
-          if (selectFlightPlanPointFromMap(d)) return;
-          zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
-          showToast(`${d.code} — ${d.name}`);
-        })
-        .on("keydown", function(event, d) {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            if (selectFlightPlanPointFromMap(d)) return;
-            zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
-            showToast(`${d.code} — ${d.name}`);
-          }
-        });
-
-      enter.append("circle").attr("r", 6).attr("fill", d => NAVY_COLORS[d.service]);
-      enter.append("title").text(d => `${d.code} — ${d.name}`);
+      const enter = markers.enter().append("g").attr("class", "navyshore-marker");
+      bindAirfieldMarkerEvents(
+        enter,
+        d => `${d.code}, ${d.name}, ${d.service}`,
+        d => d.service
+      );
+      enter.append("circle").attr("r", 5.8).attr("fill", d => NAVY_COLORS[d.service]);
+      enter.append("title");
 
       enter.merge(markers)
         .attr("aria-label", d => `${d.code}, ${d.name}, ${d.service}`)
         .each(function(d) {
           d3.select(this).select("title").text(`${d.code} — ${d.name}`);
         });
-      updateMarkerScales();
+      scheduleMarkerScaleUpdate(true);
     }
 
     function getFilteredNavyShore() {
@@ -2631,44 +3295,23 @@ ${waypoints}
       document.getElementById("warbird-legend").classList.toggle("warbird-hidden", !state.showWarbirds || !visibleSites.length);
       const markers = warbirdMarkersG.selectAll(".warbird-marker")
         .data(visibleSites, d => d.code);
-
       markers.exit().remove();
 
-      const enter = markers.enter()
-        .append("g")
-        .attr("class", "warbird-marker")
-        .attr("role", "button")
-        .attr("tabindex", 0)
-        .on("mouseenter", function(event, d) {
-          showTooltip(event, d);
-          d3.select(this).raise();
-        })
-        .on("mousemove", moveTooltip)
-        .on("mouseleave", hideTooltip)
-        .on("click", function(event, d) {
-          event.stopPropagation();
-          if (selectFlightPlanPointFromMap(d)) return;
-          zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
-          showToast(`${d.code} — ${d.name}`);
-        })
-        .on("keydown", function(event, d) {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            if (selectFlightPlanPointFromMap(d)) return;
-            zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
-            showToast(`${d.code} — ${d.name}`);
-          }
-        });
-
-      enter.append("circle").attr("r", 6).attr("fill", WAR_BIRDS_COLOR);
-      enter.append("title").text(d => `${d.code} — ${d.name}`);
+      const enter = markers.enter().append("g").attr("class", "warbird-marker");
+      bindAirfieldMarkerEvents(
+        enter,
+        d => `${d.code}, ${d.name}, warbird heritage site`,
+        () => "Warbird heritage"
+      );
+      enter.append("circle").attr("r", 5.8).attr("fill", WAR_BIRDS_COLOR);
+      enter.append("title");
 
       enter.merge(markers)
         .attr("aria-label", d => `${d.code}, ${d.name}, warbird heritage site`)
         .each(function(d) {
           d3.select(this).select("title").text(`${d.code} — ${d.name}`);
         });
-      updateMarkerScales();
+      scheduleMarkerScaleUpdate(true);
     }
 
     function getFilteredWarbirds() {
@@ -2686,27 +3329,19 @@ ${waypoints}
       list.replaceChildren();
 
       if (sites.length === 0) {
-        list.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">No warbird heritage sites match your search.</div>`;
+        list.innerHTML = `<div class="text-center py-8 text-xs text-[#5e7781]">No warbird heritage sites match your search.</div>`;
         return;
       }
 
+      const frag = document.createDocumentFragment();
       sites.forEach(site => {
         const { card, selectButton } = createFlightPlanListCard(site, () => {
-          zoomToLonLat(site.lng, site.lat, Math.max(currentTransform.k, 8));
-          showToast(`${site.code} — ${site.name}`);
+          selectAirfieldDetail(site, "Warbird heritage", true);
         });
-        selectButton.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="w-2 h-2 rounded-full inline-block shrink-0" style="background:${WAR_BIRDS_COLOR}"></span>
-              <span class="text-xs font-semibold text-slate-100 truncate">${site.name}</span>
-            </div>
-            <span class="mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#081523] border border-[#224163] shrink-0" style="color:${WAR_BIRDS_COLOR}">${site.code}</span>
-          </div>
-          <div class="mt-1 text-[11px] text-slate-400">${site.detail}</div>
-        `;
-        list.appendChild(card);
+        selectButton.appendChild(buildAirfieldCardContent(site, WAR_BIRDS_COLOR));
+        frag.appendChild(card);
       });
+      list.appendChild(frag);
     }
 
     function renderGliderMarkers() {
@@ -2715,37 +3350,16 @@ ${waypoints}
       document.getElementById("glider-legend").classList.toggle("glider-hidden", !state.showGliders);
       const markers = gliderMarkersG.selectAll(".glider-marker")
         .data(visibleAirfields, d => d.code);
-
       markers.exit().remove();
 
-      const enter = markers.enter()
-        .append("g")
-        .attr("class", "glider-marker")
-        .attr("role", "button")
-        .attr("tabindex", 0)
-        .on("mouseenter", function(event, d) {
-          showTooltip(event, { ...d, service: d.category || "Glider friendly" });
-          d3.select(this).raise();
-        })
-        .on("mousemove", moveTooltip)
-        .on("mouseleave", hideTooltip)
-        .on("click", function(event, d) {
-          event.stopPropagation();
-          if (selectFlightPlanPointFromMap(d)) return;
-          zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
-          showToast(`${d.code} — ${d.name}`);
-        })
-        .on("keydown", function(event, d) {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            if (selectFlightPlanPointFromMap(d)) return;
-            zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
-            showToast(`${d.code} — ${d.name}`);
-          }
-        });
-
-      enter.append("circle").attr("r", 6);
-      enter.append("title").text(d => `${d.code} — ${d.name}`);
+      const enter = markers.enter().append("g").attr("class", "glider-marker");
+      bindAirfieldMarkerEvents(
+        enter,
+        d => `${d.code}, ${d.name}, ${d.category || "glider-friendly airfield"}`,
+        d => d.category || "Glider friendly"
+      );
+      enter.append("circle").attr("r", 5.8);
+      enter.append("title");
 
       enter.merge(markers)
         .attr("aria-label", d => `${d.code}, ${d.name}, ${d.category || "glider-friendly airfield"}`)
@@ -2753,7 +3367,7 @@ ${waypoints}
           d3.select(this).select("circle").attr("fill", d.color);
           d3.select(this).select("title").text(`${d.code} — ${d.name}`);
         });
-      updateMarkerScales();
+      scheduleMarkerScaleUpdate(true);
     }
 
     function getGliderCategory(airfield) {
@@ -2790,50 +3404,19 @@ ${waypoints}
       list.replaceChildren();
 
       if (airfields.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "text-center py-8 text-xs text-slate-400";
-        empty.textContent = "No glider-friendly airfields match your search and category filters.";
-        list.appendChild(empty);
+        list.innerHTML = `<div class="text-center py-8 text-xs text-[#5e7781]">No glider-friendly airfields match your search and category filters.</div>`;
         return;
       }
 
+      const frag = document.createDocumentFragment();
       airfields.forEach(airfield => {
         const { card, selectButton } = createFlightPlanListCard(airfield, () => {
-          zoomToLonLat(airfield.lng, airfield.lat, Math.max(currentTransform.k, 8));
-          showToast(`${airfield.code} — ${airfield.name}`);
+          selectAirfieldDetail(airfield, airfield.category || "Glider friendly", true);
         });
-
-        const heading = document.createElement("div");
-        heading.className = "flex items-center justify-between gap-2";
-        const nameWrap = document.createElement("div");
-        nameWrap.className = "flex items-center gap-1.5 min-w-0";
-        const dot = document.createElement("span");
-        dot.className = "w-2 h-2 rounded-full inline-block shrink-0";
-        dot.style.background = airfield.color;
-        const name = document.createElement("span");
-        name.className = "text-xs font-semibold text-slate-100 truncate";
-        name.textContent = airfield.name;
-        nameWrap.append(dot, name);
-
-        const code = document.createElement("span");
-        code.className = "mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#081523] border border-[#224163] shrink-0";
-        code.style.color = airfield.color;
-        code.textContent = airfield.code;
-        heading.append(nameWrap, code);
-
-        const detail = document.createElement("div");
-        detail.className = "mt-1 flex items-center justify-between gap-2 text-[11px]";
-        const location = document.createElement("span");
-        location.className = "text-slate-400 truncate";
-        location.textContent = airfield.detail;
-        const category = document.createElement("span");
-        category.className = "shrink-0 font-medium";
-        category.style.color = airfield.color;
-        category.textContent = airfield.category;
-        detail.append(location, category);
-        selectButton.append(heading, detail);
-        list.appendChild(card);
+        selectButton.appendChild(buildAirfieldCardContent(airfield, airfield.color, airfield.category, airfield.color));
+        frag.appendChild(card);
       });
+      list.appendChild(frag);
     }
 
     function getCuratedCategory(layer, airfield) {
@@ -2870,36 +3453,15 @@ ${waypoints}
       document.getElementById("curated-legend").classList.toggle("curated-hidden", !state.curatedLayer || hasCategoryLegend || !airfields.length);
       const markers = curatedMarkersG.selectAll(".curated-marker")
         .data(airfields, d => d.code);
-
       markers.exit().remove();
 
-      const enter = markers.enter()
-        .append("g")
-        .attr("class", "curated-marker")
-        .attr("role", "button")
-        .attr("tabindex", 0)
-        .on("mouseenter", function(event, d) {
-          showTooltip(event, d);
-          d3.select(this).raise();
-        })
-        .on("mousemove", moveTooltip)
-        .on("mouseleave", hideTooltip)
-        .on("click", function(event, d) {
-          event.stopPropagation();
-          if (selectFlightPlanPointFromMap(d)) return;
-          zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
-          showToast(`${d.code} — ${d.name}`);
-        })
-        .on("keydown", function(event, d) {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            if (selectFlightPlanPointFromMap(d)) return;
-            zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
-            showToast(`${d.code} — ${d.name}`);
-          }
-        });
-
-      enter.append("circle").attr("r", 6);
+      const enter = markers.enter().append("g").attr("class", "curated-marker");
+      bindAirfieldMarkerEvents(
+        enter,
+        d => `${d.code}, ${d.name}, ${d.service}`,
+        d => d.service
+      );
+      enter.append("circle").attr("r", 5.8);
       enter.append("title");
 
       enter.merge(markers)
@@ -2908,10 +3470,10 @@ ${waypoints}
           d3.select(this).select("circle").attr("fill", d.color);
           d3.select(this).select("title").text(`${d.code} — ${d.name}`);
         });
-      if (layer) {
+      if (layer && !hasCategoryLegend) {
         document.getElementById("curated-legend-dot").style.backgroundColor = layer.color;
       }
-      updateMarkerScales();
+      scheduleMarkerScaleUpdate(true);
     }
 
     function renderCuratedList() {
@@ -2933,7 +3495,7 @@ ${waypoints}
 
       if (airfields.length === 0) {
         const empty = document.createElement("div");
-        empty.className = "text-center py-8 text-xs text-slate-400";
+        empty.className = "text-center py-8 text-xs text-[#5e7781]";
         empty.textContent = layer.categories?.length
           ? `No ${layer.title.toLowerCase()} match your search and category filters.`
           : `No ${layer.title.toLowerCase()} match your search.`;
@@ -2941,48 +3503,15 @@ ${waypoints}
         return;
       }
 
+      const frag = document.createDocumentFragment();
       airfields.forEach(airfield => {
         const { card, selectButton } = createFlightPlanListCard(airfield, () => {
-          zoomToLonLat(airfield.lng, airfield.lat, Math.max(currentTransform.k, 8));
-          showToast(`${airfield.code} — ${airfield.name}`);
+          selectAirfieldDetail(airfield, airfield.service, true);
         });
-
-        const heading = document.createElement("div");
-        heading.className = "flex items-center justify-between gap-2";
-        const nameWrap = document.createElement("div");
-        nameWrap.className = "flex items-center gap-1.5 min-w-0";
-        const dot = document.createElement("span");
-        dot.className = "w-2 h-2 rounded-full inline-block shrink-0";
-        dot.style.backgroundColor = airfield.color;
-        const name = document.createElement("span");
-        name.className = "text-xs font-semibold text-slate-100 truncate";
-        name.textContent = airfield.name;
-        nameWrap.append(dot, name);
-
-        const code = document.createElement("span");
-        code.className = "mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#081523] border border-[#224163] shrink-0";
-        code.style.color = airfield.color;
-        code.textContent = airfield.code;
-        heading.append(nameWrap, code);
-
-        const detail = document.createElement("div");
-        detail.className = airfield.category
-          ? "mt-1 flex items-center justify-between gap-2 text-[11px]"
-          : "mt-1 text-[11px] text-slate-400";
-        const location = document.createElement("span");
-        location.className = airfield.category ? "text-slate-400 truncate" : "";
-        location.textContent = airfield.detail;
-        detail.append(location);
-        if (airfield.category) {
-          const categoryLabel = document.createElement("span");
-          categoryLabel.className = "shrink-0 font-medium";
-          categoryLabel.style.color = airfield.color;
-          categoryLabel.textContent = airfield.category;
-          detail.append(categoryLabel);
-        }
-        selectButton.append(heading, detail);
-        list.appendChild(card);
+        selectButton.appendChild(buildAirfieldCardContent(airfield, airfield.color, airfield.category, airfield.color));
+        frag.appendChild(card);
       });
+      list.appendChild(frag);
     }
 
     function renderNavyShoreList() {
@@ -2993,30 +3522,19 @@ ${waypoints}
       list.replaceChildren();
 
       if (airfields.length === 0) {
-        list.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">No Navy airfields match your search.</div>`;
+        list.innerHTML = `<div class="text-center py-8 text-xs text-[#5e7781]">No Navy airfields match your search.</div>`;
         return;
       }
 
+      const frag = document.createDocumentFragment();
       airfields.forEach(airfield => {
         const { card, selectButton } = createFlightPlanListCard(airfield, () => {
-          zoomToLonLat(airfield.lng, airfield.lat, Math.max(currentTransform.k, 8));
-          showToast(`${airfield.code} — ${airfield.name}`);
+          selectAirfieldDetail(airfield, airfield.service, true);
         });
-        selectButton.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="w-2 h-2 rounded-full inline-block shrink-0" style="background:${NAVY_COLORS[airfield.service]}"></span>
-              <span class="text-xs font-semibold text-slate-100 truncate">${airfield.name}</span>
-            </div>
-            <span class="mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#081523] border border-[#224163] shrink-0" style="color:${NAVY_COLORS[airfield.service]}">${airfield.code}</span>
-          </div>
-          <div class="flex items-center justify-between gap-2 mt-1 text-[11px]">
-            <span class="text-slate-400 truncate">${airfield.detail}</span>
-            <span class="text-slate-500 shrink-0">${airfield.service}</span>
-          </div>
-        `;
-        list.appendChild(card);
+        selectButton.appendChild(buildAirfieldCardContent(airfield, NAVY_COLORS[airfield.service], airfield.service));
+        frag.appendChild(card);
       });
+      list.appendChild(frag);
     }
 
     function showTooltip(event, d) {
@@ -3044,10 +3562,8 @@ ${waypoints}
     }
 
     function moveTooltip(event) {
-      let x = event.clientX;
-      let y = event.clientY - 12;
-      x = Math.max(120, Math.min(window.innerWidth - 120, x));
-      y = Math.max(80, y);
+      const x = Math.max(120, Math.min(window.innerWidth - 120, event.clientX));
+      const y = Math.max(72, event.clientY - 12);
       tooltip.style.left = `${x}px`;
       tooltip.style.top = `${y}px`;
     }
@@ -3063,12 +3579,12 @@ ${waypoints}
         .translate(width / 2, height / 2)
         .scale(targetScale)
         .translate(-p[0], -p[1]);
-      svg.transition().duration(650).call(zoom.transform, t);
+      svg.transition().duration(550).ease(d3.easeCubicOut).call(zoom.transform, t);
     }
 
     function zoomToTheater(name) {
       if (name === "world") {
-        svg.transition().duration(600).call(zoom.transform, d3.zoomIdentity);
+        svg.transition().duration(500).ease(d3.easeCubicOut).call(zoom.transform, d3.zoomIdentity);
         return;
       }
       const th = THEATERS[name];
@@ -3076,7 +3592,39 @@ ${waypoints}
       zoomToLonLat(th.center[0], th.center[1], th.scaleRatio);
     }
 
+    // Unified detail card for non-carrier airfields (great for touch/mobile copy & quick flight planning)
+    function selectAirfieldDetail(airfield, badgeLabel, doZoom = false) {
+      state.selectedId = null;
+      state.selectedAirfield = airfield;
+      const card = document.getElementById("detail-card");
+      card.classList.remove("hidden");
+      atlasNote.classList.add("hidden");
+
+      const color = airfield.color || AIR_FORCE_COLORS[airfield.service] || NAVY_COLORS[airfield.service] || WAR_BIRDS_COLOR;
+      const secBadge = document.getElementById("dc-section");
+      secBadge.textContent = badgeLabel || airfield.service || LAYER_LABELS[state.activeLayer] || "Airfield";
+      secBadge.style.color = color;
+      secBadge.style.borderColor = color + "66";
+      secBadge.style.backgroundColor = color + "1f";
+
+      document.getElementById("dc-ship").textContent = airfield.name;
+      document.getElementById("dc-code").textContent = airfield.code;
+      document.getElementById("dc-type-label").textContent = "Layer";
+      document.getElementById("dc-type").textContent = LAYER_LABELS[state.activeLayer] || "Atlas";
+      document.getElementById("dc-location").textContent = airfield.detail || "";
+      document.getElementById("dc-region").textContent = "";
+      document.getElementById("dc-coords-label").textContent = "Coordinates";
+      document.getElementById("dc-coords").textContent = `${Number(airfield.lat).toFixed(4)}, ${Number(airfield.lng).toFixed(4)}`;
+      document.getElementById("dc-shared-wrap").classList.add("hidden");
+      document.getElementById("dc-plan-actions").classList.remove("hidden");
+
+      if (doZoom) {
+        zoomToLonLat(airfield.lng, airfield.lat, Math.max(currentTransform.k, 7));
+      }
+    }
+
     function selectDeployment(id, doZoom = false) {
+      state.selectedAirfield = null;
       state.selectedId = id;
       const d = DEPLOYMENTS.find(item => item.id === id);
       if (!d) return;
@@ -3089,25 +3637,28 @@ ${waypoints}
       const c = SECTION_COLORS[d.section];
       secBadge.style.color = c;
       secBadge.style.borderColor = c + "66";
-      secBadge.style.backgroundColor = c + "22";
+      secBadge.style.backgroundColor = c + "1f";
 
       document.getElementById("dc-ship").textContent = d.ship;
       document.getElementById("dc-code").textContent = d.code;
+      document.getElementById("dc-type-label").textContent = "Deployment";
       document.getElementById("dc-type").textContent = d.type;
       document.getElementById("dc-location").textContent = d.location;
       document.getElementById("dc-region").textContent = d.region || "Open Ocean";
+      document.getElementById("dc-coords-label").textContent = "Coordinates (Approx. Sea Area for POIs)";
       document.getElementById("dc-coords").textContent = `${d.lat.toFixed(4)}, ${d.lng.toFixed(4)}${d.approx ? " (approx. sea area)" : ""}`;
+      document.getElementById("dc-plan-actions").classList.add("hidden");
 
       const shared = DEPLOYMENTS.filter(item => item.groupKey === d.groupKey && item.id !== d.id);
       const swrap = document.getElementById("dc-shared-wrap");
       const sbox = document.getElementById("dc-shared");
-      sbox.innerHTML = "";
+      sbox.replaceChildren();
       if (shared.length > 0) {
         swrap.classList.remove("hidden");
         shared.forEach(s => {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "text-[10px] px-1.5 py-0.5 rounded bg-[#10263f] hover:bg-[#193b60] border border-[#274b73] text-slate-200 mono transition";
+          btn.className = "btn-subtle text-[10px] px-1.5 py-0.5 rounded mono";
           btn.textContent = `${s.code} · ${s.ship.split(" (")[0].replace("USS ", "").replace("HMS ", "")}`;
           btn.addEventListener("click", () => selectDeployment(s.id, false));
           sbox.appendChild(btn);
@@ -3173,77 +3724,103 @@ ${waypoints}
       document.getElementById("tab-loc-count").textContent = filtered.length;
 
       const listEl = document.getElementById("locations-list");
-      listEl.innerHTML = "";
+      listEl.replaceChildren();
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">No stations match your current filters.</div>`;
+        listEl.innerHTML = `<div class="text-center py-8 text-xs text-[#5e7781]">No stations match your current filters.</div>`;
         return;
       }
 
+      const frag = document.createDocumentFragment();
       filtered.forEach(d => {
         const { card, selectButton } = createFlightPlanListCard(d, () => selectDeployment(d.id, true), state.selectedId === d.id, false);
         card.dataset.id = d.id;
         const color = SECTION_COLORS[d.section];
-        const shape = d.type === "Static"
-          ? `<span class="w-2 h-2 rounded-full inline-block shrink-0" style="background:${color}"></span>`
-          : `<span class="w-2 h-2 rotate-45 border-[1.5px] inline-block shrink-0" style="border-color:${color}"></span>`;
 
-        selectButton.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 min-w-0">
-              ${shape}
-              <span class="text-xs font-semibold text-slate-100 truncate">${d.ship.replace(" - Flagship", "")}</span>
-            </div>
-            <span class="mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#081523] border border-[#224163] shrink-0" style="color:${color}">${d.code}</span>
-          </div>
-          <div class="flex items-center justify-between gap-2 mt-1 text-[11px]">
-            <span class="text-slate-300 truncate">${d.location}</span>
-            <span class="text-slate-500 shrink-0">${d.type}</span>
-          </div>
-        `;
-        listEl.appendChild(card);
+        const top = document.createElement("div");
+        top.className = "flex items-center justify-between gap-2";
+        const left = document.createElement("div");
+        left.className = "flex items-center gap-1.5 min-w-0";
+        const shape = document.createElement("span");
+        if (d.type === "Static") {
+          shape.className = "dot-swatch w-2 h-2 rounded-full inline-block shrink-0";
+          shape.style.background = color;
+        } else {
+          shape.className = "w-2 h-2 rotate-45 border-[1.5px] inline-block shrink-0";
+          shape.style.borderColor = color;
+        }
+        const shipName = document.createElement("span");
+        shipName.className = "text-xs font-medium text-[#edf4f6] truncate";
+        shipName.textContent = d.ship.replace(" - Flagship", "");
+        left.append(shape, shipName);
+
+        const codeBtn = document.createElement("span");
+        codeBtn.className = "code-badge mono text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0";
+        codeBtn.style.color = color;
+        codeBtn.title = `Copy ${d.code}`;
+        codeBtn.textContent = d.code;
+        codeBtn.addEventListener("click", event => {
+          event.stopPropagation();
+          copyText(d.code);
+        });
+        top.append(left, codeBtn);
+
+        const bottom = document.createElement("div");
+        bottom.className = "flex items-center justify-between gap-2 mt-1 text-[11px]";
+        const loc = document.createElement("span");
+        loc.className = "text-[#93acb5] truncate";
+        loc.textContent = d.location;
+        const type = document.createElement("span");
+        type.className = "text-[#5e7781] shrink-0 text-[10px]";
+        type.textContent = d.type;
+        bottom.append(loc, type);
+
+        selectButton.append(top, bottom);
+        frag.appendChild(card);
       });
+      listEl.appendChild(frag);
     }
 
     function renderEscorts() {
       const box = document.getElementById("escorts-list");
-      box.innerHTML = `
-        <div class="text-[11px] text-slate-400 px-1 pb-1">
-          These 6 Escort / Hard Deck units spawn globally with carrier task forces and have no fixed ICAO station.
-        </div>
-      `;
+      box.innerHTML = `<div class="text-[11px] text-[#93acb5] px-1 pb-1">These 6 Escort / Hard Deck units spawn globally with carrier task forces and have no fixed ICAO station.</div>`;
+      const frag = document.createDocumentFragment();
       GLOBAL_ESCORTS.forEach(e => {
         const color = SECTION_COLORS[e.section];
         const div = document.createElement("div");
-        div.className = "rounded-lg p-2.5 bg-[#0e2035] border border-[#1a334e]";
+        div.className = "rounded-lg p-2.5 bg-[#101a1f] border border-[#1b2c33]";
         div.innerHTML = `
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-semibold uppercase tracking-wide" style="color:${color}">${e.section}</span>
-            <span class="mono text-[10px] text-slate-400 bg-[#081523] px-1.5 py-0.5 rounded border border-[#1d3957]">GLOBAL</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wide" style="color:${color}">${escapeHtml(e.section)}</span>
+            <span class="mono text-[10px] text-[#93acb5] bg-[#060b0e] px-1.5 py-0.5 rounded border border-[#1b2c33]">GLOBAL</span>
           </div>
-          <div class="text-xs font-semibold text-slate-100 mt-1">${e.ship}</div>
-          <div class="text-[11px] text-slate-300 mt-0.5">${e.role}</div>
+          <div class="text-xs font-medium text-[#edf4f6] mt-1">${escapeHtml(e.ship)}</div>
+          <div class="text-[11px] text-[#93acb5] mt-0.5">${escapeHtml(e.role)}</div>
         `;
-        box.appendChild(div);
+        frag.appendChild(div);
       });
+      box.appendChild(frag);
     }
 
     function refreshAll() {
       updateLegendFilterButtons();
-      renderMarkers();
-      renderAirForceMarkers();
-      renderNavyShoreMarkers();
-      renderWarbirdMarkers();
-      renderGliderMarkers();
-      renderCuratedMarkers();
+      renderActiveMarkers();
       if (state.showCarriers) renderList();
-      if (state.showAirForce) renderAirForceList();
-      if (state.showNavyShore) renderNavyShoreList();
-      if (state.showWarbirds) renderWarbirdsList();
-      if (state.showGliders) renderGlidersList();
-      if (state.curatedLayer) renderCuratedList();
+      else if (state.showAirForce) renderAirForceList();
+      else if (state.showNavyShore) renderNavyShoreList();
+      else if (state.showWarbirds) renderWarbirdsList();
+      else if (state.showGliders) renderGlidersList();
+      else if (state.curatedLayer) renderCuratedList();
     }
 
+    function toggleSearchClear(input) {
+      const btn = input.id === "search-input"
+        ? document.getElementById("clear-search")
+        : document.querySelector(`[data-clear-for="${input.id}"]`);
+      if (btn) btn.classList.toggle("hidden", !input.value);
+    }
+
+    // Event bindings
     document.querySelectorAll("#map-view-buttons [data-layer]").forEach(button => {
       button.addEventListener("click", () => activateLayer(button.dataset.layer));
     });
@@ -3281,38 +3858,33 @@ ${waypoints}
         document.getElementById(buttonId).click();
       });
     });
-    document.getElementById("flight-plan-place-waypoint").addEventListener("click", () => {
+
+    const togglePlacementMode = () => {
       state.flightPlanMapPlacement = !state.flightPlanMapPlacement;
       state.flightPlanMapSelection = null;
       updateFlightPlanMapPlacementControl();
       renderFlightPlanPanel();
       renderFlightPlanRoute();
       showToast(state.flightPlanMapPlacement ? "Click a map point to choose how it fits in the route." : "Map selection canceled.");
+    };
+    document.getElementById("flight-plan-place-waypoint").addEventListener("click", togglePlacementMode);
+    document.getElementById("map-placement-cancel-btn").addEventListener("click", () => {
+      state.flightPlanMapPlacement = false;
+      updateFlightPlanMapPlacementControl();
     });
-    document.getElementById("flight-plan-point-departure").addEventListener("click", () => {
-      assignSelectedFlightPlanPoint("departure");
-    });
-    document.getElementById("flight-plan-point-arrival").addEventListener("click", () => {
-      assignSelectedFlightPlanPoint("arrival");
-    });
-    document.getElementById("flight-plan-point-append").addEventListener("click", () => {
-      assignSelectedFlightPlanPoint("waypoint");
-    });
-    document.getElementById("flight-plan-insert-before").addEventListener("click", () => {
-      insertSelectedFlightPlanPoint("before");
-    });
-    document.getElementById("flight-plan-insert-after").addEventListener("click", () => {
-      insertSelectedFlightPlanPoint("after");
-    });
+
+    document.getElementById("flight-plan-point-departure").addEventListener("click", () => assignSelectedFlightPlanPoint("departure"));
+    document.getElementById("flight-plan-point-arrival").addEventListener("click", () => assignSelectedFlightPlanPoint("arrival"));
+    document.getElementById("flight-plan-point-append").addEventListener("click", () => assignSelectedFlightPlanPoint("waypoint"));
+    document.getElementById("flight-plan-insert-before").addEventListener("click", () => insertSelectedFlightPlanPoint("before"));
+    document.getElementById("flight-plan-insert-after").addEventListener("click", () => insertSelectedFlightPlanPoint("after"));
     document.getElementById("flight-plan-cancel-map-selection").addEventListener("click", clearFlightPlanMapSelection);
 
     document.getElementById("flight-plan-clear").addEventListener("click", () => {
       state.flightPlan = { departure: null, waypoints: [], arrival: null };
       state.flightPlanMapSelection = null;
       state.flightPlanMapPlacement = false;
-      document.querySelectorAll(".flight-plan-airfield-search").forEach(input => {
-        input.value = "";
-      });
+      document.querySelectorAll(".flight-plan-airfield-search").forEach(input => { input.value = ""; });
       document.getElementById("flight-plan-airfield-options").replaceChildren();
       renderFlightPlanPanel();
       renderFlightPlanRoute();
@@ -3361,8 +3933,9 @@ ${waypoints}
 
     function clearCarrierSearch() {
       state.search = "";
-      document.getElementById("search-input").value = "";
-      document.getElementById("clear-search").classList.add("hidden");
+      const input = document.getElementById("search-input");
+      input.value = "";
+      toggleSearchClear(input);
       state.selectedId = null;
       document.getElementById("detail-card").classList.add("hidden");
     }
@@ -3372,17 +3945,15 @@ ${waypoints}
         const group = button.dataset.legendFilter;
         const value = button.dataset.filterValue;
         if (group === "carrier-section") {
-          const isSelected = state.section === value;
-          state.section = isSelected ? "ALL" : value;
+          state.section = state.section === value ? "ALL" : value;
           state.type = "ALL";
           state.ship = "ALL";
           document.getElementById("type-select").value = state.type;
           shipSelect.value = state.ship;
           clearCarrierSearch();
         } else if (group === "carrier-type") {
-          const isSelected = state.type === value;
           state.section = "ALL";
-          state.type = isSelected ? "ALL" : value;
+          state.type = state.type === value ? "ALL" : value;
           state.ship = "ALL";
           document.getElementById("type-select").value = state.type;
           shipSelect.value = state.ship;
@@ -3391,11 +3962,8 @@ ${waypoints}
           if (value === "EU Air Forces") {
             const hideAll = EU_AIR_FORCE_SERVICES.some(service => !state.airForceHiddenServices.has(service));
             EU_AIR_FORCE_SERVICES.forEach(service => {
-              if (hideAll) {
-                state.airForceHiddenServices.add(service);
-              } else {
-                state.airForceHiddenServices.delete(service);
-              }
+              if (hideAll) state.airForceHiddenServices.add(service);
+              else state.airForceHiddenServices.delete(service);
             });
           } else if (state.airForceHiddenServices.has(value)) {
             state.airForceHiddenServices.delete(value);
@@ -3406,11 +3974,8 @@ ${waypoints}
           if (value === "EU Navies") {
             const hideAll = EU_NAVY_SERVICES.some(service => !state.navyShoreHiddenServices.has(service));
             EU_NAVY_SERVICES.forEach(service => {
-              if (hideAll) {
-                state.navyShoreHiddenServices.add(service);
-              } else {
-                state.navyShoreHiddenServices.delete(service);
-              }
+              if (hideAll) state.navyShoreHiddenServices.add(service);
+              else state.navyShoreHiddenServices.delete(service);
             });
           } else if (state.navyShoreHiddenServices.has(value)) {
             state.navyShoreHiddenServices.delete(value);
@@ -3419,11 +3984,8 @@ ${waypoints}
           }
         } else if (group === "curated-category") {
           const hiddenCategories = state.curatedHiddenCategories[button.dataset.filterLayer];
-          if (hiddenCategories.has(value)) {
-            hiddenCategories.delete(value);
-          } else {
-            hiddenCategories.add(value);
-          }
+          if (hiddenCategories.has(value)) hiddenCategories.delete(value);
+          else hiddenCategories.add(value);
         }
         updateSectionFilterButtons();
         updateMapMode();
@@ -3431,60 +3993,59 @@ ${waypoints}
       });
     });
 
-    document.getElementById("airforce-search").addEventListener("input", event => {
-      state.airForceSearch = event.target.value;
-      renderAirForceMarkers();
-      renderAirForceList();
-    });
-    document.getElementById("navyshore-search").addEventListener("input", event => {
-      state.navyShoreSearch = event.target.value;
-      renderNavyShoreMarkers();
-      renderNavyShoreList();
-    });
-    document.getElementById("warbirds-search").addEventListener("input", event => {
-      state.warbirdsSearch = event.target.value;
-      renderWarbirdMarkers();
-      renderWarbirdsList();
-    });
-    document.getElementById("glider-search").addEventListener("input", event => {
-      state.gliderSearch = event.target.value;
-      renderGliderMarkers();
-      renderGlidersList();
-    });
-    document.getElementById("curated-search").addEventListener("input", event => {
-      state.curatedSearch = event.target.value;
-      renderCuratedMarkers();
-      renderCuratedList();
+    // Debounced search inputs for smooth mobile typing
+    const searchBindings = [
+      ["search-input", val => { state.search = val; refreshAll(); }],
+      ["airforce-search", val => { state.airForceSearch = val; renderAirForceMarkers(); renderAirForceList(); }],
+      ["navyshore-search", val => { state.navyShoreSearch = val; renderNavyShoreMarkers(); renderNavyShoreList(); }],
+      ["warbirds-search", val => { state.warbirdsSearch = val; renderWarbirdMarkers(); renderWarbirdsList(); }],
+      ["glider-search", val => { state.gliderSearch = val; renderGliderMarkers(); renderGlidersList(); }],
+      ["curated-search", val => { state.curatedSearch = val; renderCuratedMarkers(); renderCuratedList(); }]
+    ];
+    searchBindings.forEach(([id, handler]) => {
+      const input = document.getElementById(id);
+      const debounced = debounce(handler, 70);
+      input.addEventListener("input", () => {
+        toggleSearchClear(input);
+        debounced(input.value);
+      });
     });
 
-    const searchInput = document.getElementById("search-input");
-    const clearSearch = document.getElementById("clear-search");
-    searchInput.addEventListener("input", () => {
-      state.search = searchInput.value;
-      clearSearch.classList.toggle("hidden", !state.search);
-      refreshAll();
-    });
-    clearSearch.addEventListener("click", () => {
-      searchInput.value = "";
+    document.getElementById("clear-search").addEventListener("click", () => {
+      const input = document.getElementById("search-input");
+      input.value = "";
       state.search = "";
-      clearSearch.classList.add("hidden");
+      toggleSearchClear(input);
       refreshAll();
+      input.focus();
+    });
+
+    document.querySelectorAll("[data-clear-for]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.clearFor);
+        input.value = "";
+        toggleSearchClear(input);
+        input.dispatchEvent(new Event("input"));
+        input.focus();
+      });
     });
 
     document.querySelectorAll("#section-filters button").forEach(btn => {
       btn.addEventListener("click", () => {
         state.section = btn.dataset.section;
         updateSectionFilterButtons();
+        updateMobileLegendBadge();
         refreshAll();
       });
     });
 
-    document.getElementById("type-select").addEventListener("change", (e) => {
+    document.getElementById("type-select").addEventListener("change", e => {
       state.type = e.target.value;
+      updateMobileLegendBadge();
       refreshAll();
     });
 
-    shipSelect.addEventListener("change", (e) => {
+    shipSelect.addEventListener("change", e => {
       state.ship = e.target.value;
       refreshAll();
     });
@@ -3496,20 +4057,20 @@ ${waypoints}
 
     tabLoc.addEventListener("click", () => {
       state.activeTab = "locations";
-      tabLoc.classList.add("bg-[#163352]", "text-white");
-      tabLoc.classList.remove("text-slate-400");
-      tabEsc.classList.remove("bg-[#163352]", "text-white");
-      tabEsc.classList.add("text-slate-400");
+      tabLoc.classList.add("bg-[#15242b]", "text-[#edf4f6]");
+      tabLoc.classList.remove("text-[#5e7781]");
+      tabEsc.classList.remove("bg-[#15242b]", "text-[#edf4f6]");
+      tabEsc.classList.add("text-[#5e7781]");
       locList.classList.remove("hidden");
       escList.classList.add("hidden");
     });
 
     tabEsc.addEventListener("click", () => {
       state.activeTab = "escorts";
-      tabEsc.classList.add("bg-[#163352]", "text-white");
-      tabEsc.classList.remove("text-slate-400");
-      tabLoc.classList.remove("bg-[#163352]", "text-white");
-      tabLoc.classList.add("text-slate-400");
+      tabEsc.classList.add("bg-[#15242b]", "text-[#edf4f6]");
+      tabEsc.classList.remove("text-[#5e7781]");
+      tabLoc.classList.remove("bg-[#15242b]", "text-[#edf4f6]");
+      tabLoc.classList.add("text-[#5e7781]");
       escList.classList.remove("hidden");
       locList.classList.add("hidden");
     });
@@ -3519,37 +4080,118 @@ ${waypoints}
     });
 
     document.getElementById("zoom-in").addEventListener("click", () => {
-      svg.transition().duration(250).call(zoom.scaleBy, 1.5);
+      svg.transition().duration(220).call(zoom.scaleBy, 1.5);
     });
     document.getElementById("zoom-out").addEventListener("click", () => {
-      svg.transition().duration(250).call(zoom.scaleBy, 0.67);
+      svg.transition().duration(220).call(zoom.scaleBy, 0.67);
     });
-    document.getElementById("zoom-reset").addEventListener("click", () => {
-      zoomToTheater("world");
-    });
+    document.getElementById("zoom-reset").addEventListener("click", () => zoomToTheater("world"));
 
+    // Detail Card Controls
     document.getElementById("dc-close").addEventListener("click", () => {
       state.selectedId = null;
+      state.selectedAirfield = null;
       document.getElementById("detail-card").classList.add("hidden");
-      renderMarkers();
-      renderList();
+      if (state.showCarriers) {
+        renderMarkers();
+        renderList();
+      }
     });
-
     document.getElementById("dc-copy").addEventListener("click", () => {
-      const code = document.getElementById("dc-code").textContent;
-      copyText(code);
+      copyText(document.getElementById("dc-code").textContent);
     });
-
     document.getElementById("dc-zoom-here").addEventListener("click", () => {
-      const d = DEPLOYMENTS.find(item => item.id === state.selectedId);
-      if (d) zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 4.2));
+      if (state.selectedId !== null) {
+        const d = DEPLOYMENTS.find(item => item.id === state.selectedId);
+        if (d) zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 4.2));
+      } else if (state.selectedAirfield) {
+        zoomToLonLat(state.selectedAirfield.lng, state.selectedAirfield.lat, Math.max(currentTransform.k, 8));
+      }
+    });
+    document.getElementById("dc-reset-world").addEventListener("click", () => zoomToTheater("world"));
+
+    [
+      ["dc-plan-dep", "departure"],
+      ["dc-plan-arr", "arrival"],
+      ["dc-plan-wpt", "waypoint"]
+    ].forEach(([id, role]) => {
+      document.getElementById(id).addEventListener("click", () => {
+        if (state.selectedAirfield) addFlightPlanPointFromCard(state.selectedAirfield, role);
+      });
     });
 
-    document.getElementById("dc-reset-world").addEventListener("click", () => {
-      zoomToTheater("world");
+    // Mobile bottom sheet collapse/expand
+    const sidebarPane = document.getElementById("sidebar-pane");
+    const sheetToggle = document.getElementById("mobile-sheet-toggle");
+    const sheetAction = document.getElementById("mobile-sheet-action");
+    const toggleMobileSheet = () => {
+      const collapsed = sidebarPane.classList.toggle("sheet-collapsed");
+      sheetToggle.setAttribute("aria-expanded", String(!collapsed));
+      sheetAction.textContent = collapsed ? "Show" : "Hide";
+      setTimeout(() => {
+        if (Math.abs((mapPane.clientWidth || 0) - lastWidth) > 1 || Math.abs((mapPane.clientHeight || 0) - lastHeight) > 1) {
+          renderBaseMap();
+        }
+      }, 220);
+    };
+    sheetToggle.addEventListener("click", toggleMobileSheet);
+    sheetAction.addEventListener("click", toggleMobileSheet);
+
+    // Mobile legend filter popover toggle
+    const legendDock = document.getElementById("legend-dock");
+    const mobileLegendToggle = document.getElementById("mobile-legend-toggle");
+    mobileLegendToggle.addEventListener("click", event => {
+      event.stopPropagation();
+      const open = legendDock.classList.toggle("mobile-open");
+      mobileLegendToggle.setAttribute("aria-expanded", String(open));
     });
 
-    svg.on("click", (event) => {
+    // Close dropdown menus & mobile legend on outside click
+    document.addEventListener("click", event => {
+      document.querySelectorAll("details.layer-menu[open]").forEach(menu => {
+        if (!menu.contains(event.target)) menu.open = false;
+      });
+      if (legendDock.classList.contains("mobile-open") && !legendDock.contains(event.target)) {
+        legendDock.classList.remove("mobile-open");
+        mobileLegendToggle.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    // Keyboard shortcuts: '/' focuses active search, 'Escape' dismisses menus/overlays
+    document.addEventListener("keydown", event => {
+      const tag = document.activeElement?.tagName;
+      if (event.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+        const searchId = state.showFlightPlan ? "flight-plan-waypoint-search"
+          : state.showCarriers ? "search-input"
+            : state.showAirForce ? "airforce-search"
+              : state.showNavyShore ? "navyshore-search"
+                : state.showWarbirds ? "warbirds-search"
+                  : state.showGliders ? "glider-search"
+                    : "curated-search";
+        const target = document.getElementById(searchId);
+        if (target && !target.closest(".hidden")) {
+          event.preventDefault();
+          target.focus();
+        }
+      } else if (event.key === "Escape") {
+        document.querySelectorAll("details.layer-menu[open]").forEach(menu => { menu.open = false; });
+        if (legendDock.classList.contains("mobile-open")) {
+          legendDock.classList.remove("mobile-open");
+          mobileLegendToggle.setAttribute("aria-expanded", "false");
+        }
+        if (state.flightPlanMapPlacement) {
+          state.flightPlanMapPlacement = false;
+          updateFlightPlanMapPlacementControl();
+        } else if (state.selectedId !== null || state.selectedAirfield) {
+          state.selectedId = null;
+          state.selectedAirfield = null;
+          document.getElementById("detail-card").classList.add("hidden");
+          if (state.showCarriers) { renderMarkers(); renderList(); }
+        }
+      }
+    });
+
+    svg.on("click", event => {
       if (state.showFlightPlan) {
         if (!state.flightPlanMapPlacement) return;
         const [x, y] = d3.pointer(event, svg.node());
@@ -3562,23 +4204,32 @@ ${waypoints}
         selectFlightPlanMapPoint(createFlightPlanMapWaypoint(coordinates[0], coordinates[1]));
         return;
       }
-      if (!state.showCarriers) return;
-      state.selectedId = null;
-      document.getElementById("detail-card").classList.add("hidden");
-      renderMarkers();
-      renderList();
+      if (state.selectedId !== null || state.selectedAirfield) {
+        state.selectedId = null;
+        state.selectedAirfield = null;
+        document.getElementById("detail-card").classList.add("hidden");
+        if (state.showCarriers) {
+          renderMarkers();
+          renderList();
+        }
+      }
     });
 
+    // Resize listener ignores tiny mobile address-bar jitter
     let resizeTimer = null;
     window.addEventListener("resize", () => {
       if (resizeTimer !== null) clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         resizeTimer = null;
-        renderBaseMap();
+        const w = mapPane.clientWidth || 900;
+        const h = mapPane.clientHeight || 540;
+        if (Math.abs(w - lastWidth) > 2 || Math.abs(h - lastHeight) > 2) {
+          renderBaseMap();
+        }
       }, 120);
     });
 
-    // Render the active layer, then upgrade with Natural Earth polygons.
+    // Initial render, then progressively enrich with Natural Earth coastline polygons
     renderEscorts();
     refreshAll();
     renderBaseMap();
