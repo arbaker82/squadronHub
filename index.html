@@ -657,6 +657,7 @@
           <button id="airforce-legend-raf" type="button" data-legend-filter="airforce" data-filter-value="RAF" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span>RAF</button>
           <button id="airforce-legend-usaf" type="button" data-legend-filter="airforce" data-filter-value="USAF" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>USAF</button>
           <button id="airforce-legend-rnlaf" type="button" data-legend-filter="airforce" data-filter-value="RNLAF" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Koninklijke Luchtmacht</button>
+          <button id="airforce-legend-raaf" type="button" data-legend-filter="airforce" data-filter-value="RAAF" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:#facc15"></span>RAAF</button>
           <div class="flex items-center gap-1">
             <button id="eu-airforces-toggle" type="button" data-legend-filter="airforce" data-filter-value="EU Air Forces" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:linear-gradient(135deg,#a78bfa 20%,#818cf8 20% 40%,#22d3ee 40% 60%,#fb7185 60% 80%,#f97316 80%)"></span>EU Air Forces</button>
             <details id="eu-airforces-menu" class="layer-menu legend-menu">
@@ -669,6 +670,7 @@
           <button id="navyshore-legend-us" type="button" data-legend-filter="navyshore" data-filter-value="US Navy / US Marines" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:linear-gradient(90deg,#38bdf8 50%,#ef4444 50%)"></span>US Navy / US Marines</button>
           <button id="navyshore-legend-royal" type="button" data-legend-filter="navyshore" data-filter-value="Royal Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>Royal Navy / Royal Marines</button>
           <button id="navyshore-legend-dutch" type="button" data-legend-filter="navyshore" data-filter-value="Koninklijke Marine" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>Koninklijke Marine</button>
+          <button id="navyshore-legend-ran" type="button" data-legend-filter="navyshore" data-filter-value="Royal Australian Navy" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full" style="background:#f97316"></span>Royal Australian Navy</button>
           <div class="flex items-center gap-1">
             <button id="eu-navies-toggle" type="button" data-legend-filter="navyshore" data-filter-value="EU Navies" aria-pressed="true" class="filter-pill active flex items-center gap-1.5 px-2.5 py-1 rounded-md"><span class="w-2.5 h-2.5 rounded-full" style="background:linear-gradient(135deg,#818cf8 20%,#22d3ee 20% 40%,#fb7185 40% 60%,#f97316 60% 80%,#84cc16 80%)"></span>EU Navies</button>
             <details id="eu-navies-menu" class="layer-menu legend-menu">
@@ -853,6 +855,7 @@
       RAF: "#60a5fa",
       USAF: "#f87171",
       RNLAF: "#fbbf24",
+      RAAF: "#facc15",
       Luftwaffe: "#a78bfa",
       "French Air and Space Force": "#818cf8",
       "Italian Air Force": "#22d3ee",
@@ -1127,6 +1130,25 @@
       { service: "Swedish Air Force", code: "ESUP", name: "Pajala Air Base", detail: "Norrbotten, Sweden", lat: 67.2456, lng: 23.0689 }
     );
 
+    AIR_BASES.push(
+      { service: "RAAF", code: "YAMB", name: "RAAF Base Amberley", detail: "Queensland, Australia", lat: -27.635381, lng: 152.711223 },
+      { service: "RAAF", code: "YPDN", name: "RAAF Base Darwin", detail: "Northern Territory, Australia", lat: -12.41497, lng: 130.88185 },
+      { service: "RAAF", code: "YPED", name: "RAAF Base Edinburgh", detail: "South Australia, Australia", lat: -34.705705, lng: 138.615564 },
+      { service: "RAAF", code: "YPEA", name: "RAAF Base Pearce", detail: "Western Australia, Australia", lat: -31.667801, lng: 116.015 },
+      { service: "RAAF", code: "YGIG", name: "RAAF Base Gingin", detail: "Western Australia, Australia", lat: -31.4653, lng: 115.863 },
+      { service: "RAAF", code: "YSRI", name: "RAAF Base Richmond", detail: "New South Wales, Australia", lat: -33.604652, lng: 150.783051 },
+      { service: "RAAF", code: "YWLM", name: "RAAF Base Williamtown", detail: "New South Wales, Australia", lat: -32.796114, lng: 151.835025 },
+      { service: "RAAF", code: "YBTL", name: "RAAF Base Townsville", detail: "Queensland, Australia", lat: -19.252904, lng: 146.766512 },
+      { service: "RAAF", code: "YPTN", name: "RAAF Base Tindal", detail: "Northern Territory, Australia", lat: -14.5211, lng: 132.378006 },
+      { service: "RAAF", code: "YMES", name: "RAAF Base East Sale", detail: "Victoria, Australia", lat: -38.0989, lng: 147.149002 },
+      { service: "RAAF", code: "YSWG", name: "RAAF Base Wagga", detail: "New South Wales, Australia", lat: -35.163484, lng: 147.46832 },
+      { service: "RAAF", code: "YPLM", name: "RAAF Base Learmonth", detail: "Western Australia, Australia", lat: -22.235201, lng: 114.090024 },
+      { service: "RAAF", code: "YCIN", name: "RAAF Base Curtin", detail: "Western Australia, Australia", lat: -17.581389, lng: 123.828333 },
+      { service: "RAAF", code: "YBSG", name: "RAAF Base Scherger", detail: "Queensland, Australia", lat: -12.6239, lng: 142.087006 },
+      { service: "RAAF", code: "YMPC", name: "RAAF Williams, Point Cook Base", detail: "Victoria, Australia", lat: -37.932201, lng: 144.753006 },
+      { service: "RAAF", code: "YPWR", name: "RAAF Base Woomera", detail: "South Australia, Australia", lat: -31.144199, lng: 136.817001 }
+    );
+
     const WAR_BIRDS_COLOR = "#fb923c";
     const GLIDER_AIRFIELDS_COLOR = "#a3e635";
     const WAR_BIRD_AIRFIELDS = [
@@ -1167,6 +1189,7 @@
       "Koninklijke Marine": "#c084fc",
       "US Marine Corps": "#ef4444",
       "Royal Navy / Royal Marines": "#fbbf24",
+      "Royal Australian Navy": "#f97316",
       "French Navy": "#818cf8",
       "Italian Navy": "#22d3ee",
       "Spanish Navy": "#fb7185",
@@ -1292,7 +1315,8 @@
       { service: "Royal Danish Navy", code: "EKKA", name: "Karup Naval Air Station", detail: "Central Denmark Region", lat: 56.2975, lng: 9.12462 },
       { service: "Swedish Navy", code: "ESKN", name: "Berga Naval Air Base", detail: "Stockholm County, Sweden", lat: 59.0758, lng: 18.1444 },
       { service: "Finnish Navy", code: "EFUT", name: "Utin Finland Navy Helicopter Base", detail: "South Karelia, Finland", lat: 60.896, lng: 26.9385 },
-      { service: "Belgian Naval Component", code: "EBWE", name: "Weelde Naval Helicopter Station", detail: "Antwerp, Belgium", lat: 51.3947, lng: 4.96028 }
+      { service: "Belgian Naval Component", code: "EBWE", name: "Weelde Naval Helicopter Station", detail: "Antwerp, Belgium", lat: 51.3947, lng: 4.96028 },
+      { service: "Royal Australian Navy", code: "YSNW", name: "HMAS Albatross (Naval Air Station Nowra)", detail: "New South Wales, Australia", lat: -34.9466, lng: 150.542451 }
     );
 
 
