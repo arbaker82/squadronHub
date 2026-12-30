@@ -1,4 +1,45 @@
 // Curated Top 100 notable glider airfields from the community map; see README.md for selection notes.
+window.GLIDER_AIRFIELD_CATEGORIES = [
+  {
+    id: "mountain-wave",
+    label: "Mountain & Wave",
+    color: "#c084fc",
+    codes: [
+      "FAWC", "RJBD2", "RJBET", "RJCUJ", "YSCN", "YTMU", "YTWG", "EDER", "EDGD", "EDKG", "EDSD",
+      "EDST", "EDVI", "EGNP", "EGZM", "LCYSH", "LFMF", "LFNF", "LFUK", "LFUP", "LKKT", "LSZG",
+      "1CD4", "33V", "92A", "CAA8", "CEH2", "CYRC", "U14", "SBAX", "SBGW", "SCOM"
+    ]
+  },
+  {
+    id: "ridge-coastal",
+    label: "Ridge & Coastal",
+    color: "#38bdf8",
+    codes: [
+      "EDLO", "EGAI", "EGHV", "EGME", "EGMW", "EGNMH", "EGSZ", "EGVS", "EGYV", "YTYH", "CA84",
+      "KFRR", "S36", "SBIX", "4NY8", "79N", "W73"
+    ]
+  },
+  {
+    id: "flatland-thermals",
+    label: "Flatland Thermals",
+    color: "#a3e635",
+    codes: [
+      "RJBNV", "RJCTO", "RJCUN", "RJETY", "RJPPO", "RJRPE", "RJSSK", "RJT1", "RJXXC", "UUBM",
+      "UUEH", "YCAB", "EDFR", "EDMD", "EDOX", "EGCJ", "EGIW", "EGKX", "EGZE", "LFFL", "03G",
+      "14OI", "55LL", "CA69", "4DRTG", "E68", "K34", "KCBK", "KSYN", "SC79"
+    ]
+  },
+  {
+    id: "cross-country",
+    label: "Cross-Country & Competition",
+    color: "#fbbf24",
+    codes: [
+      "FAOI", "FAOHR", "FYPO", "YBEV", "YBLA", "YBUY", "YCUN", "YILW", "YKEP", "YMGF", "YSFL",
+      "YWKI", "LOAS", "4CL3", "8HSGR", "SAOL", "SAZC", "SAZE", "SBAQ", "SBBU", "SOUNR"
+    ]
+  }
+];
+
 window.GLIDER_AIRFIELDS = [
   {"code":"FAOI","name":"Orient Glider Airport","detail":"Africa","lat":-26.0377083418679,"lng":27.5951694709378},
   {"code":"FAOHR","name":"Kroonstad Glider Field","detail":"Africa","lat":-27.6805134,"lng":27.1386257},

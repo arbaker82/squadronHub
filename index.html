@@ -245,7 +245,10 @@
     #warbird-legend.warbird-hidden,
     #glider-legend.glider-hidden,
     #curated-legend.curated-hidden,
-    #helicopter-legend.helicopter-hidden { display: none; }
+    #helicopter-legend.helicopter-hidden,
+    #bush-legend.bush-hidden,
+    #ga-legend.ga-hidden,
+    #airliners-legend.airliners-hidden { display: none; }
     .carrier-marker .marker-shape {
       transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
     }
@@ -559,7 +562,7 @@
               <h2 class="text-xs font-semibold text-slate-100">Glider-friendly airfields</h2>
               <span id="glider-count" class="mono text-[10px] text-slate-400">100</span>
             </div>
-            <p class="text-[10px] text-amber-200/80">Top 100 community picks; not an official sim ranking.</p>
+            <p class="text-[10px] text-amber-200/80">Top 100 community picks, grouped by general soaring style.</p>
             <input
               id="glider-search"
               type="search"
@@ -714,13 +717,22 @@
           <span class="w-2.5 h-2.5 rounded-full bg-orange-400"></span>Warbird heritage sites
         </div>
         <div id="glider-legend" class="glider-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
-          <span class="w-2.5 h-2.5 rounded-full bg-lime-400"></span>Top 100 glider airfields
+          <div id="glider-legend-items" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
         <div id="curated-legend" class="curated-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
           <span id="curated-legend-dot" class="w-2.5 h-2.5 rounded-full"></span><span id="curated-legend-label"></span>
         </div>
         <div id="helicopter-legend" class="helicopter-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
           <div id="helicopter-legend-items" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+        <div id="bush-legend" class="bush-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
+          <div id="bush-legend-items" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+        <div id="ga-legend" class="ga-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
+          <div id="ga-legend-items" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+        <div id="airliners-legend" class="airliners-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
+          <div id="airliners-legend-items" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
 
         <!-- SVG Map -->
@@ -1374,7 +1386,13 @@
       airForceHiddenServices: new Set(),
       navyShoreSearch: "",
       navyShoreHiddenServices: new Set(),
-      helicopterHiddenCategories: new Set(),
+      curatedHiddenCategories: {
+        helicopters: new Set(),
+        bush: new Set(),
+        ga: new Set(),
+        airliners: new Set(),
+        glider: new Set()
+      },
       warbirdsSearch: "",
       gliderSearch: ""
     };
@@ -1428,8 +1446,12 @@
       document.getElementById("warbird-legend").classList.toggle("warbird-hidden", !state.showWarbirds);
       document.getElementById("glider-legend").classList.toggle("glider-hidden", !state.showGliders);
       const isHelicopterLayer = state.curatedLayer === "helicopters";
-      document.getElementById("curated-legend").classList.toggle("curated-hidden", !state.curatedLayer || isHelicopterLayer);
+      const hasCuratedCategoryLegend = Boolean(CURATED_AIRFIELD_LAYERS[state.curatedLayer]?.categories?.length);
+      document.getElementById("curated-legend").classList.toggle("curated-hidden", !state.curatedLayer || hasCuratedCategoryLegend);
       document.getElementById("helicopter-legend").classList.toggle("helicopter-hidden", !isHelicopterLayer);
+      document.getElementById("bush-legend").classList.toggle("bush-hidden", state.curatedLayer !== "bush");
+      document.getElementById("ga-legend").classList.toggle("ga-hidden", state.curatedLayer !== "ga");
+      document.getElementById("airliners-legend").classList.toggle("airliners-hidden", state.curatedLayer !== "airliners");
       if (state.curatedLayer) {
         const layer = CURATED_AIRFIELD_LAYERS[state.curatedLayer];
         if (!isHelicopterLayer) {
@@ -1455,8 +1477,10 @@
         const group = button.dataset.legendFilter;
         const isNavyshoreFilter = group === "navyshore";
         const isAirForceFilter = group === "airforce";
-        const isHelicopterFilter = group === "helicopter-category";
+        const isCuratedCategoryFilter = group === "curated-category";
         const filterValue = button.dataset.filterValue;
+        const filterLayer = button.dataset.filterLayer;
+        const hiddenCategories = state.curatedHiddenCategories[filterLayer];
         const isBulkFilter = (isNavyshoreFilter && filterValue === "EU Navies")
           || (isAirForceFilter && filterValue === "EU Air Forces");
         const hiddenServices = isNavyshoreFilter
@@ -1468,17 +1492,17 @@
         const serviceCount = isNavyshoreFilter ? EU_NAVY_SERVICES.length : EU_AIR_FORCE_SERVICES.length;
         const active = isBulkFilter
           ? visibleCount === serviceCount
-          : isHelicopterFilter
-            ? !state.helicopterHiddenCategories.has(filterValue)
+          : isCuratedCategoryFilter
+            ? !hiddenCategories.has(filterValue)
             : isNavyshoreFilter || isAirForceFilter
               ? !hiddenServices.has(filterValue)
               : selectedValues[group] === filterValue;
         const mixed = isBulkFilter && visibleCount > 0 && visibleCount < serviceCount;
         button.setAttribute("aria-pressed", mixed ? "mixed" : String(active));
         button.classList.remove("legend-filter-active", "legend-filter-active-uk", "legend-filter-active-amphib");
-        if (isNavyshoreFilter || isAirForceFilter || isHelicopterFilter) button.classList.toggle("active", active);
+        if (isNavyshoreFilter || isAirForceFilter || isCuratedCategoryFilter) button.classList.toggle("active", active);
         if (!active) return;
-        if (isNavyshoreFilter || isAirForceFilter || isHelicopterFilter) return;
+        if (isNavyshoreFilter || isAirForceFilter || isCuratedCategoryFilter) return;
         button.classList.add(filterValue === "UK CARRIERS"
           ? "legend-filter-active-uk"
           : filterValue === "AMPHIBIOUS"
@@ -1526,20 +1550,27 @@
       euAirForceMenuItems.append(button);
     });
 
-    const helicopterLegendItems = document.getElementById("helicopter-legend-items");
-    CURATED_AIRFIELD_LAYERS.helicopters.categories.forEach(category => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.dataset.legendFilter = "helicopter-category";
-      button.dataset.filterValue = category.id;
-      button.setAttribute("aria-pressed", "true");
-      button.className = "filter-pill active flex items-center gap-1.5 px-1.5 py-1 rounded";
+    ["helicopters", "bush", "ga", "airliners", "glider"].forEach(layerId => {
+      const legendId = layerId === "helicopters" ? "helicopter" : layerId;
+      const categories = layerId === "glider"
+        ? GLIDER_AIRFIELD_CATEGORIES
+        : CURATED_AIRFIELD_LAYERS[layerId].categories;
+      const legendItems = document.getElementById(`${legendId}-legend-items`);
+      categories.forEach(category => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.legendFilter = "curated-category";
+        button.dataset.filterLayer = layerId;
+        button.dataset.filterValue = category.id;
+        button.setAttribute("aria-pressed", "true");
+        button.className = "filter-pill active flex items-center gap-1.5 px-1.5 py-1 rounded";
 
-      const color = document.createElement("span");
-      color.className = "w-2.5 h-2.5 rounded-full";
-      color.style.backgroundColor = category.color;
-      button.append(color, document.createTextNode(category.label));
-      helicopterLegendItems.append(button);
+        const color = document.createElement("span");
+        color.className = "w-2.5 h-2.5 rounded-full";
+        color.style.backgroundColor = category.color;
+        button.append(color, document.createTextNode(category.label));
+        legendItems.append(button);
+      });
     });
 
     updateMapMode();
@@ -2017,7 +2048,7 @@
     function renderGliderMarkers() {
       if (!gliderMarkersG) return;
       const visibleAirfields = state.showGliders ? getFilteredGliders() : [];
-      document.getElementById("glider-legend").classList.toggle("glider-hidden", !state.showGliders || !visibleAirfields.length);
+      document.getElementById("glider-legend").classList.toggle("glider-hidden", !state.showGliders);
       const markers = gliderMarkersG.selectAll(".glider-marker")
         .data(visibleAirfields, d => d.code);
 
@@ -2029,7 +2060,7 @@
         .attr("role", "button")
         .attr("tabindex", 0)
         .on("mouseenter", function(event, d) {
-          showTooltip(event, { ...d, service: "Glider friendly" });
+          showTooltip(event, { ...d, service: d.category || "Glider friendly" });
           d3.select(this).raise();
         })
         .on("mousemove", moveTooltip)
@@ -2047,35 +2078,55 @@
           }
         });
 
-      enter.append("circle").attr("r", 6).attr("fill", GLIDER_AIRFIELDS_COLOR);
+      enter.append("circle").attr("r", 6);
       enter.append("title").text(d => `${d.code} — ${d.name}`);
 
       enter.merge(markers)
-        .attr("aria-label", d => `${d.code}, ${d.name}, glider-friendly airfield`)
+        .attr("aria-label", d => `${d.code}, ${d.name}, ${d.category || "glider-friendly airfield"}`)
         .each(function(d) {
+          d3.select(this).select("circle").attr("fill", d.color);
           d3.select(this).select("title").text(`${d.code} — ${d.name}`);
         });
       updateMarkerScales();
     }
 
+    function getGliderCategory(airfield) {
+      return GLIDER_AIRFIELD_CATEGORIES.find(category => category.codes.includes(airfield.code));
+    }
+
     function getFilteredGliders() {
       const q = state.gliderSearch.trim().toLowerCase();
+      const hiddenCategories = state.curatedHiddenCategories.glider;
       return GLIDER_AIRFIELDS.filter(airfield => {
+        const category = getGliderCategory(airfield);
+        if (category && hiddenCategories.has(category.id)) return false;
         if (!q) return true;
         return `${airfield.code} ${airfield.name} ${airfield.detail}`.toLowerCase().includes(q);
+      }).map(airfield => {
+        const category = getGliderCategory(airfield);
+        return {
+          ...airfield,
+          category: category?.label,
+          color: category?.color || GLIDER_AIRFIELDS_COLOR
+        };
       });
     }
 
     function renderGlidersList() {
       const airfields = getFilteredGliders();
       const list = document.getElementById("glider-list");
-      document.getElementById("glider-count").textContent = `${airfields.length} / ${GLIDER_AIRFIELDS.length}`;
+      const hiddenCategories = state.curatedHiddenCategories.glider;
+      const total = GLIDER_AIRFIELDS.filter(airfield => {
+        const category = getGliderCategory(airfield);
+        return !category || !hiddenCategories.has(category.id);
+      }).length;
+      document.getElementById("glider-count").textContent = `${airfields.length} / ${total}`;
       list.replaceChildren();
 
       if (airfields.length === 0) {
         const empty = document.createElement("div");
         empty.className = "text-center py-8 text-xs text-slate-400";
-        empty.textContent = "No glider-friendly airfields match your search.";
+        empty.textContent = "No glider-friendly airfields match your search and category filters.";
         list.appendChild(empty);
         return;
       }
@@ -2091,7 +2142,7 @@
         nameWrap.className = "flex items-center gap-1.5 min-w-0";
         const dot = document.createElement("span");
         dot.className = "w-2 h-2 rounded-full inline-block shrink-0";
-        dot.style.background = GLIDER_AIRFIELDS_COLOR;
+        dot.style.background = airfield.color;
         const name = document.createElement("span");
         name.className = "text-xs font-semibold text-slate-100 truncate";
         name.textContent = airfield.name;
@@ -2099,13 +2150,20 @@
 
         const code = document.createElement("span");
         code.className = "mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#081523] border border-[#224163] shrink-0";
-        code.style.color = GLIDER_AIRFIELDS_COLOR;
+        code.style.color = airfield.color;
         code.textContent = airfield.code;
         heading.append(nameWrap, code);
 
         const detail = document.createElement("div");
-        detail.className = "mt-1 text-[11px] text-slate-400";
-        detail.textContent = airfield.detail;
+        detail.className = "mt-1 flex items-center justify-between gap-2 text-[11px]";
+        const location = document.createElement("span");
+        location.className = "text-slate-400 truncate";
+        location.textContent = airfield.detail;
+        const category = document.createElement("span");
+        category.className = "shrink-0 font-medium";
+        category.style.color = airfield.color;
+        category.textContent = airfield.category;
+        detail.append(location, category);
         card.append(heading, detail);
         card.addEventListener("click", () => {
           zoomToLonLat(airfield.lng, airfield.lat, Math.max(currentTransform.k, 8));
@@ -2123,10 +2181,11 @@
       const layer = CURATED_AIRFIELD_LAYERS[state.curatedLayer];
       if (!layer) return [];
       const q = state.curatedSearch.trim().toLowerCase();
+      const hiddenCategories = state.curatedHiddenCategories[state.curatedLayer] || new Set();
       return layer.airfields
         .filter(airfield => {
           const category = getCuratedCategory(layer, airfield);
-          if (category && state.helicopterHiddenCategories.has(category.id)) return false;
+          if (category && hiddenCategories.has(category.id)) return false;
           return !q || `${airfield.code} ${airfield.name} ${airfield.detail}`.toLowerCase().includes(q);
         })
         .map(airfield => {
@@ -2144,7 +2203,8 @@
       if (!curatedMarkersG) return;
       const layer = CURATED_AIRFIELD_LAYERS[state.curatedLayer];
       const airfields = state.curatedLayer ? getFilteredCuratedAirfields() : [];
-      document.getElementById("curated-legend").classList.toggle("curated-hidden", !state.curatedLayer || state.curatedLayer === "helicopters" || !airfields.length);
+      const hasCategoryLegend = Boolean(layer?.categories?.length);
+      document.getElementById("curated-legend").classList.toggle("curated-hidden", !state.curatedLayer || hasCategoryLegend || !airfields.length);
       const markers = curatedMarkersG.selectAll(".curated-marker")
         .data(airfields, d => d.code);
 
@@ -2195,9 +2255,10 @@
 
       const airfields = getFilteredCuratedAirfields();
       const list = document.getElementById("curated-list");
+      const hiddenCategories = state.curatedHiddenCategories[state.curatedLayer] || new Set();
       const total = layer.airfields.filter(airfield => {
         const category = getCuratedCategory(layer, airfield);
-        return !category || !state.helicopterHiddenCategories.has(category.id);
+        return !category || !hiddenCategories.has(category.id);
       }).length;
       document.getElementById("curated-title").textContent = layer.title;
       document.getElementById("curated-count").textContent = `${airfields.length} / ${total}`;
@@ -2208,8 +2269,8 @@
       if (airfields.length === 0) {
         const empty = document.createElement("div");
         empty.className = "text-center py-8 text-xs text-slate-400";
-        empty.textContent = state.curatedLayer === "helicopters"
-          ? "No heliports match your search and category filters."
+        empty.textContent = layer.categories?.length
+          ? `No ${layer.title.toLowerCase()} match your search and category filters.`
           : `No ${layer.title.toLowerCase()} match your search.`;
         list.appendChild(empty);
         return;
@@ -2599,11 +2660,12 @@
           } else {
             state.navyShoreHiddenServices.add(value);
           }
-        } else if (group === "helicopter-category") {
-          if (state.helicopterHiddenCategories.has(value)) {
-            state.helicopterHiddenCategories.delete(value);
+        } else if (group === "curated-category") {
+          const hiddenCategories = state.curatedHiddenCategories[button.dataset.filterLayer];
+          if (hiddenCategories.has(value)) {
+            hiddenCategories.delete(value);
           } else {
-            state.helicopterHiddenCategories.add(value);
+            hiddenCategories.add(value);
           }
         }
         updateSectionFilterButtons();

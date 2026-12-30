@@ -136,7 +136,44 @@ window.CURATED_AIRFIELD_LAYERS = {
   "ga": {
     "title": "General aviation airfields",
     "color": "#38bdf8",
-    "note": "An editorial worldwide shortlist of 100 notable GA destinations, fly-in venues, historic fields, and active general-aviation hubs; not a traffic ranking.",
+    "note": "100 GA picks for urban flying, training, fly-ins, and leisure.",
+    "categories": [
+      {
+        "id": "executive-urban",
+        "label": "Executive & Urban GA",
+        "color": "#38bdf8",
+        "codes": [
+          "KTEB", "KVNY", "KAPA", "KSDL", "KPAO", "KSQL", "KMYF", "KCRQ", "KHHR", "KFUL", "KTOA",
+          "KBFI", "KPAE", "KADS", "KFTY", "KPDK", "KJYO", "KPWK", "KARR", "KUGN", "KFXE",
+          "KBCT", "KTMB", "KOPF", "KISM", "KORL", "KNEW", "KRBD", "KCMA", "KSEE", "KPOC", "KEMT",
+          "KFRG", "KBED", "KASH", "CYTZ", "CYHU", "EDLE", "EDMO", "LFLY", "EGSC", "FALA", "FAGC",
+          "FAPE", "FYWH", "SBMT", "SBJR", "SBBH", "SABE", "SBSP", "SBRJ", "SGAS", "WSSL", "MPTO",
+          "YBAF", "YMMB", "YMEN", "NZTG"
+        ]
+      },
+      {
+        "id": "community-training",
+        "label": "Community & Training",
+        "color": "#14b8a6",
+        "codes": [
+          "KFFC", "KHEF", "CYKF", "CYBW", "CZBB", "CYPK", "CZBA", "CYNJ", "CYFD", "CYOO", "EGTR",
+          "EGSG", "EGCB", "EGHP", "EGBJ", "EDMA", "EDNX", "EHTE", "EHLE", "FAPS", "YLIL", "YWGT",
+          "YBLT", "YSHL", "YBTH", "NZAR", "NZPP", "NZWB"
+        ]
+      },
+      {
+        "id": "fly-in-airshow",
+        "label": "Fly-In & Airshow",
+        "color": "#f97316",
+        "codes": ["KOSH", "KLAL", "EGLM", "EGBK", "NZOM"]
+      },
+      {
+        "id": "scenic-leisure",
+        "label": "Scenic & Leisure",
+        "color": "#c084fc",
+        "codes": ["KAVX", "EGKA", "EGHF", "LFMD", "LFLB", "LOWZ", "FASH", "NZNS", "NZNR"]
+      }
+    ],
     "airfields": [
       {
         "code": "KTEB",
@@ -843,7 +880,7 @@ window.CURATED_AIRFIELD_LAYERS = {
   "helicopters": {
     "title": "Heliports and helicopter sites",
     "color": "#34d399",
-    "note": "A global editorial Top 100 of city, medical, sightseeing, and aviation-heritage heliports from OurAirports, with about half serving medical sites. Many are restricted-use or emergency-only; not all are publicly accessible.",
+    "note": "100 medical, city, sightseeing, and heritage heliports; access may be restricted.",
     "categories": [
       {
         "id": "medical",
@@ -1592,7 +1629,46 @@ window.CURATED_AIRFIELD_LAYERS = {
   "bush": {
     "title": "Bush-plane airfields",
     "color": "#14b8a6",
-    "note": "An editorial Top 100 of notable backcountry strips, remote community fields, and scenic bush-flying destinations. Some identifiers are local rather than ICAO; simulator scenery and access vary by location.",
+    "note": "Top 100 bush sites for scenic, backcountry, mountain, and remote flying.",
+    "categories": [
+      {
+        "id": "scenic-tourist",
+        "label": "Scenic & Tourist",
+        "color": "#fbbf24",
+        "codes": [
+          "PATK", "PAHO", "PAVD", "PAWD", "PACV", "PAJN", "PAKT", "PADQ", "PAKN", "PAGS", "AK13",
+          "KSEZ", "KGCN", "PHKO", "PHNY", "VNPK", "AYMD", "AYTK", "AYKV", "NZMF", "NZQN", "NZMO",
+          "NZGT", "NZMC", "NZOU", "YBRM", "YHID", "BIIS", "BIEG", "BIAR", "BIBD", "BIVM", "EKVG",
+          "ENSB", "ENSH", "ENSD", "EGPR", "FBMN", "FAKN", "FASZ", "FAMN", "FAPN", "SCCI", "SCGZ", "SCTE",
+          "SBAT", "SBSN"
+        ]
+      },
+      {
+        "id": "backcountry",
+        "label": "Backcountry Strips",
+        "color": "#14b8a6",
+        "codes": ["PAST", "PAAL", "3U2", "U60", "S81", "85U", "U87", "ID67", "SBEK"]
+      },
+      {
+        "id": "mountain-high-altitude",
+        "label": "Mountain & High-Altitude",
+        "color": "#c084fc",
+        "codes": [
+          "KASE", "VNLK", "VNST", "VNBJ", "VNJL", "VNTJ", "VNBG", "VNPL", "AYMH", "AYGA", "AYCH",
+          "AYGW", "SPZO", "SPNC"
+        ]
+      },
+      {
+        "id": "remote-frontier",
+        "label": "Remote & Frontier",
+        "color": "#38bdf8",
+        "codes": [
+          "PABT", "PAOR", "PAUN", "PABE", "PAMC", "CYFB", "CYXY", "CYEV", "CYDA", "CYQH", "CYCO",
+          "CYHI", "CYZG", "CYGT", "CYXP", "CYTE", "CYKL", "CYLC", "CYVM", "CYAB", "CYIK", "CYUT",
+          "AYKM", "YKOW", "YBAS", "YTNK", "YLRE", "ENRA", "SPCL", "SBTF"
+        ]
+      }
+    ],
     "airfields": [
       {
         "code": "PATK",
@@ -2299,7 +2375,44 @@ window.CURATED_AIRFIELD_LAYERS = {
   "airliners": {
     "title": "Major airline airports",
     "color": "#60a5fa",
-    "note": "Top 50 airports by 2025 passenger traffic, plus 50 additional prominent global airline hubs. The additional 50 are an editorial shortlist, not an official rank order.",
+    "note": "Top 50 by traffic, plus global hubs, regional feeders, and leisure gateways; fleets vary.",
+    "categories": [
+      {
+        "id": "global-mega-hubs",
+        "label": "Global Mega-Hubs",
+        "color": "#60a5fa",
+        "codes": [
+          "KATL", "OMDB", "RJTT", "KDFW", "ZSPD", "KORD", "EGLL", "LTFM", "ZGGG", "KDEN", "VIDP",
+          "RKSI", "KLAX", "LFPG", "ZBAA", "WSSS", "EHAM", "LEMD", "ZGSZ", "WMKK", "EDDF", "VTBS",
+          "KJFK", "VHHH", "KMCO", "LEBL", "ZUTF", "VABB", "KMIA", "KLAS", "WIII", "KSFO", "OTHH",
+          "ZBAD", "KCLT", "OEJN", "KSEA", "RPLL", "KPHX", "LIRF", "ZSHC", "ZSSS", "ZUCK", "ZPPP",
+          "ZLXY", "LTFJ", "KIAH", "RCTP", "CYYZ", "SBGR"
+        ]
+      },
+      {
+        "id": "major-network-hubs",
+        "label": "Major Network Hubs",
+        "color": "#a78bfa",
+        "codes": [
+          "KDTW", "CYUL", "CYVR", "CYYC", "EGCC", "EIDW", "EDDM", "EDDB", "LOWW", "LSZH", "LSGG",
+          "EKCH", "ESSA", "EFHK", "ENGM", "SBBR", "SBGL", "SAEZ", "SCEL", "SKBO", "SPJC", "MPTO",
+          "MMMX", "MMMY", "RJBB", "VOBL", "VOMM", "VOCI", "YSSY", "YMML", "YBBN", "NZAA", "NZWN",
+          "NZCH"
+        ]
+      },
+      {
+        "id": "regional-feeder",
+        "label": "Regional & Feeder Airports",
+        "color": "#34d399",
+        "codes": ["KASE", "KJAC", "KEGE", "KHDN", "CYLW", "CYYJ", "EGAC", "RJSS"]
+      },
+      {
+        "id": "leisure-seasonal",
+        "label": "Leisure & Seasonal Gateways",
+        "color": "#fbbf24",
+        "codes": ["LIPZ", "MMUN", "MMSD", "MMPR", "ROAH", "VTCC", "WADD", "WBKK"]
+      }
+    ],
     "airfields": [
       {
         "code": "KATL",
@@ -2680,48 +2793,6 @@ window.CURATED_AIRFIELD_LAYERS = {
         "lng": -114.009933
       },
       {
-        "code": "CYOW",
-        "name": "Ottawa Macdonald-Cartier International Airport",
-        "detail": "Major global air hub · Ottawa, Canada",
-        "lat": 45.322498,
-        "lng": -75.669197
-      },
-      {
-        "code": "CYHZ",
-        "name": "Halifax / Stanfield International Airport",
-        "detail": "Major global air hub · Halifax, Canada",
-        "lat": 44.8807983398,
-        "lng": -63.5085983276
-      },
-      {
-        "code": "CYEG",
-        "name": "Edmonton International Airport",
-        "detail": "Major global air hub · Edmonton, Canada",
-        "lat": 53.3097,
-        "lng": -113.580002
-      },
-      {
-        "code": "CYWG",
-        "name": "Winnipeg / James Armstrong Richardson International Airport",
-        "detail": "Major global air hub · Winnipeg, Canada",
-        "lat": 49.909999847399995,
-        "lng": -97.2398986816
-      },
-      {
-        "code": "CYQB",
-        "name": "Quebec Jean Lesage International Airport",
-        "detail": "Major global air hub · Quebec, Canada",
-        "lat": 46.7911,
-        "lng": -71.393303
-      },
-      {
-        "code": "EGKK",
-        "name": "London Gatwick Airport",
-        "detail": "Major global air hub · London, United Kingdom",
-        "lat": 51.148744,
-        "lng": -0.185739
-      },
-      {
         "code": "EGCC",
         "name": "Manchester Airport",
         "detail": "Major global air hub · Manchester, Greater Manchester, United Kingdom",
@@ -2797,13 +2868,6 @@ window.CURATED_AIRFIELD_LAYERS = {
         "detail": "Major global air hub · Oslo (Gardermoen), NO",
         "lat": 60.193901,
         "lng": 11.1004
-      },
-      {
-        "code": "LFPO",
-        "name": "Paris-Orly Airport",
-        "detail": "Major global air hub · Paris (Orly, Val-de-Marne), France",
-        "lat": 48.729499,
-        "lng": 2.358963
       },
       {
         "code": "LIPZ",
@@ -2895,13 +2959,6 @@ window.CURATED_AIRFIELD_LAYERS = {
         "detail": "Major global air hub · Puerto Vallarta, Mexico",
         "lat": 20.679913,
         "lng": -105.254391
-      },
-      {
-        "code": "RJAA",
-        "name": "Narita International Airport",
-        "detail": "Major global air hub · Narita, Japan",
-        "lat": 35.76858,
-        "lng": 140.388714
       },
       {
         "code": "RJBB",
@@ -3000,6 +3057,62 @@ window.CURATED_AIRFIELD_LAYERS = {
         "detail": "Major global air hub · Christchurch, New Zealand",
         "lat": -43.489029,
         "lng": 172.532065
+      },
+      {
+        "code": "KASE",
+        "name": "Aspen-Pitkin County Airport (Sardy Field)",
+        "detail": "Regional / feeder · Aspen, USA",
+        "lat": 39.223202,
+        "lng": -106.869003
+      },
+      {
+        "code": "KJAC",
+        "name": "Jackson Hole Airport",
+        "detail": "Regional / feeder · Jackson, USA",
+        "lat": 43.6073,
+        "lng": -110.737999
+      },
+      {
+        "code": "KEGE",
+        "name": "Eagle County Regional Airport",
+        "detail": "Regional / feeder · Eagle, USA",
+        "lat": 39.64260101,
+        "lng": -106.9179993
+      },
+      {
+        "code": "KHDN",
+        "name": "Yampa Valley Airport",
+        "detail": "Regional / feeder · Hayden, USA",
+        "lat": 40.481201,
+        "lng": -107.218002
+      },
+      {
+        "code": "CYLW",
+        "name": "Kelowna International Airport",
+        "detail": "Regional / feeder · Kelowna, Canada",
+        "lat": 49.9561,
+        "lng": -119.377998
+      },
+      {
+        "code": "CYYJ",
+        "name": "Victoria International Airport",
+        "detail": "Regional / feeder · Victoria, Canada",
+        "lat": 48.647201,
+        "lng": -123.427792
+      },
+      {
+        "code": "EGAC",
+        "name": "George Best Belfast City Airport",
+        "detail": "Regional / feeder · Belfast, United Kingdom",
+        "lat": 54.618099,
+        "lng": -5.8725
+      },
+      {
+        "code": "RJSS",
+        "name": "Sendai Airport",
+        "detail": "Regional / feeder · Natori, Japan",
+        "lat": 38.139702,
+        "lng": 140.917007
       }
     ]
   }
