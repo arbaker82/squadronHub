@@ -171,6 +171,8 @@
       vector-effect: non-scaling-stroke;
     }
 
+    #world-map.waypoint-placement { cursor: crosshair; }
+
     #world-map {
       width: 100%;
       height: 100%;
@@ -603,47 +605,71 @@
         </div>
 
         <div id="flight-plan-sidebar" class="hidden flex flex-1 min-h-0 flex-col">
-          <div class="p-3 border-b border-[#1a334e] space-y-2.5 shrink-0">
+          <div class="p-3 border-b border-[#1a334e] shrink-0">
             <div class="flex items-center justify-between gap-2">
               <h2 class="text-xs font-semibold text-slate-100">Flight plan</h2>
               <button id="flight-plan-clear" type="button" class="text-[10px] text-slate-400 hover:text-white">Clear route</button>
             </div>
-            <p class="text-[10px] text-slate-400">Search an airport or click its marker. With Waypoint selected, click the map to place a custom point. Carriers and heliports are excluded.</p>
-            <label for="flight-plan-role" class="block text-[10px] font-medium text-slate-300">Point to add</label>
-            <select id="flight-plan-role" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 focus:outline-none focus:border-sky-400">
-              <option value="departure">Departure</option>
-              <option value="waypoint">Waypoint</option>
-              <option value="arrival">Arrival</option>
-            </select>
-            <label for="flight-plan-airfield-search" class="block text-[10px] font-medium text-slate-300">Airport</label>
-            <input
-              id="flight-plan-airfield-search"
-              type="search"
-              list="flight-plan-airfield-options"
-              autocomplete="off"
-              placeholder="Search by name or identifier..."
-              aria-label="Search flight plan airports"
-              class="w-full px-2.5 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400"
-            />
-            <datalist id="flight-plan-airfield-options"></datalist>
-            <button id="flight-plan-add" type="button" class="w-full rounded-lg bg-teal-400/15 border border-teal-300/40 px-2.5 py-1.5 text-xs font-semibold text-teal-100 hover:bg-teal-400/25">Add selected airport</button>
           </div>
           <div class="flex-1 min-h-0 overflow-y-auto custom-scroll p-3 space-y-3">
-            <div>
-              <h3 class="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Departure</h3>
-              <div id="flight-plan-departure" class="text-xs text-slate-300">Not set</div>
+            <div class="rounded-lg border border-[#1a334e] bg-[#0e2035] p-2.5 space-y-2">
+              <h3 class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Route</h3>
+              <div>
+                <h4 class="text-[10px] font-medium text-slate-400 mb-1">From</h4>
+                <div id="flight-plan-departure" class="text-xs text-slate-300">Not set</div>
+              </div>
+              <div>
+                <h4 class="text-[10px] font-medium text-slate-400 mb-1">Waypoints</h4>
+                <ol id="flight-plan-waypoints" class="space-y-1.5"></ol>
+                <p id="flight-plan-empty-waypoints" class="text-[11px] text-slate-500">Direct route (no stops yet).</p>
+              </div>
+              <div>
+                <h4 class="text-[10px] font-medium text-slate-400 mb-1">To</h4>
+                <div id="flight-plan-arrival" class="text-xs text-slate-300">Not set</div>
+              </div>
             </div>
-            <div>
-              <h3 class="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Waypoints</h3>
-              <ol id="flight-plan-waypoints" class="space-y-1.5"></ol>
+            <div id="flight-plan-map-selection" class="hidden rounded-lg border border-sky-300/30 bg-sky-400/5 p-2.5 space-y-2">
+              <div>
+                <p class="text-[10px] font-semibold uppercase tracking-wide text-sky-200">Selected point</p>
+                <p id="flight-plan-map-point-label" class="text-[11px] text-slate-100 truncate"></p>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="flight-plan-point-departure" type="button" class="rounded-lg bg-[#17304a] border border-[#294866] px-2 py-1.5 text-[11px] font-medium text-slate-100 hover:bg-[#203e5d]">Set departure</button>
+                <button id="flight-plan-point-arrival" type="button" class="rounded-lg bg-[#17304a] border border-[#294866] px-2 py-1.5 text-[11px] font-medium text-slate-100 hover:bg-[#203e5d]">Set arrival</button>
+              </div>
+              <button id="flight-plan-point-append" type="button" class="w-full rounded-lg bg-teal-400/15 border border-teal-300/40 px-2 py-1.5 text-[11px] font-medium text-teal-100 hover:bg-teal-400/25">Add as waypoint</button>
+              <label for="flight-plan-map-anchor" class="block text-[10px] font-medium text-slate-300">Insert relative to waypoint</label>
+              <select id="flight-plan-map-anchor" disabled class="w-full min-w-0 px-2 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-[11px] text-slate-100 focus:outline-none focus:border-sky-400"></select>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="flight-plan-insert-before" type="button" disabled class="rounded-lg bg-[#17304a] border border-[#294866] px-2 py-1.5 text-[11px] font-medium text-slate-100 hover:bg-[#203e5d] disabled:opacity-40">Waypoint before</button>
+                <button id="flight-plan-insert-after" type="button" disabled class="rounded-lg bg-[#17304a] border border-[#294866] px-2 py-1.5 text-[11px] font-medium text-slate-100 hover:bg-[#203e5d] disabled:opacity-40">Waypoint after</button>
+              </div>
+              <button id="flight-plan-cancel-map-selection" type="button" class="w-full text-[10px] text-slate-400 hover:text-white">Cancel selection</button>
             </div>
-            <div>
-              <h3 class="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Arrival</h3>
-              <div id="flight-plan-arrival" class="text-xs text-slate-300">Not set</div>
+            <div class="rounded-lg border border-[#1a334e] bg-[#0e2035] p-2.5 space-y-2">
+              <h3 class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Add waypoint</h3>
+              <input id="flight-plan-waypoint-search" class="flight-plan-airfield-search w-full px-2.5 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400" type="search" list="flight-plan-airfield-options" autocomplete="off" placeholder="Search airport or code..." aria-label="Search waypoint airport" />
+              <button id="flight-plan-add-waypoint" type="button" class="w-full rounded-lg bg-teal-400/15 border border-teal-300/40 px-2.5 py-1.5 text-xs font-semibold text-teal-100 hover:bg-teal-400/25">Add waypoint</button>
+              <button id="flight-plan-place-waypoint" type="button" aria-pressed="false" class="w-full rounded-lg bg-[#17304a] border border-[#294866] px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-[#203e5d]">Choose point on map</button>
+              <p id="flight-plan-map-help" class="hidden text-[10px] text-teal-200">Click a map location or any layer marker, then choose its place in the route.</p>
             </div>
-            <div class="border-t border-[#1a334e] pt-3 space-y-2.5">
-              <label for="flight-plan-title" class="block text-[10px] font-medium text-slate-300">Plan name</label>
-              <input id="flight-plan-title" type="text" maxlength="80" value="squadronHub Flight Plan" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 focus:outline-none focus:border-sky-400" />
+            <div class="rounded-lg border border-[#1a334e] bg-[#0e2035] p-2.5 space-y-2">
+              <h3 class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Flight plan airports</h3>
+              <label for="flight-plan-departure-search" class="block text-[10px] font-medium text-slate-300">From</label>
+              <div class="flex gap-1.5">
+                <input id="flight-plan-departure-search" class="flight-plan-airfield-search min-w-0 flex-1 px-2.5 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400" type="search" list="flight-plan-airfield-options" autocomplete="off" placeholder="Search airport or code..." aria-label="Search departure airport" />
+                <button id="flight-plan-set-departure" type="button" class="rounded-lg bg-[#17304a] border border-[#294866] px-2.5 text-[11px] font-semibold text-slate-100 hover:bg-[#203e5d]">Set</button>
+              </div>
+              <label for="flight-plan-arrival-search" class="block text-[10px] font-medium text-slate-300">To</label>
+              <div class="flex gap-1.5">
+                <input id="flight-plan-arrival-search" class="flight-plan-airfield-search min-w-0 flex-1 px-2.5 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400" type="search" list="flight-plan-airfield-options" autocomplete="off" placeholder="Search airport or code..." aria-label="Search arrival airport" />
+                <button id="flight-plan-set-arrival" type="button" class="rounded-lg bg-[#17304a] border border-[#294866] px-2.5 text-[11px] font-semibold text-slate-100 hover:bg-[#203e5d]">Set</button>
+              </div>
+              <datalist id="flight-plan-airfield-options"></datalist>
+            </div>
+            <details class="rounded-lg border border-[#1a334e] bg-[#0e2035]">
+              <summary class="cursor-pointer px-2.5 py-2 text-[11px] font-medium text-slate-300">Flight options</summary>
+              <div class="px-2.5 pb-2.5">
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label for="flight-plan-type" class="block text-[10px] font-medium text-slate-300 mb-1">Rules</label>
@@ -657,8 +683,11 @@
                   <input id="flight-plan-altitude" type="number" min="0" max="60000" step="500" value="5000" class="w-full px-2 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 focus:outline-none focus:border-sky-400" />
                 </div>
               </div>
+              </div>
+            </details>
+            <div class="space-y-2">
               <button id="flight-plan-export" type="button" class="w-full rounded-lg bg-sky-400/15 border border-sky-300/40 px-2.5 py-2 text-xs font-semibold text-sky-100 hover:bg-sky-400/25" disabled>Export MSFS .pln</button>
-              <p class="text-[10px] text-slate-500">Some local identifiers may not match the airport ID used by your MSFS installation.</p>
+              <p class="text-[10px] text-slate-500">Some local airport IDs may not match your MSFS installation.</p>
             </div>
           </div>
         </div>
@@ -1467,6 +1496,8 @@
       warbirdsSearch: "",
       gliderSearch: "",
       showFlightPlan: false,
+      flightPlanMapPlacement: false,
+      flightPlanMapSelection: null,
       flightPlan: {
         departure: null,
         waypoints: [],
@@ -1549,7 +1580,16 @@
 
       const list = document.getElementById("flight-plan-waypoints");
       list.replaceChildren();
+      document.getElementById("flight-plan-empty-waypoints").classList.toggle("hidden", state.flightPlan.waypoints.length > 0);
+      const anchorSelect = document.getElementById("flight-plan-map-anchor");
+      const previousAnchor = anchorSelect.value;
+      anchorSelect.replaceChildren();
       state.flightPlan.waypoints.forEach((airport, index) => {
+        const option = document.createElement("option");
+        option.value = airport.code;
+        option.textContent = `${index + 1}. ${airport.code} — ${airport.name}`;
+        anchorSelect.appendChild(option);
+
         const item = document.createElement("li");
         item.className = "flex items-center justify-between gap-2 rounded-lg bg-[#0e2035] border border-[#1a334e] px-2.5 py-2";
         const label = document.createElement("span");
@@ -1592,22 +1632,35 @@
         item.append(label, controls);
         list.appendChild(item);
       });
+      if (state.flightPlan.waypoints.some(airport => airport.code === previousAnchor)) {
+        anchorSelect.value = previousAnchor;
+      }
+      anchorSelect.disabled = state.flightPlan.waypoints.length === 0;
+      document.getElementById("flight-plan-insert-before").disabled = anchorSelect.disabled;
+      document.getElementById("flight-plan-insert-after").disabled = anchorSelect.disabled;
+
+      const selectionPanel = document.getElementById("flight-plan-map-selection");
+      selectionPanel.classList.toggle("hidden", !state.flightPlanMapSelection);
+      document.getElementById("flight-plan-map-point-label").textContent = state.flightPlanMapSelection
+        ? `${state.flightPlanMapSelection.code} — ${state.flightPlanMapSelection.name}`
+        : "";
 
       document.getElementById("flight-plan-export").disabled =
         !state.flightPlan.departure || !state.flightPlan.arrival;
+      updateFlightPlanMapPlacementControl();
     }
 
     function addFlightPlanAirport(airport, role) {
       if (!airport || !["departure", "waypoint", "arrival"].includes(role)) {
-        showToast("Choose a valid airport and point role.");
-        return;
+        showToast("Choose a valid airport.");
+        return false;
       }
 
       const code = airport.code.toUpperCase();
       const currentStops = getFlightPlanStops();
       if (currentStops.some(stop => stop.airport.code === code)) {
         showToast(`${code} is already in this flight plan.`);
-        return;
+        return false;
       }
 
       if (role === "waypoint") {
@@ -1618,41 +1671,177 @@
       renderFlightPlanPanel();
       renderFlightPlanRoute();
       showToast(`${code} added as ${role}.`);
+      return true;
     }
 
-    function addFlightPlanMapWaypoint(lng, lat) {
+    function createFlightPlanMapWaypoint(lng, lat, name, detail) {
       const usedCodes = new Set(getFlightPlanStops().map(stop => stop.airport.code));
       let number = 1;
       while (usedCodes.has(`WP${number}`)) number += 1;
-      const waypoint = {
+      return {
         code: `WP${number}`,
-        name: `Map waypoint ${number}`,
-        detail: `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
+        name: name || `Map waypoint ${number}`,
+        detail: detail || `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
         lat,
         lng,
         plnType: "User"
       };
-      addFlightPlanAirport(waypoint, "waypoint");
     }
 
-    function addFlightPlanAirportFromMap(airfield) {
-      if (!state.showFlightPlan) return false;
-      if (state.curatedLayer === "helicopters") {
-        showToast("Heliports are not included in airport flight plans.");
-        return true;
-      }
+    function selectFlightPlanMapPoint(point) {
+      state.flightPlanMapSelection = point;
+      state.flightPlanMapPlacement = false;
+      state.selectedId = null;
+      document.getElementById("detail-card").classList.add("hidden");
+      if (state.showCarriers) renderMarkers();
+      renderFlightPlanPanel();
+      renderFlightPlanRoute();
+      showToast(`${point.code} selected. Choose how to place it in the route.`);
+    }
 
-      const airport = flightPlanAirfieldsByCode.get(String(airfield.code || "").trim().toUpperCase());
-      if (!airport) {
-        showToast("This marker is not in the flight-plan airport list.");
-        return true;
+    function clearFlightPlanMapSelection() {
+      state.flightPlanMapSelection = null;
+      state.flightPlanMapPlacement = false;
+      renderFlightPlanPanel();
+      renderFlightPlanRoute();
+    }
+
+    function assignSelectedFlightPlanPoint(role) {
+      const point = state.flightPlanMapSelection;
+      if (!point) return;
+      if (addFlightPlanAirport(point, role)) {
+        state.flightPlanMapSelection = null;
+        renderFlightPlanPanel();
+        renderFlightPlanRoute();
       }
-      addFlightPlanAirport(airport, document.getElementById("flight-plan-role").value);
+    }
+
+    function insertSelectedFlightPlanPoint(position) {
+      const point = state.flightPlanMapSelection;
+      const anchorCode = document.getElementById("flight-plan-map-anchor").value;
+      const anchorIndex = state.flightPlan.waypoints.findIndex(airport => airport.code === anchorCode);
+      if (!point || anchorIndex < 0) {
+        showToast("Choose an existing waypoint as the insertion point.");
+        return;
+      }
+      if (getFlightPlanStops().some(stop => stop.airport.code === point.code)) {
+        showToast(`${point.code} is already in this flight plan.`);
+        return;
+      }
+      const insertIndex = anchorIndex + (position === "after" ? 1 : 0);
+      state.flightPlan.waypoints.splice(insertIndex, 0, point);
+      state.flightPlanMapSelection = null;
+      renderFlightPlanPanel();
+      renderFlightPlanRoute();
+      showToast(`${point.code} added ${position} ${anchorCode}.`);
+    }
+
+    function updateFlightPlanMapPlacementControl() {
+      const button = document.getElementById("flight-plan-place-waypoint");
+      button.setAttribute("aria-pressed", String(state.flightPlanMapPlacement));
+      button.textContent = state.flightPlanMapPlacement ? "Cancel map selection" : "Choose point on map";
+      button.classList.toggle("border-teal-300", state.flightPlanMapPlacement);
+      button.classList.toggle("text-teal-100", state.flightPlanMapPlacement);
+      document.getElementById("flight-plan-map-help").classList.toggle("hidden", !state.flightPlanMapPlacement);
+      document.getElementById("world-map").classList.toggle("waypoint-placement", state.flightPlanMapPlacement);
+    }
+
+    function getFlightPlanPointFromMap(airfield) {
+      const airport = flightPlanAirfieldsByCode.get(String(airfield.code || "").trim().toUpperCase());
+      if (airport) return airport;
+
+      const lat = Number(airfield.lat);
+      const lng = Number(airfield.lng);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+        showToast("This map marker does not have valid route coordinates.");
+        return null;
+      }
+      const name = airfield.ship
+        ? `${airfield.ship} — ${airfield.location || airfield.region || "Carrier location"}`
+        : airfield.name || "Map point";
+      const detailParts = [airfield.code, airfield.detail, airfield.approx ? "Approximate location" : ""].filter(Boolean);
+      return createFlightPlanMapWaypoint(lng, lat, name, detailParts.join(" · "));
+    }
+
+    function selectFlightPlanPointFromMap(airfield) {
+      if (!state.showFlightPlan) return false;
+      const point = getFlightPlanPointFromMap(airfield);
+      if (point) selectFlightPlanMapPoint(point);
       return true;
     }
 
-    function updateFlightPlanAirportOptions() {
-      const query = document.getElementById("flight-plan-airfield-search").value.trim().toLowerCase();
+    function addFlightPlanPointFromCard(entry, role) {
+      const point = getFlightPlanPointFromMap(entry);
+      if (point) addFlightPlanAirport(point, role);
+    }
+
+    function createFlightPlanCardActions(entry) {
+      const menu = document.createElement("details");
+      menu.className = "mt-2";
+      menu.addEventListener("click", event => event.stopPropagation());
+
+      const summary = document.createElement("summary");
+      summary.className = "cursor-pointer select-none text-[10px] font-medium text-sky-200 hover:text-sky-100";
+      summary.textContent = "Add to flight plan";
+      menu.appendChild(summary);
+
+      const actions = document.createElement("div");
+      actions.className = "grid grid-cols-3 gap-1.5 pt-2";
+      [
+        { role: "departure", label: "Departure" },
+        { role: "arrival", label: "Arrival" },
+        { role: "waypoint", label: "Waypoint" }
+      ].forEach(action => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "rounded-md bg-[#17304a] border border-[#294866] px-1.5 py-1 text-[10px] font-medium text-slate-200 hover:bg-[#203e5d]";
+        button.textContent = action.label;
+        button.setAttribute("aria-label", `Add ${entry.name || entry.ship || entry.code} as ${action.role}`);
+        button.addEventListener("click", event => {
+          event.stopPropagation();
+          addFlightPlanPointFromCard(entry, action.role);
+          menu.open = false;
+        });
+        actions.appendChild(button);
+      });
+      menu.appendChild(actions);
+      return menu;
+    }
+
+    function createFlightPlanListCard(entry, onSelect, selected = false) {
+      const card = document.createElement("div");
+      card.className = `row-card w-full rounded-lg px-2.5 py-2 ${selected ? "selected" : ""}`;
+      const selectButton = document.createElement("button");
+      selectButton.type = "button";
+      selectButton.className = "w-full text-left";
+      selectButton.addEventListener("click", onSelect);
+      card.append(selectButton, createFlightPlanCardActions(entry));
+      return { card, selectButton };
+    }
+
+    function getFlightPlanAirportFromSearch(input) {
+      const query = input.value.trim();
+      return flightPlanAirfieldsByCode.get(query.toUpperCase())
+        || flightPlanAirfieldsByLabel.get(query.toLowerCase());
+    }
+
+    function addFlightPlanAirportFromSearch(inputId, role) {
+      const input = document.getElementById(inputId);
+      const airport = getFlightPlanAirportFromSearch(input);
+      if (!airport) {
+        showToast("Choose an airport from the search suggestions.");
+        return;
+      }
+      if (addFlightPlanAirport(airport, role)) {
+        input.value = "";
+        document.getElementById("flight-plan-airfield-options").replaceChildren();
+      }
+      state.flightPlanMapPlacement = false;
+      updateFlightPlanMapPlacementControl();
+    }
+
+    function updateFlightPlanAirportOptions(event) {
+      const query = event.currentTarget.value.trim().toLowerCase();
       const options = document.getElementById("flight-plan-airfield-options");
       options.replaceChildren();
       if (!query) return;
@@ -1665,6 +1854,11 @@
           option.value = airfield.label;
           options.appendChild(option);
         });
+    }
+
+    function getFlightPlanTitle() {
+      const { departure, arrival } = state.flightPlan;
+      return departure && arrival ? `${departure.code} to ${arrival.code}` : "squadronHub Flight Plan";
     }
 
     function formatPlnAngle(value, positiveHemisphere, negativeHemisphere) {
@@ -1707,8 +1901,7 @@
 
     function buildMsfsFlightPlanXml() {
       const stops = getFlightPlanStops();
-      const titleInput = document.getElementById("flight-plan-title").value.trim();
-      const title = titleInput || "squadronHub Flight Plan";
+      const title = getFlightPlanTitle();
       const flightType = document.getElementById("flight-plan-type").value;
       const altitudeInput = document.getElementById("flight-plan-altitude").value;
       const altitude = Number(altitudeInput);
@@ -1755,8 +1948,7 @@
     <DepartureName>${escapeXml(departure.name)}</DepartureName>
     <DestinationName>${escapeXml(arrival.name)}</DestinationName>
     <AppVersion>
-      <AppVersionMajor>11</AppVersionMajor>
-      <AppVersionBuild>282174</AppVersionBuild>
+      <AppVersionMajor>12</AppVersionMajor>
     </AppVersion>
 ${waypoints}
   </FlightPlan.FlightPlan>
@@ -1831,7 +2023,7 @@ ${waypoints}
         }
       }
       updateLegendFilterButtons();
-      if (!state.showCarriers) {
+      if (state.showFlightPlan || !state.showCarriers) {
         state.selectedId = null;
         document.getElementById("detail-card").classList.add("hidden");
       }
@@ -2170,11 +2362,36 @@ ${waypoints}
         const point = projection([stop.airport.lng, stop.airport.lat]);
         if (point) this.setAttribute("transform", `translate(${point[0]}, ${point[1]}) scale(${invScale})`);
       });
+
+      const selectedPointMarkers = flightPlanStopsG.selectAll(".flight-plan-selected-point")
+        .data(state.flightPlanMapSelection ? [state.flightPlanMapSelection] : [])
+        .join(enter => {
+          const marker = enter.append("g")
+            .attr("class", "flight-plan-selected-point")
+            .attr("aria-hidden", "true");
+          marker.append("circle")
+            .attr("r", 12)
+            .attr("fill", "#38bdf8")
+            .attr("fill-opacity", 0.2)
+            .attr("stroke", "#7dd3fc")
+            .attr("stroke-width", 2);
+          marker.append("circle")
+            .attr("r", 4)
+            .attr("fill", "#7dd3fc");
+          marker.append("title");
+          return marker;
+        })
+        .each(function(point) {
+          const location = projection([point.lng, point.lat]);
+          if (!location) return;
+          this.setAttribute("transform", `translate(${location[0]}, ${location[1]}) scale(${invScale})`);
+          d3.select(this).select("title").text(`Selected: ${point.code} — ${point.name}`);
+        });
     }
 
     function renderMarkers() {
       if (!markersG) return;
-      const filtered = state.showCarriers && !state.showFlightPlan ? getFiltered() : [];
+      const filtered = state.showCarriers ? getFiltered() : [];
       document.getElementById("carrier-legend").classList.toggle("carriers-hidden", !state.showCarriers || state.showFlightPlan || !filtered.length);
 
       const sel = markersG.selectAll(".carrier-marker")
@@ -2185,6 +2402,8 @@ ${waypoints}
       const enter = sel.enter()
         .append("g")
         .attr("class", "carrier-marker")
+        .attr("role", "button")
+        .attr("tabindex", 0)
         .on("mouseenter", function(event, d) {
           showTooltip(event, d);
           d3.select(this).raise();
@@ -2193,6 +2412,13 @@ ${waypoints}
         .on("mouseleave", hideTooltip)
         .on("click", function(event, d) {
           event.stopPropagation();
+          if (selectFlightPlanPointFromMap(d)) return;
+          selectDeployment(d.id, false);
+        })
+        .on("keydown", function(event, d) {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          if (selectFlightPlanPointFromMap(d)) return;
           selectDeployment(d.id, false);
         });
 
@@ -2229,6 +2455,7 @@ ${waypoints}
       });
 
       const merged = enter.merge(sel);
+      merged.attr("aria-label", d => `${d.code}, ${d.ship}, ${d.location}`);
       merged.classed("selected", d => d.id === state.selectedId);
       updateMarkerScales();
     }
@@ -2255,14 +2482,14 @@ ${waypoints}
         .on("mouseleave", hideTooltip)
         .on("click", function(event, d) {
           event.stopPropagation();
-          if (addFlightPlanAirportFromMap(d)) return;
+          if (selectFlightPlanPointFromMap(d)) return;
           zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
           showToast(`${d.code} — ${d.name}`);
         })
         .on("keydown", function(event, d) {
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
-            if (addFlightPlanAirportFromMap(d)) return;
+            if (selectFlightPlanPointFromMap(d)) return;
             zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
             showToast(`${d.code} — ${d.name}`);
           }
@@ -2306,10 +2533,11 @@ ${waypoints}
       }
 
       bases.forEach(base => {
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "row-card w-full text-left rounded-lg px-2.5 py-2 block";
-        card.innerHTML = `
+        const { card, selectButton } = createFlightPlanListCard(base, () => {
+          zoomToLonLat(base.lng, base.lat, Math.max(currentTransform.k, 8));
+          showToast(`${base.code} — ${base.name}`);
+        });
+        selectButton.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="w-2 h-2 rounded-full inline-block shrink-0" style="background:${AIR_FORCE_COLORS[base.service]}"></span>
@@ -2322,10 +2550,6 @@ ${waypoints}
             <span class="text-slate-500 shrink-0">${getAirForceServiceLabel(base.service)}</span>
           </div>
         `;
-        card.addEventListener("click", () => {
-          zoomToLonLat(base.lng, base.lat, Math.max(currentTransform.k, 8));
-          showToast(`${base.code} — ${base.name}`);
-        });
         list.appendChild(card);
       });
     }
@@ -2352,14 +2576,14 @@ ${waypoints}
         .on("mouseleave", hideTooltip)
         .on("click", function(event, d) {
           event.stopPropagation();
-          if (addFlightPlanAirportFromMap(d)) return;
+          if (selectFlightPlanPointFromMap(d)) return;
           zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
           showToast(`${d.code} — ${d.name}`);
         })
         .on("keydown", function(event, d) {
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
-            if (addFlightPlanAirportFromMap(d)) return;
+            if (selectFlightPlanPointFromMap(d)) return;
             zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
             showToast(`${d.code} — ${d.name}`);
           }
@@ -2421,14 +2645,14 @@ ${waypoints}
         .on("mouseleave", hideTooltip)
         .on("click", function(event, d) {
           event.stopPropagation();
-          if (addFlightPlanAirportFromMap(d)) return;
+          if (selectFlightPlanPointFromMap(d)) return;
           zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
           showToast(`${d.code} — ${d.name}`);
         })
         .on("keydown", function(event, d) {
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
-            if (addFlightPlanAirportFromMap(d)) return;
+            if (selectFlightPlanPointFromMap(d)) return;
             zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
             showToast(`${d.code} — ${d.name}`);
           }
@@ -2465,10 +2689,11 @@ ${waypoints}
       }
 
       sites.forEach(site => {
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "row-card w-full text-left rounded-lg px-2.5 py-2 block";
-        card.innerHTML = `
+        const { card, selectButton } = createFlightPlanListCard(site, () => {
+          zoomToLonLat(site.lng, site.lat, Math.max(currentTransform.k, 8));
+          showToast(`${site.code} — ${site.name}`);
+        });
+        selectButton.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="w-2 h-2 rounded-full inline-block shrink-0" style="background:${WAR_BIRDS_COLOR}"></span>
@@ -2478,10 +2703,6 @@ ${waypoints}
           </div>
           <div class="mt-1 text-[11px] text-slate-400">${site.detail}</div>
         `;
-        card.addEventListener("click", () => {
-          zoomToLonLat(site.lng, site.lat, Math.max(currentTransform.k, 8));
-          showToast(`${site.code} — ${site.name}`);
-        });
         list.appendChild(card);
       });
     }
@@ -2508,14 +2729,14 @@ ${waypoints}
         .on("mouseleave", hideTooltip)
         .on("click", function(event, d) {
           event.stopPropagation();
-          if (addFlightPlanAirportFromMap(d)) return;
+          if (selectFlightPlanPointFromMap(d)) return;
           zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
           showToast(`${d.code} — ${d.name}`);
         })
         .on("keydown", function(event, d) {
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
-            if (addFlightPlanAirportFromMap(d)) return;
+            if (selectFlightPlanPointFromMap(d)) return;
             zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
             showToast(`${d.code} — ${d.name}`);
           }
@@ -2575,9 +2796,10 @@ ${waypoints}
       }
 
       airfields.forEach(airfield => {
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "row-card w-full text-left rounded-lg px-2.5 py-2 block";
+        const { card, selectButton } = createFlightPlanListCard(airfield, () => {
+          zoomToLonLat(airfield.lng, airfield.lat, Math.max(currentTransform.k, 8));
+          showToast(`${airfield.code} — ${airfield.name}`);
+        });
 
         const heading = document.createElement("div");
         heading.className = "flex items-center justify-between gap-2";
@@ -2607,11 +2829,7 @@ ${waypoints}
         category.style.color = airfield.color;
         category.textContent = airfield.category;
         detail.append(location, category);
-        card.append(heading, detail);
-        card.addEventListener("click", () => {
-          zoomToLonLat(airfield.lng, airfield.lat, Math.max(currentTransform.k, 8));
-          showToast(`${airfield.code} — ${airfield.name}`);
-        });
+        selectButton.append(heading, detail);
         list.appendChild(card);
       });
     }
@@ -2666,14 +2884,14 @@ ${waypoints}
         .on("mouseleave", hideTooltip)
         .on("click", function(event, d) {
           event.stopPropagation();
-          if (addFlightPlanAirportFromMap(d)) return;
+          if (selectFlightPlanPointFromMap(d)) return;
           zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
           showToast(`${d.code} — ${d.name}`);
         })
         .on("keydown", function(event, d) {
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
-            if (addFlightPlanAirportFromMap(d)) return;
+            if (selectFlightPlanPointFromMap(d)) return;
             zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
             showToast(`${d.code} — ${d.name}`);
           }
@@ -2722,9 +2940,10 @@ ${waypoints}
       }
 
       airfields.forEach(airfield => {
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "row-card w-full text-left rounded-lg px-2.5 py-2 block";
+        const { card, selectButton } = createFlightPlanListCard(airfield, () => {
+          zoomToLonLat(airfield.lng, airfield.lat, Math.max(currentTransform.k, 8));
+          showToast(`${airfield.code} — ${airfield.name}`);
+        });
 
         const heading = document.createElement("div");
         heading.className = "flex items-center justify-between gap-2";
@@ -2759,11 +2978,7 @@ ${waypoints}
           categoryLabel.textContent = airfield.category;
           detail.append(categoryLabel);
         }
-        card.append(heading, detail);
-        card.addEventListener("click", () => {
-          zoomToLonLat(airfield.lng, airfield.lat, Math.max(currentTransform.k, 8));
-          showToast(`${airfield.code} — ${airfield.name}`);
-        });
+        selectButton.append(heading, detail);
         list.appendChild(card);
       });
     }
@@ -2781,10 +2996,11 @@ ${waypoints}
       }
 
       airfields.forEach(airfield => {
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "row-card w-full text-left rounded-lg px-2.5 py-2 block";
-        card.innerHTML = `
+        const { card, selectButton } = createFlightPlanListCard(airfield, () => {
+          zoomToLonLat(airfield.lng, airfield.lat, Math.max(currentTransform.k, 8));
+          showToast(`${airfield.code} — ${airfield.name}`);
+        });
+        selectButton.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="w-2 h-2 rounded-full inline-block shrink-0" style="background:${NAVY_COLORS[airfield.service]}"></span>
@@ -2797,10 +3013,6 @@ ${waypoints}
             <span class="text-slate-500 shrink-0">${airfield.service}</span>
           </div>
         `;
-        card.addEventListener("click", () => {
-          zoomToLonLat(airfield.lng, airfield.lat, Math.max(currentTransform.k, 8));
-          showToast(`${airfield.code} — ${airfield.name}`);
-        });
         list.appendChild(card);
       });
     }
@@ -2967,16 +3179,14 @@ ${waypoints}
       }
 
       filtered.forEach(d => {
-        const card = document.createElement("button");
-        card.type = "button";
+        const { card, selectButton } = createFlightPlanListCard(d, () => selectDeployment(d.id, true), state.selectedId === d.id);
         card.dataset.id = d.id;
-        card.className = `row-card w-full text-left rounded-lg px-2.5 py-2 block ${state.selectedId === d.id ? "selected" : ""}`;
         const color = SECTION_COLORS[d.section];
         const shape = d.type === "Static"
           ? `<span class="w-2 h-2 rounded-full inline-block shrink-0" style="background:${color}"></span>`
           : `<span class="w-2 h-2 rotate-45 border-[1.5px] inline-block shrink-0" style="border-color:${color}"></span>`;
 
-        card.innerHTML = `
+        selectButton.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 min-w-0">
               ${shape}
@@ -2989,7 +3199,6 @@ ${waypoints}
             <span class="text-slate-500 shrink-0">${d.type}</span>
           </div>
         `;
-        card.addEventListener("click", () => selectDeployment(d.id, true));
         listEl.appendChild(card);
       });
     }
@@ -3039,6 +3248,10 @@ ${waypoints}
 
     document.getElementById("flight-plan-toggle").addEventListener("click", () => {
       state.showFlightPlan = !state.showFlightPlan;
+      if (!state.showFlightPlan) {
+        state.flightPlanMapSelection = null;
+        state.flightPlanMapPlacement = false;
+      }
       document.getElementById("military-menu").open = false;
       updateMapMode();
       renderFlightPlanPanel();
@@ -3046,23 +3259,59 @@ ${waypoints}
       renderFlightPlanRoute();
     });
 
-    const flightPlanAirfieldSearch = document.getElementById("flight-plan-airfield-search");
-    flightPlanAirfieldSearch.addEventListener("input", updateFlightPlanAirportOptions);
-    document.getElementById("flight-plan-add").addEventListener("click", () => {
-      const query = flightPlanAirfieldSearch.value.trim();
-      const airport = flightPlanAirfieldsByCode.get(query.toUpperCase())
-        || flightPlanAirfieldsByLabel.get(query.toLowerCase());
-      if (!airport) {
-        showToast("Select an airport from the matching search suggestions.");
-        return;
-      }
-      addFlightPlanAirport(airport, document.getElementById("flight-plan-role").value);
-      flightPlanAirfieldSearch.value = "";
-      document.getElementById("flight-plan-airfield-options").replaceChildren();
+    document.getElementById("flight-plan-set-departure").addEventListener("click", () => {
+      addFlightPlanAirportFromSearch("flight-plan-departure-search", "departure");
     });
+    document.getElementById("flight-plan-set-arrival").addEventListener("click", () => {
+      addFlightPlanAirportFromSearch("flight-plan-arrival-search", "arrival");
+    });
+    document.getElementById("flight-plan-add-waypoint").addEventListener("click", () => {
+      addFlightPlanAirportFromSearch("flight-plan-waypoint-search", "waypoint");
+    });
+    document.querySelectorAll(".flight-plan-airfield-search").forEach(input => {
+      input.addEventListener("input", updateFlightPlanAirportOptions);
+      input.addEventListener("keydown", event => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        const buttonId = input.id === "flight-plan-departure-search" ? "flight-plan-set-departure"
+          : input.id === "flight-plan-arrival-search" ? "flight-plan-set-arrival"
+            : "flight-plan-add-waypoint";
+        document.getElementById(buttonId).click();
+      });
+    });
+    document.getElementById("flight-plan-place-waypoint").addEventListener("click", () => {
+      state.flightPlanMapPlacement = !state.flightPlanMapPlacement;
+      state.flightPlanMapSelection = null;
+      updateFlightPlanMapPlacementControl();
+      renderFlightPlanPanel();
+      renderFlightPlanRoute();
+      showToast(state.flightPlanMapPlacement ? "Click a map point to choose how it fits in the route." : "Map selection canceled.");
+    });
+    document.getElementById("flight-plan-point-departure").addEventListener("click", () => {
+      assignSelectedFlightPlanPoint("departure");
+    });
+    document.getElementById("flight-plan-point-arrival").addEventListener("click", () => {
+      assignSelectedFlightPlanPoint("arrival");
+    });
+    document.getElementById("flight-plan-point-append").addEventListener("click", () => {
+      assignSelectedFlightPlanPoint("waypoint");
+    });
+    document.getElementById("flight-plan-insert-before").addEventListener("click", () => {
+      insertSelectedFlightPlanPoint("before");
+    });
+    document.getElementById("flight-plan-insert-after").addEventListener("click", () => {
+      insertSelectedFlightPlanPoint("after");
+    });
+    document.getElementById("flight-plan-cancel-map-selection").addEventListener("click", clearFlightPlanMapSelection);
 
     document.getElementById("flight-plan-clear").addEventListener("click", () => {
       state.flightPlan = { departure: null, waypoints: [], arrival: null };
+      state.flightPlanMapSelection = null;
+      state.flightPlanMapPlacement = false;
+      document.querySelectorAll(".flight-plan-airfield-search").forEach(input => {
+        input.value = "";
+      });
+      document.getElementById("flight-plan-airfield-options").replaceChildren();
       renderFlightPlanPanel();
       renderFlightPlanRoute();
       showToast("Flight plan cleared.");
@@ -3084,7 +3333,7 @@ ${waypoints}
       const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
       const downloadUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      const title = document.getElementById("flight-plan-title").value.trim() || "squadronHub Flight Plan";
+      const title = getFlightPlanTitle();
       const fileName = title.normalize("NFKD")
         .replace(/[^A-Za-z0-9_-]+/g, "-")
         .replace(/^-+|-+$/g, "")
@@ -3300,10 +3549,7 @@ ${waypoints}
 
     svg.on("click", (event) => {
       if (state.showFlightPlan) {
-        if (document.getElementById("flight-plan-role").value !== "waypoint") {
-          showToast("Choose a departure or arrival airport from search or an airfield marker.");
-          return;
-        }
+        if (!state.flightPlanMapPlacement) return;
         const [x, y] = d3.pointer(event, svg.node());
         const coordinates = projection.invert(currentTransform.invert([x, y]));
         if (!coordinates || !coordinates.every(Number.isFinite)
@@ -3311,7 +3557,7 @@ ${waypoints}
           showToast("Choose a point on the map.");
           return;
         }
-        addFlightPlanMapWaypoint(coordinates[0], coordinates[1]);
+        selectFlightPlanMapPoint(createFlightPlanMapWaypoint(coordinates[0], coordinates[1]));
         return;
       }
       if (!state.showCarriers) return;
