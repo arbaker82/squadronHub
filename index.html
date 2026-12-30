@@ -54,8 +54,35 @@
       column-gap: 0.75rem;
     }
     #app-brand { grid-column: 1; grid-row: 1; min-width: 0; }
-    #map-view-buttons { grid-column: 2; grid-row: 1; justify-self: center; }
+    #map-view-buttons { grid-column: 2; grid-row: 1; justify-self: center; flex-wrap: wrap; }
     #carrier-kpis { grid-column: 3; grid-row: 1; justify-self: end; }
+
+    .layer-menu { position: relative; }
+    .layer-menu summary { list-style: none; cursor: pointer; }
+    .layer-menu summary::-webkit-details-marker { display: none; }
+    .layer-menu-panel {
+      position: absolute;
+      top: calc(100% + 0.35rem);
+      left: 0;
+      z-index: 30;
+      min-width: 13rem;
+      max-height: min(70vh, 24rem);
+      padding: 0.35rem;
+      overflow-y: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.65rem;
+      background: rgba(9, 22, 37, 0.98);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    .layer-menu[open] .layer-menu-panel { display: grid; gap: 0.25rem; }
+    .layer-menu-panel button { text-align: left; }
+    .layer-menu-label {
+      padding: 0.35rem 0.55rem 0.1rem;
+      color: #64748b;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
 
     @media (min-width: 961px) and (max-width: 1300px) {
       .app-header {
@@ -89,7 +116,7 @@
         grid-template-columns: minmax(0, 1fr) auto;
         row-gap: 0.75rem;
       }
-      #map-view-buttons { grid-column: 2; justify-self: end; max-width: min(100%, 420px); flex-wrap: wrap; justify-content: flex-end; }
+      #map-view-buttons { grid-column: 2; justify-self: end; max-width: min(100%, 520px); flex-wrap: wrap; justify-content: flex-end; }
       #carrier-kpis { grid-column: 1 / -1; grid-row: 2; justify-self: end; }
       .main-grid {
         display: flex;
@@ -107,6 +134,7 @@
       }
       #app-brand { grid-column: 1; grid-row: 1; justify-self: stretch; }
       #map-view-buttons { grid-column: 1; grid-row: 2; justify-self: center; max-width: 100%; flex-wrap: wrap; justify-content: center; }
+      .layer-menu-panel { left: 0; right: auto; }
       #carrier-kpis { grid-column: 1; grid-row: 3; justify-self: center; }
     }
 
@@ -119,14 +147,7 @@
       overflow: hidden;
     }
 
-    .main-grid.airforce-mode #carrier-sidebar-content,
-    .main-grid.navyshore-mode #carrier-sidebar-content,
-    .main-grid.warbirds-mode #carrier-sidebar-content,
-    .main-grid.glider-mode #carrier-sidebar-content { display: none; }
-    .main-grid.airforce-mode #navyshore-sidebar,
-    .main-grid.navyshore-mode #airforce-sidebar,
-    .main-grid.warbirds-mode #airforce-sidebar,
-    .main-grid.warbirds-mode #navyshore-sidebar { display: none; }
+    .main-grid:not(.carriers-mode) #carrier-sidebar-content { display: none; }
 
     .map-pane {
       position: relative;
@@ -207,7 +228,11 @@
     #airforce-legend.airforce-hidden,
     #navyshore-legend.navyshore-hidden,
     #warbird-legend.warbird-hidden,
-    #glider-legend.glider-hidden { display: none; }
+    #glider-legend.glider-hidden,
+    #curated-legend.curated-hidden { display: none; }
+    #carrier-legend .legend-hidden,
+    #airforce-legend .legend-hidden,
+    #navyshore-legend .legend-hidden { display: none; }
 
     .carrier-marker .marker-shape {
       transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
@@ -334,17 +359,25 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-bold text-slate-100 tracking-tight truncate">squadronHub</h1>
-          <p class="text-[11px] text-slate-400 truncate">Global Airfield Web App</p>
+          <p class="text-[11px] text-slate-400 truncate">Global Map Airfield Overlays</p>
         </div>
       </div>
 
-      <div id="map-view-buttons" class="flex items-center gap-1.5" role="group" aria-label="Map views">
-        <button id="layer-navy-carriers" type="button" aria-pressed="true" class="filter-pill active text-[11px] font-medium px-2.5 py-1.5 rounded-md">NAVY - Carriers</button>
-        <button id="layer-navy-shore" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">NAVY - Shore</button>
-        <button id="layer-airforce" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">AIR FORCE</button>
-        <button id="layer-warbirds" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">WAR BIRDS</button>
-        <button id="layer-glider" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">GLIDER</button>
-        <button type="button" disabled title="Jet Loops will be added to the map in a future update" class="filter-pill cursor-not-allowed opacity-50 text-[11px] font-medium px-2.5 py-1.5 rounded-md">Jet Loops · Soon</button>
+      <div id="map-view-buttons" class="flex items-center gap-1.5" role="group" aria-label="Map layers">
+        <details id="military-menu" class="layer-menu">
+          <summary id="military-menu-summary" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Military <span aria-hidden="true">▾</span></summary>
+          <div class="layer-menu-panel">
+            <button id="layer-navy-carriers" data-layer="navy-carriers" type="button" aria-pressed="true" class="filter-pill active text-[11px] font-medium px-2.5 py-1.5 rounded-md">Navy - Ship</button>
+            <button id="layer-navy-shore" data-layer="navy-shore" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Navy - Shore</button>
+            <button id="layer-airforce" data-layer="airforce" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Air Force</button>
+          </div>
+        </details>
+        <button id="layer-warbirds" data-layer="warbirds" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Warbirds</button>
+        <button id="layer-helicopters" data-layer="helicopters" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Helicopters</button>
+        <button id="layer-bush" data-layer="bush" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Bush</button>
+        <button id="layer-glider" data-layer="glider" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Gliders</button>
+        <button id="layer-ga" data-layer="ga" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">GA</button>
+        <button id="layer-airliners" data-layer="airliners" type="button" aria-pressed="false" class="filter-pill text-[11px] font-medium px-2.5 py-1.5 rounded-md">Airliners</button>
       </div>
 
       <!-- KPI Counters -->
@@ -437,7 +470,7 @@
         <div id="airforce-sidebar" class="hidden flex flex-1 min-h-0 flex-col">
           <div class="p-3 border-b border-[#1a334e] space-y-2 shrink-0">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="text-xs font-semibold text-slate-100">Air Force bases</h2>
+              <h2 id="airforce-title" class="text-xs font-semibold text-slate-100">Air Force bases</h2>
               <span id="airforce-count" class="mono text-[10px] text-slate-400">92</span>
             </div>
             <input
@@ -447,12 +480,6 @@
               aria-label="Search Air Force bases"
               class="w-full px-2.5 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400"
             />
-            <select id="airforce-service" aria-label="Filter by air force" class="w-full bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-sky-400">
-              <option value="ALL">All Air Forces</option>
-              <option value="RAF">RAF</option>
-              <option value="USAF">USAF</option>
-              <option value="Dutch AF">Dutch AF</option>
-            </select>
           </div>
           <div id="airforce-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-1.5"></div>
         </div>
@@ -460,8 +487,8 @@
         <div id="navyshore-sidebar" class="hidden flex flex-1 min-h-0 flex-col">
           <div class="p-3 border-b border-[#1a334e] space-y-2 shrink-0">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="text-xs font-semibold text-slate-100">Navy shore airfields</h2>
-              <span id="navyshore-count" class="mono text-[10px] text-slate-400">37</span>
+              <h2 id="navyshore-title" class="text-xs font-semibold text-slate-100">Navy shore airfields</h2>
+              <span id="navyshore-count" class="mono text-[10px] text-slate-400">47</span>
             </div>
             <input
               id="navyshore-search"
@@ -470,12 +497,6 @@
               aria-label="Search Navy shore airfields"
               class="w-full px-2.5 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400"
             />
-            <select id="navyshore-service" aria-label="Filter by navy" class="w-full bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-200 rounded-md px-2 py-1.5 focus:outline-none focus:border-sky-400">
-              <option value="ALL">All Navies</option>
-              <option value="US Navy">US Navy</option>
-              <option value="Royal Navy">Royal Navy</option>
-              <option value="Dutch Navy">Dutch Navy</option>
-            </select>
           </div>
           <div id="navyshore-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-1.5"></div>
         </div>
@@ -513,6 +534,24 @@
             />
           </div>
           <div id="glider-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-1.5"></div>
+        </div>
+
+        <div id="curated-sidebar" class="hidden flex flex-1 min-h-0 flex-col">
+          <div class="p-3 border-b border-[#1a334e] space-y-2 shrink-0">
+            <div class="flex items-center justify-between gap-2">
+              <h2 id="curated-title" class="text-xs font-semibold text-slate-100"></h2>
+              <span id="curated-count" class="mono text-[10px] text-slate-400"></span>
+            </div>
+            <p id="curated-note" class="text-[10px] text-amber-200/80"></p>
+            <input
+              id="curated-search"
+              type="search"
+              placeholder="Search airfield, code, or location..."
+              aria-label="Search airfields"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-[#0d1f33] border border-[#1f3d5e] text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400"
+            />
+          </div>
+          <div id="curated-list" class="flex-1 overflow-y-auto custom-scroll p-2.5 space-y-1.5"></div>
         </div>
 
       </aside>
@@ -590,22 +629,24 @@
 
         <!-- Legend -->
         <div id="carrier-legend" class="hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-3 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8]"></span>Super</div>
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#fbbf24]"></span>UK</div>
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#34d399]"></span>Amphib</div>
-          <span class="text-slate-600">|</span>
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span>Static</div>
-          <div class="flex items-center gap-1.5"><span class="w-2 h-2 rotate-45 border-2 border-slate-200 inline-block"></span>Moving</div>
+          <button id="carrier-legend-super" type="button" data-legend-filter="carrier-section" data-filter-value="SUPER CARRIERS" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8]"></span>Super</button>
+          <button id="carrier-legend-uk" type="button" data-legend-filter="carrier-section" data-filter-value="UK CARRIERS" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-[#fbbf24]"></span>UK</button>
+          <button id="carrier-legend-amphib" type="button" data-legend-filter="carrier-section" data-filter-value="AMPHIBIOUS" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-[#34d399]"></span>Amphib</button>
+          <span id="carrier-legend-divider" class="text-slate-600">|</span>
+          <button id="carrier-legend-static" type="button" data-legend-filter="carrier-type" data-filter-value="Static" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span>Static</button>
+          <button id="carrier-legend-moving" type="button" data-legend-filter="carrier-type" data-filter-value="Moving" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2 h-2 rotate-45 border-2 border-slate-200 inline-block"></span>Moving</button>
         </div>
         <div id="airforce-legend" class="airforce-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-3 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span>RAF</div>
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>USAF</div>
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>Dutch AF</div>
+          <button id="airforce-legend-raf" type="button" data-legend-filter="airforce" data-filter-value="RAF" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span>RAF</button>
+          <button id="airforce-legend-usaf" type="button" data-legend-filter="airforce" data-filter-value="USAF" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>USAF</button>
+          <button id="airforce-legend-rnlaf" type="button" data-legend-filter="airforce" data-filter-value="RNLAF" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Dutch Air Force</button>
         </div>
         <div id="navyshore-legend" class="navyshore-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-3 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>US Navy</div>
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>Royal Navy</div>
-          <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>Dutch Navy</div>
+          <button id="navyshore-legend-usn" type="button" data-legend-filter="navyshore" data-filter-value="US Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>US Navy</button>
+          <button id="navyshore-legend-royal" type="button" data-legend-filter="navyshore" data-filter-value="Royal Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>Royal Navy</button>
+          <button id="navyshore-legend-dutch" type="button" data-legend-filter="navyshore" data-filter-value="Dutch Navy" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>Dutch Navy</button>
+          <button id="navyshore-legend-usmc" type="button" data-legend-filter="navyshore" data-filter-value="US Marine Corps" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>US Marines</button>
+          <button id="navyshore-legend-royal-marines" type="button" data-legend-filter="navyshore" data-filter-value="Royal Navy / Royal Marines" aria-pressed="false" class="filter-pill flex items-center gap-1.5 px-1.5 py-1 rounded"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>Royal Marines / RN</button>
         </div>
         <div id="warbird-legend" class="warbird-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
           <span class="w-2.5 h-2.5 rounded-full bg-orange-400"></span>Warbird heritage sites
@@ -613,9 +654,12 @@
         <div id="glider-legend" class="glider-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
           <span class="w-2.5 h-2.5 rounded-full bg-lime-400"></span>Top 100 glider airfields
         </div>
+        <div id="curated-legend" class="curated-hidden hidden sm:flex absolute bottom-3 right-3 z-10 items-center gap-2 px-3 py-2 rounded-lg bg-[#091625]/90 border border-[#1d3654] backdrop-blur-md text-[11px] text-slate-300">
+          <span id="curated-legend-dot" class="w-2.5 h-2.5 rounded-full"></span><span id="curated-legend-label"></span>
+        </div>
 
         <!-- SVG Map -->
-        <svg id="world-map" role="img" aria-label="Interactive global map of Navy carriers, shore airfields, Air Force bases, warbird heritage sites, and glider-friendly airfields"></svg>
+        <svg id="world-map" role="img" aria-label="Interactive global map of military and civilian aviation locations"></svg>
       </main>
     </div>
   </div>
@@ -634,6 +678,7 @@
   <div id="toast" class="px-3.5 py-2 rounded-lg bg-sky-500 text-slate-950 font-semibold text-xs shadow-lg">Copied!</div>
 
   <script src="glider-airfields.js"></script>
+  <script src="aviation-airfields.js"></script>
   <script>
     // Complete 98 plottable deployment entries verbatim from Miltech Complete Carrier and Amphibious Reference Sheet.pdf
     // Coordinates verified via Google Search (Wikipedia, Marine Regions IHO, NOAA, FAA, OSM, NASA).
@@ -765,7 +810,7 @@
     const AIR_FORCE_COLORS = {
       RAF: "#60a5fa",
       USAF: "#f87171",
-      "Dutch AF": "#fbbf24"
+      RNLAF: "#fbbf24"
     };
 
     const AIR_BASES = [
@@ -860,13 +905,12 @@
       { service: "USAF", code: "OKAS", name: "Ali Al Salem Air Base", detail: "Kuwait", lat: 29.346905, lng: 47.520118 },
       { service: "USAF", code: "FJDG", name: "Diego Garcia", detail: "British Indian Ocean Territory", lat: -7.31327, lng: 72.411102 },
 
-      // Royal Netherlands Air Force operational airbases.
-      { service: "Dutch AF", code: "EHEH", name: "Eindhoven Air Base", detail: "North Brabant, Netherlands", lat: 51.4501, lng: 5.37453 },
-      { service: "Dutch AF", code: "EHLW", name: "Leeuwarden Air Base", detail: "Friesland, Netherlands", lat: 53.2286, lng: 5.76056 },
-      { service: "Dutch AF", code: "EHVK", name: "Volkel Air Base", detail: "North Brabant, Netherlands", lat: 51.657222, lng: 5.707778 },
-      { service: "Dutch AF", code: "EHGR", name: "Gilze-Rijen Air Base", detail: "North Brabant, Netherlands", lat: 51.567402, lng: 4.93183 },
-      { service: "Dutch AF", code: "EHWO", name: "Woensdrecht Air Base", detail: "North Brabant, Netherlands", lat: 51.4491, lng: 4.34203 }
     ];
+
+    AIR_BASES.push(...CURATED_AIRFIELD_LAYERS["dutch-airforce"].airfields.map(airfield => ({
+      ...airfield,
+      service: "RNLAF"
+    })));
 
     const WAR_BIRDS_COLOR = "#fb923c";
     const GLIDER_AIRFIELDS_COLOR = "#a3e635";
@@ -905,7 +949,9 @@
     const NAVY_COLORS = {
       "US Navy": "#38bdf8",
       "Royal Navy": "#fbbf24",
-      "Dutch Navy": "#c084fc"
+      "Dutch Navy": "#c084fc",
+      "US Marine Corps": "#ef4444",
+      "Royal Navy / Royal Marines": "#c084fc"
     };
 
     const NAVY_SHORE_AIRFIELDS = [
@@ -944,9 +990,14 @@
       { service: "US Navy", code: "LIRN", name: "Naval Support Activity Naples", detail: "Campania, Italy", lat: 40.886002, lng: 14.2908 },
       { service: "US Navy", code: "HDAM", name: "Camp Lemonnier", detail: "Djibouti", lat: 11.5473, lng: 43.1595 },
       { service: "Royal Navy", code: "EGDR", name: "RNAS Culdrose", detail: "Cornwall, England", lat: 50.086102, lng: -5.25571 },
-      { service: "Royal Navy", code: "EGDY", name: "RNAS Yeovilton", detail: "Somerset, England", lat: 51.009399, lng: -2.63882 },
+      { service: "Royal Navy / Royal Marines", code: "EGDY", name: "RNAS Yeovilton — Commando Helicopter Force", detail: "Somerset, England · shared naval and Royal Marines aviation", lat: 51.009399, lng: -2.63882 },
       { service: "Dutch Navy", code: "EHKD", name: "Maritime Airfield De Kooy", detail: "North Holland, Netherlands", lat: 52.923401, lng: 4.78062 }
     ];
+
+    NAVY_SHORE_AIRFIELDS.push(...CURATED_AIRFIELD_LAYERS["marine-corps"].airfields.map(airfield => ({
+      ...airfield,
+      service: "US Marine Corps"
+    })));
 
 
     const SECTION_COLORS = {
@@ -975,6 +1026,9 @@
       showNavyShore: false,
       showWarbirds: false,
       showGliders: false,
+      activeLayer: "navy-carriers",
+      curatedLayer: null,
+      curatedSearch: "",
       airForceSearch: "",
       airForceService: "ALL",
       navyShoreSearch: "",
@@ -983,43 +1037,112 @@
       gliderSearch: ""
     };
 
-    const initialLayer = new URLSearchParams(window.location.search).get("layer");
-    if (["airforce", "navy-shore", "warbirds", "glider"].includes(initialLayer)) {
-      state.showCarriers = false;
-      state.showAirForce = initialLayer === "airforce";
-      state.showNavyShore = initialLayer === "navy-shore";
-      state.showWarbirds = initialLayer === "warbirds";
-      state.showGliders = initialLayer === "glider";
-    }
+    const legacyLayerAliases = {
+      "us-navy": "navy-shore",
+      "royal-navy": "navy-shore",
+      "dutch-navy": "navy-shore",
+      raf: "airforce",
+      usaf: "airforce",
+      "dutch-airforce": "airforce",
+      marines: "navy-shore",
+      "marine-corps": "navy-shore",
+      "royal-marines": "navy-shore"
+    };
+    const requestedLayer = new URLSearchParams(window.location.search).get("layer");
+    const initialLayer = legacyLayerAliases[requestedLayer] || requestedLayer;
+    const supportedLayers = new Set([
+      "navy-carriers", "navy-shore", "airforce",
+      "warbirds", "glider", "ga", "helicopters", "bush", "airliners"
+    ]);
+    state.activeLayer = supportedLayers.has(initialLayer) ? initialLayer : "navy-carriers";
+    state.showCarriers = state.activeLayer === "navy-carriers";
+    state.showAirForce = state.activeLayer === "airforce";
+    state.showNavyShore = state.activeLayer === "navy-shore";
+    state.showWarbirds = state.activeLayer === "warbirds";
+    state.showGliders = state.activeLayer === "glider";
+    state.curatedLayer = Object.prototype.hasOwnProperty.call(CURATED_AIRFIELD_LAYERS, state.activeLayer)
+      ? state.activeLayer
+      : null;
+
     function updateMapMode() {
-      document.getElementById("layer-navy-carriers").setAttribute("aria-pressed", String(state.showCarriers));
-      document.getElementById("layer-navy-carriers").classList.toggle("active", state.showCarriers);
-      document.getElementById("layer-navy-shore").setAttribute("aria-pressed", String(state.showNavyShore));
-      document.getElementById("layer-navy-shore").classList.toggle("active", state.showNavyShore);
-      document.getElementById("layer-airforce").setAttribute("aria-pressed", String(state.showAirForce));
-      document.getElementById("layer-airforce").classList.toggle("active", state.showAirForce);
-      document.getElementById("layer-warbirds").setAttribute("aria-pressed", String(state.showWarbirds));
-      document.getElementById("layer-warbirds").classList.toggle("active", state.showWarbirds);
-      document.getElementById("layer-glider").setAttribute("aria-pressed", String(state.showGliders));
-      document.getElementById("layer-glider").classList.toggle("active", state.showGliders);
-      document.querySelector(".main-grid").classList.toggle("airforce-mode", state.showAirForce);
-      document.querySelector(".main-grid").classList.toggle("navyshore-mode", state.showNavyShore);
-      document.querySelector(".main-grid").classList.toggle("warbirds-mode", state.showWarbirds);
-      document.querySelector(".main-grid").classList.toggle("glider-mode", state.showGliders);
+      const mainGrid = document.querySelector(".main-grid");
+      mainGrid.classList.toggle("carriers-mode", state.showCarriers);
+      document.querySelectorAll("#map-view-buttons [data-layer]").forEach(button => {
+        const active = button.dataset.layer === state.activeLayer;
+        button.setAttribute("aria-pressed", String(active));
+        button.classList.toggle("active", active);
+      });
+      const militaryLayers = ["navy-carriers", "navy-shore", "airforce"];
+      document.getElementById("military-menu-summary").classList.toggle("active", militaryLayers.includes(state.activeLayer));
       document.getElementById("airforce-sidebar").classList.toggle("hidden", !state.showAirForce);
       document.getElementById("navyshore-sidebar").classList.toggle("hidden", !state.showNavyShore);
       document.getElementById("warbirds-sidebar").classList.toggle("hidden", !state.showWarbirds);
       document.getElementById("glider-sidebar").classList.toggle("hidden", !state.showGliders);
+      document.getElementById("curated-sidebar").classList.toggle("hidden", !state.curatedLayer);
       document.getElementById("carrier-kpis").classList.toggle("hidden", !state.showCarriers);
       document.getElementById("carrier-legend").classList.toggle("carriers-hidden", !state.showCarriers);
       document.getElementById("airforce-legend").classList.toggle("airforce-hidden", !state.showAirForce);
       document.getElementById("navyshore-legend").classList.toggle("navyshore-hidden", !state.showNavyShore);
       document.getElementById("warbird-legend").classList.toggle("warbird-hidden", !state.showWarbirds);
       document.getElementById("glider-legend").classList.toggle("glider-hidden", !state.showGliders);
+      document.getElementById("curated-legend").classList.toggle("curated-hidden", !state.curatedLayer);
+      if (state.curatedLayer) {
+        const layer = CURATED_AIRFIELD_LAYERS[state.curatedLayer];
+        document.getElementById("curated-legend-dot").style.backgroundColor = layer.color;
+        document.getElementById("curated-legend-label").textContent = layer.title;
+      }
+      updateLegendFilterButtons();
       if (!state.showCarriers) {
         state.selectedId = null;
         document.getElementById("detail-card").classList.add("hidden");
       }
+    }
+
+    function updateLegendEntries(entries, visibleValues) {
+      const visible = new Set(visibleValues);
+      entries.forEach(([value, id]) => {
+        document.getElementById(id).classList.toggle("legend-hidden", !visible.has(value));
+      });
+    }
+
+    function updateLegendFilterButtons() {
+      const selectedValues = {
+        "carrier-section": state.section,
+        "carrier-type": state.type,
+        airforce: state.airForceService,
+        navyshore: state.navyShoreService
+      };
+      document.querySelectorAll("[data-legend-filter]").forEach(button => {
+        const active = selectedValues[button.dataset.legendFilter] === button.dataset.filterValue;
+        button.setAttribute("aria-pressed", String(active));
+        button.classList.remove("active", "active-uk", "active-amphib");
+        if (!active) return;
+        const filterValue = button.dataset.filterValue;
+        button.classList.add(filterValue === "UK CARRIERS" ? "active-uk" : filterValue === "AMPHIBIOUS" ? "active-amphib" : "active");
+      });
+    }
+
+    function activateLayer(layerName) {
+      if (!supportedLayers.has(layerName)) {
+        throw new Error(`Unknown map layer: ${layerName}`);
+      }
+      const nextCuratedLayer = Object.prototype.hasOwnProperty.call(CURATED_AIRFIELD_LAYERS, layerName)
+        ? layerName
+        : null;
+      if (state.curatedLayer !== nextCuratedLayer) {
+        state.curatedSearch = "";
+        document.getElementById("curated-search").value = "";
+      }
+      state.activeLayer = layerName;
+      state.curatedLayer = nextCuratedLayer;
+      state.showCarriers = layerName === "navy-carriers";
+      state.showAirForce = layerName === "airforce";
+      state.showNavyShore = layerName === "navy-shore";
+      state.showWarbirds = layerName === "warbirds";
+      state.showGliders = layerName === "glider";
+      document.getElementById("military-menu").open = false;
+      updateMapMode();
+      refreshAll();
     }
 
     updateMapMode();
@@ -1082,7 +1205,7 @@
     let projection = d3.geoNaturalEarth1();
     let path = d3.geoPath(projection);
     let currentTransform = d3.zoomIdentity;
-    let mapG, markersG, airforceMarkersG, navyshoreMarkersG, warbirdMarkersG, gliderMarkersG, countriesG, countriesData = null;
+    let mapG, markersG, airforceMarkersG, navyshoreMarkersG, warbirdMarkersG, gliderMarkersG, curatedMarkersG, countriesG, countriesData = null;
 
     const zoom = d3.zoom()
       .scaleExtent([1, 12])
@@ -1139,6 +1262,12 @@
           d3.select(this).attr("transform", `translate(${p[0]}, ${p[1]}) scale(${invScale})`);
         }
       });
+      curatedMarkersG.selectAll(".curated-marker").each(function(d) {
+        const p = projection([d.lng, d.lat]);
+        if (p) {
+          d3.select(this).attr("transform", `translate(${p[0]}, ${p[1]}) scale(${invScale})`);
+        }
+      });
     }
 
     function renderBaseMap() {
@@ -1172,17 +1301,30 @@
       navyshoreMarkersG = mapG.append("g").attr("class", "navyshore-markers-layer");
       warbirdMarkersG = mapG.append("g").attr("class", "warbird-markers-layer");
       gliderMarkersG = mapG.append("g").attr("class", "glider-markers-layer");
+      curatedMarkersG = mapG.append("g").attr("class", "curated-markers-layer");
       mapG.attr("transform", currentTransform);
       renderMarkers();
       renderAirForceMarkers();
       renderNavyShoreMarkers();
       renderWarbirdMarkers();
       renderGliderMarkers();
+      renderCuratedMarkers();
     }
 
     function renderMarkers() {
       if (!markersG) return;
       const filtered = state.showCarriers ? getFiltered() : [];
+      const sections = new Set(filtered.map(d => d.section));
+      const types = new Set(filtered.map(d => d.type));
+      updateLegendEntries([
+        ["SUPER CARRIERS", "carrier-legend-super"],
+        ["UK CARRIERS", "carrier-legend-uk"],
+        ["AMPHIBIOUS", "carrier-legend-amphib"],
+        ["Static", "carrier-legend-static"],
+        ["Moving", "carrier-legend-moving"]
+      ], [...sections, ...types]);
+      document.getElementById("carrier-legend-divider").classList.toggle("legend-hidden", !sections.size || !types.size);
+      document.getElementById("carrier-legend").classList.toggle("carriers-hidden", !state.showCarriers || !filtered.length);
 
       const sel = markersG.selectAll(".carrier-marker")
         .data(filtered, d => d.id);
@@ -1243,6 +1385,13 @@
     function renderAirForceMarkers() {
       if (!airforceMarkersG) return;
       const visibleBases = state.showAirForce ? getFilteredAirBases() : [];
+      const services = new Set(visibleBases.map(base => base.service));
+      updateLegendEntries([
+        ["RAF", "airforce-legend-raf"],
+        ["USAF", "airforce-legend-usaf"],
+        ["RNLAF", "airforce-legend-rnlaf"]
+      ], services);
+      document.getElementById("airforce-legend").classList.toggle("airforce-hidden", !state.showAirForce || !visibleBases.length);
       const markers = airforceMarkersG.selectAll(".airforce-marker")
         .data(visibleBases, d => d.code);
 
@@ -1295,7 +1444,10 @@
     function renderAirForceList() {
       const bases = getFilteredAirBases();
       const list = document.getElementById("airforce-list");
-      document.getElementById("airforce-count").textContent = `${bases.length} / ${AIR_BASES.length}`;
+      const total = state.airForceService === "ALL"
+        ? AIR_BASES.length
+        : AIR_BASES.filter(base => base.service === state.airForceService).length;
+      document.getElementById("airforce-count").textContent = `${bases.length} / ${total}`;
       list.replaceChildren();
 
       if (bases.length === 0) {
@@ -1331,6 +1483,15 @@
     function renderNavyShoreMarkers() {
       if (!navyshoreMarkersG) return;
       const visibleAirfields = state.showNavyShore ? getFilteredNavyShore() : [];
+      const services = new Set(visibleAirfields.map(airfield => airfield.service));
+      updateLegendEntries([
+        ["US Navy", "navyshore-legend-usn"],
+        ["Royal Navy", "navyshore-legend-royal"],
+        ["Dutch Navy", "navyshore-legend-dutch"],
+        ["US Marine Corps", "navyshore-legend-usmc"],
+        ["Royal Navy / Royal Marines", "navyshore-legend-royal-marines"]
+      ], services);
+      document.getElementById("navyshore-legend").classList.toggle("navyshore-hidden", !state.showNavyShore || !visibleAirfields.length);
       const markers = navyshoreMarkersG.selectAll(".navyshore-marker")
         .data(visibleAirfields, d => d.code);
 
@@ -1383,6 +1544,7 @@
     function renderWarbirdMarkers() {
       if (!warbirdMarkersG) return;
       const visibleSites = state.showWarbirds ? getFilteredWarbirds() : [];
+      document.getElementById("warbird-legend").classList.toggle("warbird-hidden", !state.showWarbirds || !visibleSites.length);
       const markers = warbirdMarkersG.selectAll(".warbird-marker")
         .data(visibleSites, d => d.code);
 
@@ -1467,6 +1629,7 @@
     function renderGliderMarkers() {
       if (!gliderMarkersG) return;
       const visibleAirfields = state.showGliders ? getFilteredGliders() : [];
+      document.getElementById("glider-legend").classList.toggle("glider-hidden", !state.showGliders || !visibleAirfields.length);
       const markers = gliderMarkersG.selectAll(".glider-marker")
         .data(visibleAirfields, d => d.code);
 
@@ -1564,10 +1727,130 @@
       });
     }
 
+    function getFilteredCuratedAirfields() {
+      const layer = CURATED_AIRFIELD_LAYERS[state.curatedLayer];
+      if (!layer) return [];
+      const q = state.curatedSearch.trim().toLowerCase();
+      return layer.airfields
+        .filter(airfield => !q || `${airfield.code} ${airfield.name} ${airfield.detail}`.toLowerCase().includes(q))
+        .map(airfield => ({
+          ...airfield,
+          color: layer.color,
+          service: airfield.service || layer.title
+        }));
+    }
+
+    function renderCuratedMarkers() {
+      if (!curatedMarkersG) return;
+      const layer = CURATED_AIRFIELD_LAYERS[state.curatedLayer];
+      const airfields = state.curatedLayer ? getFilteredCuratedAirfields() : [];
+      document.getElementById("curated-legend").classList.toggle("curated-hidden", !state.curatedLayer || !airfields.length);
+      const markers = curatedMarkersG.selectAll(".curated-marker")
+        .data(airfields, d => d.code);
+
+      markers.exit().remove();
+
+      const enter = markers.enter()
+        .append("g")
+        .attr("class", "curated-marker")
+        .attr("role", "button")
+        .attr("tabindex", 0)
+        .on("mouseenter", function(event, d) {
+          showTooltip(event, d);
+          d3.select(this).raise();
+        })
+        .on("mousemove", moveTooltip)
+        .on("mouseleave", hideTooltip)
+        .on("click", function(event, d) {
+          event.stopPropagation();
+          zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
+          showToast(`${d.code} — ${d.name}`);
+        })
+        .on("keydown", function(event, d) {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            zoomToLonLat(d.lng, d.lat, Math.max(currentTransform.k, 8));
+            showToast(`${d.code} — ${d.name}`);
+          }
+        });
+
+      enter.append("circle").attr("r", 6);
+      enter.append("title");
+
+      enter.merge(markers)
+        .attr("aria-label", d => `${d.code}, ${d.name}, ${d.service}`)
+        .each(function(d) {
+          d3.select(this).select("circle").attr("fill", d.color);
+          d3.select(this).select("title").text(`${d.code} — ${d.name}`);
+        });
+      if (layer) {
+        document.getElementById("curated-legend-dot").style.backgroundColor = layer.color;
+      }
+      updateMarkerScales();
+    }
+
+    function renderCuratedList() {
+      const layer = CURATED_AIRFIELD_LAYERS[state.curatedLayer];
+      if (!layer) return;
+
+      const airfields = getFilteredCuratedAirfields();
+      const list = document.getElementById("curated-list");
+      document.getElementById("curated-title").textContent = layer.title;
+      document.getElementById("curated-count").textContent = `${airfields.length} / ${layer.airfields.length}`;
+      document.getElementById("curated-note").textContent = layer.note;
+      document.getElementById("curated-search").setAttribute("aria-label", `Search ${layer.title}`);
+      list.replaceChildren();
+
+      if (airfields.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "text-center py-8 text-xs text-slate-400";
+        empty.textContent = `No ${layer.title.toLowerCase()} match your search.`;
+        list.appendChild(empty);
+        return;
+      }
+
+      airfields.forEach(airfield => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "row-card w-full text-left rounded-lg px-2.5 py-2 block";
+
+        const heading = document.createElement("div");
+        heading.className = "flex items-center justify-between gap-2";
+        const nameWrap = document.createElement("div");
+        nameWrap.className = "flex items-center gap-1.5 min-w-0";
+        const dot = document.createElement("span");
+        dot.className = "w-2 h-2 rounded-full inline-block shrink-0";
+        dot.style.backgroundColor = airfield.color;
+        const name = document.createElement("span");
+        name.className = "text-xs font-semibold text-slate-100 truncate";
+        name.textContent = airfield.name;
+        nameWrap.append(dot, name);
+
+        const code = document.createElement("span");
+        code.className = "mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#081523] border border-[#224163] shrink-0";
+        code.style.color = airfield.color;
+        code.textContent = airfield.code;
+        heading.append(nameWrap, code);
+
+        const detail = document.createElement("div");
+        detail.className = "mt-1 text-[11px] text-slate-400";
+        detail.textContent = airfield.detail;
+        card.append(heading, detail);
+        card.addEventListener("click", () => {
+          zoomToLonLat(airfield.lng, airfield.lat, Math.max(currentTransform.k, 8));
+          showToast(`${airfield.code} — ${airfield.name}`);
+        });
+        list.appendChild(card);
+      });
+    }
+
     function renderNavyShoreList() {
       const airfields = getFilteredNavyShore();
       const list = document.getElementById("navyshore-list");
-      document.getElementById("navyshore-count").textContent = `${airfields.length} / ${NAVY_SHORE_AIRFIELDS.length}`;
+      const total = state.navyShoreService === "ALL"
+        ? NAVY_SHORE_AIRFIELDS.length
+        : NAVY_SHORE_AIRFIELDS.filter(airfield => airfield.service === state.navyShoreService).length;
+      document.getElementById("navyshore-count").textContent = `${airfields.length} / ${total}`;
       list.replaceChildren();
 
       if (airfields.length === 0) {
@@ -1605,7 +1888,7 @@
         document.getElementById("tt-ship").textContent = d.name;
         const codeEl = document.getElementById("tt-code");
         codeEl.textContent = d.code;
-        codeEl.style.color = AIR_FORCE_COLORS[d.service] || NAVY_COLORS[d.service] || (d.service === "Glider friendly" ? GLIDER_AIRFIELDS_COLOR : WAR_BIRDS_COLOR);
+        codeEl.style.color = d.color || AIR_FORCE_COLORS[d.service] || NAVY_COLORS[d.service] || (d.service === "Glider friendly" ? GLIDER_AIRFIELDS_COLOR : WAR_BIRDS_COLOR);
         document.getElementById("tt-type").textContent = d.service || "Warbird heritage";
         document.getElementById("tt-loc").textContent = d.detail;
         tooltip.style.opacity = "1";
@@ -1811,66 +2094,72 @@
     }
 
     function refreshAll() {
-      renderList();
+      updateLegendFilterButtons();
       renderMarkers();
       renderAirForceMarkers();
       renderNavyShoreMarkers();
       renderWarbirdMarkers();
       renderGliderMarkers();
-      renderAirForceList();
-      renderNavyShoreList();
-      renderWarbirdsList();
+      renderCuratedMarkers();
+      if (state.showCarriers) renderList();
+      if (state.showAirForce) renderAirForceList();
+      if (state.showNavyShore) renderNavyShoreList();
+      if (state.showWarbirds) renderWarbirdsList();
       if (state.showGliders) renderGlidersList();
+      if (state.curatedLayer) renderCuratedList();
     }
 
-    document.getElementById("layer-navy-carriers").addEventListener("click", event => {
-      state.showCarriers = true;
-      state.showAirForce = false;
-      state.showNavyShore = false;
-      state.showWarbirds = false;
-      state.showGliders = false;
-      updateMapMode();
-      refreshAll();
+    document.querySelectorAll("#map-view-buttons [data-layer]").forEach(button => {
+      button.addEventListener("click", () => activateLayer(button.dataset.layer));
     });
 
-    document.getElementById("layer-navy-shore").addEventListener("click", event => {
-      state.showCarriers = false;
-      state.showAirForce = false;
-      state.showNavyShore = true;
-      state.showWarbirds = false;
-      state.showGliders = false;
-      updateMapMode();
-      refreshAll();
-    });
+    function updateSectionFilterButtons() {
+      document.querySelectorAll("#section-filters button").forEach(button => {
+        button.classList.remove("active", "active-uk", "active-amphib");
+        if (button.dataset.section !== state.section) return;
+        if (state.section === "UK CARRIERS") button.classList.add("active-uk");
+        else if (state.section === "AMPHIBIOUS") button.classList.add("active-amphib");
+        else button.classList.add("active");
+      });
+    }
 
-    document.getElementById("layer-airforce").addEventListener("click", event => {
-      state.showCarriers = false;
-      state.showAirForce = true;
-      state.showNavyShore = false;
-      state.showWarbirds = false;
-      state.showGliders = false;
-      updateMapMode();
-      refreshAll();
-    });
+    function clearCarrierSearch() {
+      state.search = "";
+      document.getElementById("search-input").value = "";
+      document.getElementById("clear-search").classList.add("hidden");
+      state.selectedId = null;
+      document.getElementById("detail-card").classList.add("hidden");
+    }
 
-    document.getElementById("layer-warbirds").addEventListener("click", event => {
-      state.showCarriers = false;
-      state.showAirForce = false;
-      state.showNavyShore = false;
-      state.showWarbirds = true;
-      state.showGliders = false;
-      updateMapMode();
-      refreshAll();
-    });
-
-    document.getElementById("layer-glider").addEventListener("click", () => {
-      state.showCarriers = false;
-      state.showAirForce = false;
-      state.showNavyShore = false;
-      state.showWarbirds = false;
-      state.showGliders = true;
-      updateMapMode();
-      refreshAll();
+    document.querySelectorAll("[data-legend-filter]").forEach(button => {
+      button.addEventListener("click", () => {
+        const group = button.dataset.legendFilter;
+        const value = button.dataset.filterValue;
+        if (group === "carrier-section") {
+          const isSelected = state.section === value;
+          state.section = isSelected ? "ALL" : value;
+          state.type = "ALL";
+          state.ship = "ALL";
+          document.getElementById("type-select").value = state.type;
+          shipSelect.value = state.ship;
+          clearCarrierSearch();
+        } else if (group === "carrier-type") {
+          const isSelected = state.type === value;
+          state.section = "ALL";
+          state.type = isSelected ? "ALL" : value;
+          state.ship = "ALL";
+          document.getElementById("type-select").value = state.type;
+          shipSelect.value = state.ship;
+          clearCarrierSearch();
+        } else if (group === "airforce") {
+          state.airForceService = state.airForceService === value ? "ALL" : value;
+        } else if (group === "navyshore") {
+          state.navyShoreService = state.navyShoreService === value ? "ALL" : value;
+        }
+        updateSectionFilterButtons();
+        updateMapMode();
+        refreshAll();
+      });
     });
 
     document.getElementById("airforce-search").addEventListener("input", event => {
@@ -1878,18 +2167,8 @@
       renderAirForceMarkers();
       renderAirForceList();
     });
-    document.getElementById("airforce-service").addEventListener("change", event => {
-      state.airForceService = event.target.value;
-      renderAirForceMarkers();
-      renderAirForceList();
-    });
     document.getElementById("navyshore-search").addEventListener("input", event => {
       state.navyShoreSearch = event.target.value;
-      renderNavyShoreMarkers();
-      renderNavyShoreList();
-    });
-    document.getElementById("navyshore-service").addEventListener("change", event => {
-      state.navyShoreService = event.target.value;
       renderNavyShoreMarkers();
       renderNavyShoreList();
     });
@@ -1902,6 +2181,11 @@
       state.gliderSearch = event.target.value;
       renderGliderMarkers();
       renderGlidersList();
+    });
+    document.getElementById("curated-search").addEventListener("input", event => {
+      state.curatedSearch = event.target.value;
+      renderCuratedMarkers();
+      renderCuratedList();
     });
 
     const searchInput = document.getElementById("search-input");
@@ -1921,12 +2205,7 @@
     document.querySelectorAll("#section-filters button").forEach(btn => {
       btn.addEventListener("click", () => {
         state.section = btn.dataset.section;
-        document.querySelectorAll("#section-filters button").forEach(b => {
-          b.classList.remove("active", "active-uk", "active-amphib");
-        });
-        if (state.section === "UK CARRIERS") btn.classList.add("active-uk");
-        else if (state.section === "AMPHIBIOUS") btn.classList.add("active-amphib");
-        else btn.classList.add("active");
+        updateSectionFilterButtons();
         refreshAll();
       });
     });
@@ -2002,6 +2281,7 @@
     });
 
     svg.on("click", () => {
+      if (!state.showCarriers) return;
       state.selectedId = null;
       document.getElementById("detail-card").classList.add("hidden");
       renderMarkers();
@@ -2010,13 +2290,9 @@
 
     window.addEventListener("resize", renderBaseMap);
 
-    // Render grid + all 98 markers immediately, then upgrade with Natural Earth polygons
+    // Render the active layer, then upgrade with Natural Earth polygons.
     renderEscorts();
-    renderList();
-    renderAirForceList();
-    renderNavyShoreList();
-    renderWarbirdsList();
-    if (state.showGliders) renderGlidersList();
+    refreshAll();
     renderBaseMap();
 
     d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json")
