@@ -54,6 +54,17 @@ Curated airfields also have a canonical registry in `aviation-airfields.js`. Sha
 codes reuse one normalized name and coordinate record for flight-plan indexing; a
 layer may still retain its own descriptive detail text.
 
+Carrier deployment data is maintained separately in `data/deployments.js` and loaded
+before the application code. The remaining inline aviation arrays will be moved into
+the `data/` directory using the same pattern.
+
+Military airfield arrays are maintained in `data/military-airfields.js`; this includes
+Air Force, warbird, and Navy shore locations.
+
+The application behavior is loaded from `scripts/app.js`, while `index.html` now
+contains the page structure and styles only. Shared browser helpers live in
+`scripts/app-utils.js`.
+
 ## Flight planning
 
 Open **Flight Plan** to search and set a departure and arrival, then add ordered stops. Each supported location card has an **Add to flight plan** menu for adding it as departure, arrival, or waypoint; Miltech carrier entries are excluded because they are third-party addon objects rather than simulator flight-plan airfields. Click **Choose point on map** to select a custom location, or click a marker on a supported layer. Assign the selected point as departure or arrival, add it as a waypoint, or insert it before/after an existing waypoint. Airport markers retain their airport identity; supported non-airport markers such as heliports are added as coordinate-based user waypoints. The route is drawn on the map and can be exported as an MSFS `.pln` file. Some airfield identifiers may not match your MSFS installation. Right-click an airfield marker to copy its identifier.

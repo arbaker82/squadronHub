@@ -26,7 +26,14 @@ def main() -> int:
         if "://" not in source and not (ROOT / source).is_file():
             errors.append(f"missing local script: {source}")
 
-    for required in ("glider-airfields.js", "aviation-airfields.js"):
+    for required in (
+        "glider-airfields.js",
+        "aviation-airfields.js",
+        "data/deployments.js",
+        "data/military-airfields.js",
+        "scripts/app-utils.js",
+        "scripts/app.js",
+    ):
         if required not in local_sources:
             errors.append(f"index.html does not load {required}")
 
