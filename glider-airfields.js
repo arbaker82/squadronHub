@@ -1,5 +1,5 @@
 // Curated Top 100 notable glider airfields from the community map; see README.md for selection notes.
-window.GLIDER_AIRFIELD_CATEGORIES = [
+export const GLIDER_AIRFIELD_CATEGORIES = [
   {
     id: "mountain-wave",
     label: "Mountain & Wave",
@@ -40,7 +40,7 @@ window.GLIDER_AIRFIELD_CATEGORIES = [
   }
 ];
 
-window.GLIDER_AIRFIELDS = [
+export const GLIDER_AIRFIELDS = [
   {"code":"FAOI","name":"Orient Glider Airport","detail":"Africa","lat":-26.0377083418679,"lng":27.5951694709378},
   {"code":"FAOHR","name":"Kroonstad Glider Field","detail":"Africa","lat":-27.6805134,"lng":27.1386257},
   {"code":"FAWC","name":"Worcester Glider Airport","detail":"Africa","lat":-33.6641657764243,"lng":19.4190025456353},

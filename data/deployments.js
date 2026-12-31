@@ -1,6 +1,6 @@
 // Complete 98 plottable deployment entries from the Miltech carrier reference sheet.
 // Coordinates are approximate where marked and are used for map visualization only.
-const DEPLOYMENTS = [
+export const DEPLOYMENTS = [
   // USS Gerald R. Ford (CVN-78)
   { id: 1, section: "SUPER CARRIERS", ship: "USS Gerald R. Ford (CVN-78)", type: "Static", code: "FC01", location: "San Diego, CA", region: "North America W", lat: 32.7150, lng: -117.1625, approx: false },
   { id: 2, section: "SUPER CARRIERS", ship: "USS Gerald R. Ford (CVN-78)", type: "Static", code: "FC02", location: "Antalya, Türkiye", region: "Mediterranean", lat: 36.9081, lng: 30.6956, approx: false },

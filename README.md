@@ -62,8 +62,13 @@ Military airfield arrays are maintained in `data/military-airfields.js`; this in
 Air Force, warbird, and Navy shore locations.
 
 The application behavior is loaded from `scripts/app.js`, while `index.html` now
-contains the page structure and styles only. Shared browser helpers live in
-`scripts/app-utils.js`.
+contains the page structure. Styles live in `styles.css`, shared browser helpers
+live in `scripts/app-utils.js`, and the runtime imports its data and state modules
+explicitly from `scripts/app/`.
+
+To run the browser smoke tests, serve the repository over HTTP and open
+`tests/browser-smoke.html`. They cover module loading, dataset availability,
+state creation, and basic flight-plan calculations.
 
 ## Flight planning
 

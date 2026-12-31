@@ -26,21 +26,20 @@ def main() -> int:
         if "://" not in source and not (ROOT / source).is_file():
             errors.append(f"missing local script: {source}")
 
-    for required in (
-        "glider-airfields.js",
-        "aviation-airfields.js",
-        "data/deployments.js",
-        "data/military-airfields.js",
-        "scripts/app-utils.js",
-        "scripts/app.js",
-    ):
+    for required in ("scripts/app.js",):
         if required not in local_sources:
             errors.append(f"index.html does not load {required}")
+
+    if not (ROOT / "styles.css").is_file():
+        errors.append("missing stylesheet: styles.css")
 
     if text.count("<script") != text.count("</script>"):
         errors.append("script tag count is unbalanced")
     if text.count("<style") != text.count("</style>"):
         errors.append("style tag count is unbalanced")
+
+    if '<script type="module" src="scripts/app.js"></script>' not in text:
+        errors.append("index.html must load scripts/app.js as an ES module")
 
     if errors:
         print("Static checks failed:")

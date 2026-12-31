@@ -17,9 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def load_assignment(path: Path, variable: str) -> Any:
     text = path.read_text(encoding="utf-8")
-    match = re.search(rf"window\.{re.escape(variable)}\s*=\s*([\[{{])", text)
+    match = re.search(rf"(?:window\.)?{re.escape(variable)}\s*=\s*([\[{{])", text)
     if not match:
-        raise ValueError(f"{path.name}: missing window.{variable} assignment")
+        raise ValueError(f"{path.name}: missing {variable} assignment")
 
     start = match.start(1)
     depth = 0
@@ -52,9 +52,9 @@ def load_assignment(path: Path, variable: str) -> Any:
 def load_code_categories(path: Path, variable: str) -> list[dict[str, Any]]:
     """Read category objects whose keys use JavaScript shorthand syntax."""
     text = path.read_text(encoding="utf-8")
-    match = re.search(rf"window\.{re.escape(variable)}\s*=\s*\[([\s\S]*?)\n\];", text)
+    match = re.search(rf"(?:window\.)?{re.escape(variable)}\s*=\s*\[([\s\S]*?)\n\];", text)
     if not match:
-        raise ValueError(f"{path.name}: missing window.{variable} assignment")
+        raise ValueError(f"{path.name}: missing {variable} assignment")
     categories = []
     for codes_text in re.findall(r"codes:\s*\[([\s\S]*?)\]", match.group(1)):
         categories.append({"codes": re.findall(r'"([^"\\]*(?:\\.[^"\\]*)*)"', codes_text)})

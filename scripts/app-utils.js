@@ -1,6 +1,6 @@
 // Shared browser utilities used by the application shell.
 
-function escapeHtml(value) {
+export function escapeHtml(value) {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -9,7 +9,7 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
-function debounce(fn, waitMs = 70) {
+export function debounce(fn, waitMs = 70) {
   let timer = null;
   return (...args) => {
     if (timer !== null) clearTimeout(timer);
@@ -20,7 +20,7 @@ function debounce(fn, waitMs = 70) {
   };
 }
 
-function formatPlnAngle(value, positiveHemisphere, negativeHemisphere) {
+export function formatPlnAngle(value, positiveHemisphere, negativeHemisphere) {
   const absolute = Math.abs(value);
   const hundredthsOfSeconds = Math.round(absolute * 3600 * 100);
   const degrees = Math.floor(hundredthsOfSeconds / 360000);
@@ -31,13 +31,13 @@ function formatPlnAngle(value, positiveHemisphere, negativeHemisphere) {
   return `${hemisphere}${degrees}° ${minutes}' ${seconds}"`;
 }
 
-function formatPlnPosition(airport, altitudeFeet = 0) {
+export function formatPlnPosition(airport, altitudeFeet = 0) {
   const sign = altitudeFeet < 0 ? "-" : "+";
   const altitude = Math.abs(altitudeFeet).toFixed(2).padStart(9, "0");
   return `${formatPlnAngle(airport.lat, "N", "S")},${formatPlnAngle(airport.lng, "E", "W")},${sign}${altitude}`;
 }
 
-function escapeXml(value) {
+export function escapeXml(value) {
   return String(value)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -46,7 +46,7 @@ function escapeXml(value) {
     .replace(/'/g, "&apos;");
 }
 
-function sanitizePlnWaypointId(code, usedIds) {
+export function sanitizePlnWaypointId(code, usedIds) {
   const base = code.normalize("NFKD").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10) || "AIRPORT";
   let id = base;
   let suffix = 1;
@@ -58,7 +58,7 @@ function sanitizePlnWaypointId(code, usedIds) {
   return id;
 }
 
-function showToast(msg) {
+export function showToast(msg) {
   const toast = document.getElementById("toast");
   toast.textContent = msg;
   toast.classList.add("show");
@@ -66,7 +66,7 @@ function showToast(msg) {
   showToast._timer = setTimeout(() => toast.classList.remove("show"), 1800);
 }
 
-function copyText(text) {
+export function copyText(text) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => {
       showToast(`Copied "${text}"`);

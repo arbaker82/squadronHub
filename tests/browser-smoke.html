@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>squadronHub browser smoke tests</title></head>
+<body>
+<h1>squadronHub browser smoke tests</h1>
+<pre id="results">Running…</pre>
+<script type="module">
+import { CURATED_AIRFIELD_LAYERS } from "../aviation-airfields.js";
+import { GLIDER_AIRFIELDS } from "../glider-airfields.js";
+import { AIR_BASES, NAVY_SHORE_AIRFIELDS, WAR_BIRD_AIRFIELDS } from "../data/military-airfields.js";
+import { DEPLOYMENTS } from "../data/deployments.js";
+import { createInitialState } from "../scripts/app/state.js";
+import { computeFlightPlanDistanceNm, getFlightPlanStops } from "../scripts/app/flight-plan-core.js";
+
+const results = [];
+function check(name, condition) {
+  if (!condition) throw new Error(name);
+  results.push(`PASS ${name}`);
+}
+
+try {
+  check("curated layers load", Object.keys(CURATED_AIRFIELD_LAYERS).length >= 5);
+  check("military datasets load", AIR_BASES.length > 50 && NAVY_SHORE_AIRFIELDS.length > 20 && WAR_BIRD_AIRFIELDS.length > 20);
+  check("deployment dataset loads", DEPLOYMENTS.length > 50);
+  check("glider dataset loads", GLIDER_AIRFIELDS.length >= 100);
+  const state = createInitialState();
+  state.flightPlan.departure = { code: "AAA", name: "A", lat: 0, lng: 0 };
+  state.flightPlan.arrival = { code: "BBB", name: "B", lat: 1, lng: 1 };
+  check("flight plan stop ordering", getFlightPlanStops(state.flightPlan).map(stop => stop.role).join(",") === "departure,arrival");
+  check("flight plan distance calculation", computeFlightPlanDistanceNm(state.flightPlan) > 80);
+  document.getElementById("results").textContent = results.join("\n") + "\n\nALL TESTS PASSED";
+} catch (error) {
+  document.getElementById("results").textContent = results.join("\n") + `\nFAIL ${error.message}`;
+  document.body.dataset.status = "failed";
+}
+</script>
+</body>
+</html>

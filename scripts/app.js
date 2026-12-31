@@ -1,48 +1,11 @@
-
-    const GLOBAL_ESCORTS = [
-      { section: "UK CARRIERS", ship: "HMS UKCSG Escorts: Type 23 Frigates", type: "Escort / Hard Deck", code: "N/A", role: "Anti-Submarine / General Escort Task Force", region: "Global" },
-      { section: "UK CARRIERS", ship: "HMS UKCSG Escorts: Type 45 Destroyers", type: "Escort / Hard Deck", code: "N/A", role: "Air Defense Escort Task Force", region: "Global" },
-      { section: "AMPHIBIOUS", ship: "ARG Escort: USS San Antonio (LPD-17)", type: "Escort / Hard Deck", code: "N/A", role: "ARG Task Force Escort", region: "Global" },
-      { section: "AMPHIBIOUS", ship: "ARG Escort: USNS Mercy (T-AH-19)", type: "Escort / Hard Deck", code: "N/A", role: "Hospital Ship Support", region: "Global" },
-      { section: "AMPHIBIOUS", ship: "ARG Escort: USS Lewis B. Puller (ESB-3)", type: "Escort / Hard Deck", code: "N/A", role: "Expeditionary Sea Base", region: "Global" },
-      { section: "AMPHIBIOUS", ship: "USS Virginia (SSN-774)", type: "Escort / Hard Deck", code: "N/A", role: "Nuclear Attack Submarine Escort", region: "Global" }
-    ];
-
-    const AIR_FORCE_COLORS = {
-      RAF: "#60a5fa",
-      USAF: "#f87171",
-      RNLAF: "#fbbf24",
-      RAAF: "#facc15",
-      Luftwaffe: "#a78bfa",
-      "French Air and Space Force": "#818cf8",
-      "Italian Air Force": "#22d3ee",
-      "Spanish Air and Space Force": "#fb7185",
-      "Polish Air Force": "#f97316",
-      "Belgian Air Component": "#84cc16",
-      "Royal Danish Air Force": "#c084fc",
-      "Finnish Air Force": "#38bdf8",
-      "Swedish Air Force": "#eab308",
-      "Norwegian Air Force": "#14b8a6",
-      "Irish Air Corps": "#4ade80",
-      "Czech Air Force": "#ef4444",
-      "Hungarian Air Force": "#f43f5e",
-      "Portuguese Air Force": "#10b981",
-      "Romanian Air Force": "#60a5fa",
-      "Greek Hellenic Air Force": "#2dd4bf",
-      "Croatian Air Force": "#fb923c",
-      "Slovak Air Force": "#d946ef",
-      "Slovenian Air Force": "#a3e635",
-      "Bulgarian Air Force": "#dc2626",
-      "Austrian Air Force": "#e11d48",
-      "Estonian Air Force": "#0ea5e9",
-      "Latvian Air Force": "#8b5cf6",
-      "Lithuanian Air Force": "#f59e0b",
-      "Luxembourg Armed Forces": "#67e8f9",
-      "Malta Air Wing": "#be123c",
-      "Cypriot National Guard": "#2dd4bf"
-    };
-
-
+import { CURATED_AIRFIELD_LAYERS, AIRFIELD_LOCATIONS } from "../aviation-airfields.js";
+import { GLIDER_AIRFIELDS, GLIDER_AIRFIELD_CATEGORIES } from "../glider-airfields.js";
+import { DEPLOYMENTS } from "../data/deployments.js";
+import { AIR_BASES, WAR_BIRD_AIRFIELDS, NAVY_SHORE_AIRFIELDS } from "../data/military-airfields.js";
+import { GLOBAL_ESCORTS, AIR_FORCE_COLORS, WAR_BIRDS_COLOR, GLIDER_AIRFIELDS_COLOR, NAVY_COLORS, EU_NAVY_SERVICES, EU_AIR_FORCE_SERVICES, SECTION_COLORS, THEATERS, LAYER_LABELS } from "./app/config.js";
+import { createInitialState } from "./app/state.js";
+import { computeFlightPlanDistanceNm as computeDistanceNm, getFlightPlanStops as getStops, createUserWaypoint } from "./app/flight-plan-core.js";
+import { escapeHtml, debounce, sanitizePlnWaypointId, showToast, copyText, escapeXml, formatPlnPosition } from "./app-utils.js";
     AIR_BASES.push(...CURATED_AIRFIELD_LAYERS["dutch-airforce"].airfields.map(airfield => ({
       ...airfield,
       service: "RNLAF"
@@ -213,75 +176,6 @@
       { service: "RAAF", code: "YPWR", name: "RAAF Base Woomera", detail: "South Australia, Australia", lat: -31.144199, lng: 136.817001 }
     );
 
-    const WAR_BIRDS_COLOR = "#fb923c";
-    const GLIDER_AIRFIELDS_COLOR = "#a3e635";
-
-    const NAVY_COLORS = {
-      "US Navy": "#38bdf8",
-      "Royal Navy": "#fbbf24",
-      "Koninklijke Marine": "#c084fc",
-      "US Marine Corps": "#ef4444",
-      "Royal Navy / Royal Marines": "#fbbf24",
-      "Royal Australian Navy": "#f97316",
-      "French Navy": "#818cf8",
-      "Italian Navy": "#22d3ee",
-      "Spanish Navy": "#fb7185",
-      "German Navy": "#a78bfa",
-      "Hellenic Navy": "#2dd4bf",
-      "Polish Navy": "#f97316",
-      "Portuguese Navy": "#10b981",
-      "Belgian Naval Component": "#84cc16",
-      "Royal Danish Navy": "#c084fc",
-      "Swedish Navy": "#eab308",
-      "Finnish Navy": "#38bdf8",
-      "Croatian Navy": "#fb923c"
-    };
-
-    const EU_NAVY_SERVICES = [
-      "French Navy",
-      "Italian Navy",
-      "German Navy",
-      "Spanish Navy",
-      "Hellenic Navy",
-      "Polish Navy",
-      "Portuguese Navy",
-      "Belgian Naval Component",
-      "Royal Danish Navy",
-      "Swedish Navy",
-      "Finnish Navy",
-      "Croatian Navy"
-    ];
-
-    const EU_AIR_FORCE_SERVICES = [
-      "Luftwaffe",
-      "French Air and Space Force",
-      "Italian Air Force",
-      "Spanish Air and Space Force",
-      "Polish Air Force",
-      "Belgian Air Component",
-      "Austrian Air Force",
-      "Czech Air Force",
-      "Hungarian Air Force",
-      "Slovak Air Force",
-      "Slovenian Air Force",
-      "Croatian Air Force",
-      "Bulgarian Air Force",
-      "Romanian Air Force",
-      "Greek Hellenic Air Force",
-      "Portuguese Air Force",
-      "Irish Air Corps",
-      "Cypriot National Guard",
-      "Malta Air Wing",
-      "Luxembourg Armed Forces",
-      "Estonian Air Force",
-      "Latvian Air Force",
-      "Lithuanian Air Force",
-      "Royal Danish Air Force",
-      "Finnish Air Force",
-      "Swedish Air Force"
-    ];
-
-
     NAVY_SHORE_AIRFIELDS.push(...CURATED_AIRFIELD_LAYERS["marine-corps"].airfields.map(airfield => ({
       ...airfield,
       service: "US Marine Corps"
@@ -315,70 +209,7 @@
 
 
 
-    const SECTION_COLORS = {
-      "SUPER CARRIERS": "#38bdf8",
-      "UK CARRIERS": "#fbbf24",
-      "AMPHIBIOUS": "#34d399"
-    };
-
-    const THEATERS = {
-      world: { center: [10, 15], scaleRatio: 1 },
-      na: { center: [-96, 36], scaleRatio: 2.8 },
-      europe: { center: [10, 46], scaleRatio: 3.6 },
-      meio: { center: [56, 17], scaleRatio: 3.1 },
-      apac: { center: [130, 16], scaleRatio: 2.4 }
-    };
-
-    const LAYER_LABELS = {
-      "navy-carriers": "Navy - Carriers",
-      "navy-shore": "Navy - Shore",
-      airforce: "Air Force",
-      warbirds: "Warbirds",
-      helicopters: "Helicopters",
-      bush: "Bush",
-      glider: "Gliders",
-      ga: "GA",
-      airliners: "Airliners"
-    };
-
-    const state = {
-      search: "",
-      section: "ALL",
-      type: "ALL",
-      ship: "ALL",
-      selectedId: null,
-      selectedAirfield: null,
-      activeTab: "locations",
-      showCarriers: true,
-      showAirForce: false,
-      showNavyShore: false,
-      showWarbirds: false,
-      showGliders: false,
-      activeLayer: "navy-carriers",
-      curatedLayer: null,
-      curatedSearch: "",
-      airForceSearch: "",
-      airForceHiddenServices: new Set(),
-      navyShoreSearch: "",
-      navyShoreHiddenServices: new Set(),
-      curatedHiddenCategories: {
-        helicopters: new Set(),
-        bush: new Set(),
-        ga: new Set(),
-        airliners: new Set(),
-        glider: new Set()
-      },
-      warbirdsSearch: "",
-      gliderSearch: "",
-      showFlightPlan: false,
-      flightPlanMapPlacement: false,
-      flightPlanMapSelection: null,
-      flightPlan: {
-        departure: null,
-        waypoints: [],
-        arrival: null
-      }
-    };
+    const state = createInitialState();
 
     function buildFlightPlanAirfieldIndex() {
       const sources = [
@@ -416,24 +247,11 @@
     const flightPlanAirfieldsByLabel = new Map(flightPlanAirfields.map(airfield => [airfield.label.toLowerCase(), airfield]));
 
     function getFlightPlanStops() {
-      const { departure, waypoints, arrival } = state.flightPlan;
-      return [
-        ...(departure ? [{ role: "departure", airport: departure }] : []),
-        ...waypoints.map((airport, index) => ({ role: "waypoint", index, airport })),
-        ...(arrival ? [{ role: "arrival", airport: arrival }] : [])
-      ];
+      return getStops(state.flightPlan);
     }
 
     function computeFlightPlanDistanceNm() {
-      const stops = getFlightPlanStops();
-      if (stops.length < 2 || typeof d3 === "undefined") return 0;
-      let radians = 0;
-      for (let i = 1; i < stops.length; i += 1) {
-        const a = stops[i - 1].airport;
-        const b = stops[i].airport;
-        radians += d3.geoDistance([a.lng, a.lat], [b.lng, b.lat]);
-      }
-      return Math.round(radians * 3440.065);
+      return Math.round(computeDistanceNm(state.flightPlan));
     }
 
     function renderFlightPlanAirportSlot(containerId, role, airport) {
@@ -570,14 +388,7 @@
       const usedCodes = new Set(getFlightPlanStops().map(stop => stop.airport.code));
       let number = 1;
       while (usedCodes.has(`WP${number}`)) number += 1;
-      return {
-        code: `WP${number}`,
-        name: name || `Map waypoint ${number}`,
-        detail: detail || `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
-        lat,
-        lng,
-        plnType: "User"
-      };
+      return { ...createUserWaypoint(lng, lat, name || `Map waypoint ${number}`, detail || `${lat.toFixed(4)}, ${lng.toFixed(4)}`), code: `WP${number}` };
     }
 
     function selectFlightPlanMapPoint(point) {
@@ -2538,3 +2349,5 @@ ${waypoints}
       .catch(() => {
         atlasNote.classList.remove("hidden");
       });
+
+

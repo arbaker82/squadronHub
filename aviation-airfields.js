@@ -1,5 +1,5 @@
 // Curated aviation layers. Airport coordinates and identifiers are sourced from OurAirports; see README.md.
-window.CURATED_AIRFIELD_LAYERS = {
+export const CURATED_AIRFIELD_LAYERS = {
   "marine-corps": {
     "title": "Marine Corps air stations",
     "color": "#ef4444",
@@ -3120,11 +3120,11 @@ window.CURATED_AIRFIELD_LAYERS = {
 
 // Canonical location registry. Layers remain in their existing shape for the UI,
 // while shared places get one normalized identity for indexing and validation.
-window.AIRFIELD_LOCATIONS = {};
-Object.entries(window.CURATED_AIRFIELD_LAYERS).forEach(([layerId, layer]) => {
+export const AIRFIELD_LOCATIONS = {};
+Object.entries(CURATED_AIRFIELD_LAYERS).forEach(([layerId, layer]) => {
   layer.airfields.forEach(airfield => {
     const code = airfield.code.trim().toUpperCase();
-    const existing = window.AIRFIELD_LOCATIONS[code];
+    const existing = AIRFIELD_LOCATIONS[code];
     if (existing) {
       if (existing.name !== airfield.name || existing.lat !== airfield.lat || existing.lng !== airfield.lng) {
         throw new Error(`Conflicting canonical airfield record: ${code}`);
@@ -3133,7 +3133,7 @@ Object.entries(window.CURATED_AIRFIELD_LAYERS).forEach(([layerId, layer]) => {
       existing.detailsByLayer[layerId] = airfield.detail;
       return;
     }
-    window.AIRFIELD_LOCATIONS[code] = {
+    AIRFIELD_LOCATIONS[code] = {
       id: `airfield:${code}`,
       code,
       name: airfield.name,

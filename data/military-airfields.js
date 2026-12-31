@@ -1,5 +1,5 @@
 // Curated military airfield datasets kept separate from the application shell.
-    const AIR_BASES = [
+    export const AIR_BASES = [
       // RAF flying stations with an ICAO aerodrome.
       { service: "RAF", code: "EGYE", name: "RAF Barkston Heath", detail: "Lincolnshire, England", lat: 52.960616, lng: -0.559428 },
       { service: "RAF", code: "EGUB", name: "RAF Benson", detail: "Oxfordshire, England", lat: 51.614366, lng: -1.095991 },
@@ -93,7 +93,7 @@
 
     ];
 
-    const WAR_BIRD_AIRFIELDS = [
+    export const WAR_BIRD_AIRFIELDS = [
       { code: "EGSU", name: "Duxford Aerodrome", detail: "Former RAF Duxford · Imperial War Museums", lat: 52.090801, lng: 0.131944 },
       { code: "EGKB", name: "Biggin Hill Airport", detail: "Former RAF fighter station · Biggin Hill Heritage Hangar", lat: 51.330799, lng: 0.0325 },
       { code: "EGHR", name: "Goodwood Aerodrome", detail: "Former RAF Westhampnett · Goodwood Revival", lat: 50.859832, lng: -0.760073 },
@@ -125,7 +125,7 @@
       { code: "NZOM", name: "Omaka Blenheim Airport", detail: "Omaka Aviation Heritage Centre · New Zealand", lat: -41.540001, lng: 173.921997 }
     ];
 
-    const NAVY_SHORE_AIRFIELDS = [
+    export const NAVY_SHORE_AIRFIELDS = [
       { service: "US Navy", code: "PHBK", name: "Pacific Missile Range Facility Barking Sands", detail: "Kauai, Hawaii, USA", lat: 22.0228, lng: -159.785004 },
       { service: "US Navy", code: "KNGU", name: "Naval Station Norfolk - Chambers Field", detail: "Virginia, USA", lat: 36.937599, lng: -76.289299 },
       { service: "US Navy", code: "KNID", name: "Naval Air Weapons Station China Lake", detail: "California, USA", lat: 35.685398, lng: -117.692001 },
