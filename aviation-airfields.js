@@ -3117,3 +3117,31 @@ window.CURATED_AIRFIELD_LAYERS = {
     ]
   }
 };
+
+// Canonical location registry. Layers remain in their existing shape for the UI,
+// while shared places get one normalized identity for indexing and validation.
+window.AIRFIELD_LOCATIONS = {};
+Object.entries(window.CURATED_AIRFIELD_LAYERS).forEach(([layerId, layer]) => {
+  layer.airfields.forEach(airfield => {
+    const code = airfield.code.trim().toUpperCase();
+    const existing = window.AIRFIELD_LOCATIONS[code];
+    if (existing) {
+      if (existing.name !== airfield.name || existing.lat !== airfield.lat || existing.lng !== airfield.lng) {
+        throw new Error(`Conflicting canonical airfield record: ${code}`);
+      }
+      existing.layers.push(layerId);
+      existing.detailsByLayer[layerId] = airfield.detail;
+      return;
+    }
+    window.AIRFIELD_LOCATIONS[code] = {
+      id: `airfield:${code}`,
+      code,
+      name: airfield.name,
+      detail: airfield.detail,
+      lat: airfield.lat,
+      lng: airfield.lng,
+      layers: [layerId],
+      detailsByLayer: { [layerId]: airfield.detail }
+    };
+  });
+});

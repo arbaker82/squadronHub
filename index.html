@@ -2021,7 +2021,8 @@
       const sources = [
         ...Object.entries(CURATED_AIRFIELD_LAYERS)
           .filter(([layerId]) => layerId !== "helicopters")
-          .flatMap(([, layer]) => layer.airfields),
+          .flatMap(([, layer]) => layer.airfields)
+          .map(airfield => AIRFIELD_LOCATIONS[airfield.code.trim().toUpperCase()] || airfield),
         ...GLIDER_AIRFIELDS,
         ...AIR_BASES,
         ...NAVY_SHORE_AIRFIELDS,

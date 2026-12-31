@@ -30,6 +30,30 @@ Airport identifiers and coordinates for the curated aviation layers are from the
 
 Older country-specific layer URLs (for example `?layer=raf` and `?layer=us-navy`) remain available and now open their combined layer. The Navy inventory is cross-checked against the [US Navy airfields list](https://en.wikipedia.org/wiki/List_of_United_States_Naval_Air_Stations), [RNAS Culdrose](https://en.wikipedia.org/wiki/Royal_Naval_Air_Station_Culdrose), [RNAS Yeovilton](https://en.wikipedia.org/wiki/Royal_Naval_Air_Station_Yeovilton), and [De Kooy Airfield](https://en.wikipedia.org/wiki/De_Kooy_Airport). Coordinates, identifiers, and scenery/detail can vary by simulator version and installed content.
 
+## Development checks
+
+The repository includes a dependency-free dataset validator. Run it before committing
+changes to either aviation data file:
+
+```bash
+python3 scripts/validate_data.py
+```
+
+On a machine with Node/npm installed, the same check is available as:
+
+```bash
+npm run validate:data
+```
+
+The checks validate required fields, coordinate ranges, category coverage, duplicate
+category assignments, unknown category references, local script references, duplicate
+HTML IDs, and basic script/style tag balance. Codes shared intentionally by multiple
+layers are reported as informational output.
+
+Curated airfields also have a canonical registry in `aviation-airfields.js`. Shared
+codes reuse one normalized name and coordinate record for flight-plan indexing; a
+layer may still retain its own descriptive detail text.
+
 ## Flight planning
 
 Open **Flight Plan** to search and set a departure and arrival, then add ordered stops. Each supported location card has an **Add to flight plan** menu for adding it as departure, arrival, or waypoint; Miltech carrier entries are excluded because they are third-party addon objects rather than simulator flight-plan airfields. Click **Choose point on map** to select a custom location, or click a marker on a supported layer. Assign the selected point as departure or arrival, add it as a waypoint, or insert it before/after an existing waypoint. Airport markers retain their airport identity; supported non-airport markers such as heliports are added as coordinate-based user waypoints. The route is drawn on the map and can be exported as an MSFS `.pln` file. Some airfield identifiers may not match your MSFS installation. Right-click an airfield marker to copy its identifier.

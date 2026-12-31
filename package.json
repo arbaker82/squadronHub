@@ -1,0 +1,12 @@
+{
+  "name": "squadronhub",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Global MSFS Flight Atlas",
+  "scripts": {
+    "validate:data": "python3 scripts/validate_data.py",
+    "check:static": "python3 scripts/check_static.py",
+    "check": "python3 scripts/validate_data.py && python3 scripts/check_static.py"
+  }
+}
+
